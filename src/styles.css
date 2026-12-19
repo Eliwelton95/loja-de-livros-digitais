@@ -2750,3 +2750,8 @@ button,a{-webkit-tap-highlight-color:transparent}
 
 .gallery-back-img{width:66px;height:99px;object-fit:cover;border-radius:6px;flex:0 0 auto}
 .book-backcover-real{width:min(340px,78vw);margin:0 auto;display:block}
+
+/* Rótulo galeria visível + título leitura inteiro */
+.gallery-thumbs button{overflow:visible}
+.gallery-thumb-label{display:block;max-width:none;overflow:visible;text-overflow:clip;color:#071a4d;background:transparent;font-weight:850}
+.gallery-reading-thumb b{overflow-wrap:normal;word-break:normal;hyphens:none;font-size:.62rem}
