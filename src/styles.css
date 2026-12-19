@@ -3181,3 +3181,8 @@ input,select,textarea{border-radius:12px;min-height:48px}
 .admin-inicio{gap:12px}
 .admin-receita{border-top:4px solid #ff6a00}
 @media (prefers-color-scheme:dark){.admin-page{--adm-bg:#0b1020}.admin-card-flat,.admin-mais,.admin-periodo{border-color:#2a3345}.admin-atalhos button{background:#1a2233;border-color:#2a3345}}
+
+/* Painel: barra inferior fixa na tela (contain da seção prendia o fixed) */
+.admin-section{contain:none;background:transparent;box-shadow:none;border-radius:0;margin-top:0}
+.admin-page{min-height:100dvh;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.admin-bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:80}
