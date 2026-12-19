@@ -2785,3 +2785,8 @@ button,a{-webkit-tap-highlight-color:transparent}
 .gallery-thumbs button .book3d-thumb,.gallery-thumbs button .gallery-reading-thumb{width:72px;height:108px;flex:0 0 108px;overflow:hidden}
 .gallery-thumbs button .book3d-thumb img{width:100%;height:100%}
 @media(max-width:640px){.gallery-thumbs button .book3d-thumb,.gallery-thumbs button .gallery-reading-thumb{width:66px;height:99px;flex-basis:99px}}
+
+/* Galeria: sem aspect-ratio vazando da base */
+.gallery-thumbs button .book3d-thumb{aspect-ratio:auto;position:relative}
+.gallery-thumbs button .book3d-thumb .book3d-cover{position:absolute;inset:0}
+.gallery-thumbs button{overflow:hidden}
