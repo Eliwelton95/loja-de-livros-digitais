@@ -1105,8 +1105,6 @@ function LeadForm({ interesse, setInteresse, mostrarAviso }) {
   const [whats, setWhats] = useState('');
   const [consent, setConsent] = useState(false);
   const [enviando, setEnviando] = useState(false);
-  const [forma, setForma] = useState('pix');
-  const totalForma = forma === 'pix' ? Math.round(Number(offer.price) * 95) / 100 : Number(offer.price);
   const [feito, setFeito] = useState(false);
 
   const enviar = async (e) => {
