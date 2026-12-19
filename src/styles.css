@@ -3280,3 +3280,8 @@ input,select,textarea{border-radius:12px;min-height:48px}
 .chat-head strong,.chat-head small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chat-head-whats{flex:none;white-space:nowrap}
 .chat-reset,.chat-minimize,.chat-close{flex:none}
+
+/* Prateleira arrasta pro lado no celular */
+.shelf{contain:none!important;content-visibility:visible!important;overflow:visible}
+.shelf-row{display:flex!important;overflow-x:auto!important;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior-x:contain;padding-bottom:14px}
+.shelf-card{flex:0 0 min(46vw,220px);scroll-snap-align:start}
