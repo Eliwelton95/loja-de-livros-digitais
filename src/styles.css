@@ -2675,3 +2675,33 @@ button,a{-webkit-tap-highlight-color:transparent}
 .chat-fab strong{display:none}
 .chat-fab::after{position:absolute;top:2px;right:2px}
 @media(max-width:640px){.chat-fab{width:56px;height:56px;min-height:56px;padding:0}}
+
+/* Cards compactos + prévia clicável + fluxo Kindle */
+.preview-link{display:block;text-align:center;text-decoration:none;cursor:pointer}
+.kindle-flow{margin:18px 0;padding:22px}
+.kindle-flow h2{text-align:center;margin-bottom:16px}
+.kindle-steps{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:18px}
+.kindle-steps li{display:flex;gap:10px;align-items:flex-start;background:#fff9f2;border:1px solid #f3e3cf;border-radius:14px;padding:12px}
+.kindle-steps b{background:linear-gradient(120deg,var(--blue),var(--orange));color:#fff;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto}
+.kindle-steps span{display:flex;flex-direction:column}
+.kindle-steps small{color:var(--muted)}
+.kindle-mock{max-width:420px;margin:0 auto 16px;background:#fffdf7;border:1px solid #e8e2d4;border-radius:20px;padding:18px;box-shadow:var(--shadow2)}
+.kindle-mock-head{display:flex;justify-content:space-between;font-weight:800;color:var(--navy,#071a4d);margin-bottom:10px}
+.kindle-mock-title{font-weight:900;font-size:1.15rem;margin-bottom:6px}
+.kindle-mock-text{color:#33415c;line-height:1.65}
+.kindle-mock-bar{height:6px;background:#eee3d2;border-radius:99px;margin:14px 0 6px;overflow:hidden}
+.kindle-mock-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--orange));border-radius:99px}
+.kindle-mock-meta{font-size:.82rem;color:var(--muted)}
+.kindle-ctas{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+@media(max-width:640px){
+  .grid-books{grid-template-columns:repeat(2,1fr);gap:12px}
+  .book-info{padding:10px;gap:4px}
+  .book-info h3{font-size:.92rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .book-collection{display:none}
+  .honest-badge{font-size:.72rem;padding:6px 8px;line-height:1.25}
+  .shelf-row{grid-auto-columns:150px}
+  .shelf-card h3{font-size:.9rem;min-height:0}
+  .card-actions{gap:6px}
+  .card-actions .btn-small{padding:9px 6px;font-size:.84rem}
+  .kindle-steps{grid-template-columns:1fr 1fr}
+}

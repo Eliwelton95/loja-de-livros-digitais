@@ -167,7 +167,7 @@ const Shelf=memo(function Shelf({titulo,sub,books,onBuy,onCartAdd,compareIds=[],
   <h3>{b.title}</h3></a>
   <p className="book-meta">Vol. {b.id} · {b.pages} páginas</p>
   <p className="price-store"><small>R$</small>{Number(b.price).toFixed(2).replace('.',',')}</p>
-  <p className="honest-badge">👀 Prévia gratuita · {readingEstimate(b.pages)}</p>
+  <a className="honest-badge preview-link" href={`/livro/${b.id}?previa=1`}>👀 Prévia gratuita · {readingEstimate(b.pages)}</a>
   <div className="card-actions"><button className="btn btn-gold btn-small" onClick={()=>onBuy(b)}>Comprar</button><button className="btn btn-ghost btn-small" aria-label={'Adicionar '+b.title+' ao carrinho'} onClick={()=>onCartAdd(b)}>＋ Carrinho</button>{onCompare&&<button className={'btn btn-compare btn-small'+(compareIds.includes(b.id)?' active':'')} aria-pressed={compareIds.includes(b.id)} onClick={()=>onCompare(b)}>{compareIds.includes(b.id)?'✓ Comparando':'⇄ Comparar'}</button>}</div>
  </article>)}</div></section>
 });
@@ -752,6 +752,30 @@ function BookPage({ bookId }) {
             </a>
             <p className="fineprint">Após a confirmação do pagamento, a leitura é liberada na sua Minha Biblioteca — sem baixar arquivo.</p>
           </div>
+        </div>
+      </section>
+
+
+      <section className="card kindle-flow" aria-label="Como funciona: da compra à leitura">
+        <h2>Da compra à leitura, sem sair da loja</h2>
+        <ol className="kindle-steps">
+          <li><b>1</b><span><strong>Você compra</strong><small>Pix com 5% off ou cartão em até 12x, pela InfinitePay</small></span></li>
+          <li><b>2</b><span><strong>Confirmação automática</strong><small>O sistema confere o pagamento e libera seu acesso</small></span></li>
+          <li><b>3</b><span><strong>Entra na Minha Biblioteca</strong><small>Com seu e-mail, no celular ou no computador</small></span></li>
+          <li><b>4</b><span><strong>Lê no nosso leitor</strong><small>Estilo Kindle: fonte ajustável, tema claro/escuro e progresso salvo</small></span></li>
+        </ol>
+        <div className="kindle-mock" aria-hidden="true">
+          <div className="kindle-mock-head"><span>📖 {book.title}</span><span>Aa</span></div>
+          <p className="kindle-mock-title">Capítulo 1</p>
+          <p className="kindle-mock-text">A leitura abre direto no seu aparelho, página a página, do ponto onde você parou — sem baixar arquivo e sem instalar nada.</p>
+          <div className="kindle-mock-bar"><i style={{width:'38%'}} /></div>
+          <p className="kindle-mock-meta">38% lido · progresso salvo automaticamente</p>
+        </div>
+        <div className="kindle-ctas">
+          <button type="button" className="btn btn-ghost" onClick={()=>{setGaleria(2);document.querySelector('.book-cover-wrap')?.scrollIntoView({behavior:'smooth',block:'start'})}}>👀 Ver a prévia gratuita</button>
+          {liberado
+            ? <a className="btn btn-gold" href={`/ler/${book.id}`}>📖 Continuar lendo</a>
+            : <button type="button" className="btn btn-gold" onClick={comprar}>🛒 Comprar e ler — {fmtBRL(book.price)}</button>}
         </div>
       </section>
 
