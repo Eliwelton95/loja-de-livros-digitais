@@ -2771,3 +2771,6 @@ button,a{-webkit-tap-highlight-color:transparent}
 .gallery-back-img{object-fit:cover;border-radius:6px}
 .gallery-reading-thumb{overflow:hidden}
 @media(max-width:640px){.gallery-thumbs button .book3d-thumb,.gallery-thumbs button .gallery-back-img,.gallery-thumbs button .gallery-reading-thumb{width:66px;height:99px}}
+
+.gallery-thumbs button{height:auto;min-height:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+.gallery-thumb-label{position:static;display:block;line-height:1.2}
