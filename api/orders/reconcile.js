@@ -12,7 +12,7 @@ export default async function handler(req, res) {
     return json(res, 401, { error: 'Não autorizado.' });
   }
   if (!supabaseServerConfigured()) return json(res, 503, { error: 'Banco não configurado no servidor.' });
-  const { orders, erro } = await listOrdersForReconciliation(20);
+  const { orders, erro } = await listOrdersForReconciliation(200);
   if (erro || !orders) return json(res, 502, { error: 'Não foi possível listar pedidos agora.' });
   let conferidos = 0, liberados = 0, revisao = 0;
   for (const order of orders) {

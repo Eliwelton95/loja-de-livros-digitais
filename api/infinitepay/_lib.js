@@ -357,7 +357,7 @@ export async function resolveCartAsync(bookIds) {
 // para conferir na InfinitePay e liberar acesso que ficou para trás.
 export async function listOrdersForReconciliation(limit = 20) {
   const sel = await supabaseSelect(
-    `orders?select=id,status,amount,email,offer_id,created_at&status=in.(aguardando_pagamento,pago)&order=created_at.desc&limit=${Math.min(50, Math.max(1, limit))}`);
+    `orders?select=id,status,amount,email,offer_id,created_at&status=in.(aguardando_pagamento,pago)&order=created_at.asc&limit=${Math.min(200, Math.max(1, limit))}`);
   if (sel.erro) return { orders: null, erro: sel.erro };
   return { orders: sel.rows || [], semBanco: Boolean(sel.semBanco) };
 }
