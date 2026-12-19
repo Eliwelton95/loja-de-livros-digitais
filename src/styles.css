@@ -3267,3 +3267,9 @@ input,select,textarea{border-radius:12px;min-height:48px}
 .honest-badge.preview-link{height:auto!important;border-radius:999px!important;align-self:flex-start}
 .card-actions{display:grid;gap:8px;margin-top:8px}
 .card-actions .btn{width:100%;min-height:44px}
+
+/* Prova social discreta: pilula pequena, some sozinha */
+.social-proof{position:fixed;left:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:60;max-width:min(72vw,300px);display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);box-shadow:0 6px 20px rgba(7,26,77,.16);font-size:.72rem;line-height:1.25}
+.social-proof p{margin:0}
+.social-proof small{display:block;opacity:.65;font-size:.65rem}
+.social-proof button{flex:none;width:22px;height:22px;border:0;background:transparent;opacity:.6}
