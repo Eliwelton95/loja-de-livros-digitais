@@ -1,0 +1,970 @@
+{
+ "1": {
+  "sumario": [
+   "Como usar este livro",
+   "A estrutura certa, antes de gastar um real",
+   "Objetivos de campanha: peça o que você quer",
+   "Criativos que vendem",
+   "Campanha para o site e campanha de leads",
+   "Escala: crescer sem quebrar",
+   "Políticas da Meta: reprovação e bloqueio",
+   "Plano de 30 dias",
+   "Checklists, glossário e perguntas frequentes"
+  ],
+  "destaques": [
+   "Configurar a estrutura da conta e da campanha sem se perder nas telas da Meta",
+   "Escolher público, orçamento e criativo pensando em conversa no WhatsApp",
+   "Ler as métricas que importam e decidir o que pausar, manter ou escalar"
+  ]
+ },
+ "2": {
+  "sumario": [
+   "O que a chave realmente autoriza",
+   "Contas, Página, portfólio e contatos",
+   "Aplicativo, caso de uso e painel",
+   "Configuração da API, IDs e primeira mensagem",
+   "Ativos e permissões sem buracos",
+   "Segurança, rotação e resposta a vazamento",
+   "Webhook, eventos e sistemas",
+   "Janela, modelos e qualidade do número",
+   "Cenários para negócios reais",
+   "Conclusão e ferramentas"
+  ],
+  "destaques": [
+   "Entender o que é a API oficial do WhatsApp e quando ela vale a pena",
+   "Criar o aplicativo na Meta e gerar a chave permanente com segurança",
+   "Organizar custos, permissões e boas práticas para não perder o número"
+  ]
+ },
+ "3": {
+  "sumario": [
+   "Marketing digital hoje: atenção, celular e confiança",
+   "Isca digital e página de captura que geram lista",
+   "Recuperação de abandono, pós-venda e recompra",
+   "Tráfego pago: Meta, Google e TikTok Ads sem desperdício",
+   "E-mail e WhatsApp marketing: relacionamento que vende",
+   "Estudo de caso: o funil da Série LOJA DE LIVROS DIGITAIS vendendo livros",
+   "Plano de 30 dias para tirar o funil do papel",
+   "Apêndice A: modelos prontos de captura e página de vendas",
+   "Apêndice D: funis rápidos por nicho",
+   "Apêndice G: checklist de lançamento de livro e infoproduto"
+  ],
+  "destaques": [
+   "Montar a jornada completa: isca, captura, página de vendas e oferta",
+   "Usar upsell e downsell para aumentar o valor de cada cliente",
+   "Executar um plano de 30 dias com copy e acompanhamento simples"
+  ]
+ },
+ "4": {
+  "sumario": [
+   "Por que o WhatsApp vende — e por que tanta gente perde venda nele",
+   "Catálogo que responde sozinho e vende por você",
+   "Como fazer o cliente chamar: link, QR Code e anúncios",
+   "Preço sem medo: como falar valor e não desconto",
+   "Fechamento: pedir a venda com naturalidade",
+   "Follow-up: retomar sem ser chato",
+   "Listas de transmissão, Status e grupos — com permissão",
+   "Métricas, rotina semanal e erros que custam caro",
+   "Plano de ação de 30 dias",
+   "Glossário"
+  ],
+  "destaques": [
+   "Responder rápido sem parecer robô e conduzir a conversa até o fechamento",
+   "Quebrar objeções de preço, prazo e confiança com mensagens prontas",
+   "Fazer follow-up e pós-venda sem virar spam"
+  ]
+ },
+ "5": {
+  "sumario": [
+   "Introdução: talento não sustenta venda",
+   "Identidade: quem vende todo dia",
+   "Prospecção diária: o coração da venda",
+   "Energia: o sono que vende",
+   "Ambiente que ajuda você a vender",
+   "Constância nos dias ruins",
+   "Aprender um pouco todo dia",
+   "Plano de 60 e 90 dias: subir o nível",
+   "Disciplina com o dinheiro que entra",
+   "Apêndice C — Glossário e perguntas frequentes"
+  ],
+  "destaques": [
+   "Criar uma rotina diária de prospecção que cabe na agenda real",
+   "Manter constância mesmo nos dias sem resposta",
+   "Medir atividades e ajustar a semana para vender toda semana"
+  ]
+ },
+ "6": {
+  "sumario": [
+   "Atendimento é venda continuada",
+   "Escuta que vende: ouvir antes de oferecer",
+   "Atendimento na loja física: o balcão que abraça",
+   "Online além do WhatsApp: Instagram, Google e delivery",
+   "Pós-venda: aparecer depois que o dinheiro entrou",
+   "Avaliações e reputação: a prova que vende por você",
+   "Métricas simples: NPS e os números que importam",
+   "Plano de 30 dias para fidelizar de verdade",
+   "Apêndice C — Respostas para situações difíceis",
+   "Apêndice F — Perguntas frequentes"
+  ],
+  "destaques": [
+   "Atender de um jeito que o cliente lembra e indica",
+   "Recuperar cliente sumido e transformar compra única em recorrência",
+   "Criar padrão de atendimento para você e sua equipe"
+  ]
+ },
+ "7": {
+  "sumario": [
+   "Instagram não é vitrine parada: é canal de venda",
+   "Identidade visual simples, bonita e reconhecível",
+   "Reels que atraem clientes, não só visualizações",
+   "Lives, collabs e parcerias que multiplicam alcance",
+   "Do perfil ao pedido: catálogo, WhatsApp e funil simples",
+   "Crescimento orgânico: ser encontrado sem pagar anúncio",
+   "Segurança da conta, regras e erros que custam caro",
+   "Apêndice A — Checklist do perfil profissional",
+   "Apêndice D — Modelos de legenda, chamada e Direct",
+   "Apêndice G — Glossário e perguntas frequentes"
+  ],
+  "destaques": [
+   "Arrumar perfil, bio e destaques para o visitante entender e comprar",
+   "Planejar conteúdo que atrai, prova valor e chama para o WhatsApp",
+   "Crescer com estratégia, constância e leitura simples dos resultados"
+  ]
+ },
+ "8": {
+  "sumario": [
+   "O que é copywriting — e o que não é",
+   "Headlines que param o dedo",
+   "Benefícios, não características",
+   "Prova social e confiança",
+   "Chamada para ação: o pedido que fecha",
+   "Copy para landing pages e páginas de venda",
+   "Objeções respondidas no texto",
+   "Seu arquivo de referências: o swipe file",
+   "Plano de ação de 30 dias",
+   "Glossário"
+  ],
+  "destaques": [
+   "Escrever títulos e chamadas que fazem a pessoa parar e ler",
+   "Transformar benefício em desejo sem promessa exagerada",
+   "Criar textos de anúncio, página e mensagem com chamada clara"
+  ]
+ },
+ "9": {
+  "sumario": [
+   "Tráfego orgânico: cliente chegando sem pagar por clique",
+   "Google e SEO local: aparecer quando procuram você",
+   "Palavras-chave sem complicação",
+   "Instagram orgânico: vitrine, prova e conversa",
+   "Facebook, grupos e comunidades locais",
+   "Marketplaces, diretórios e canais de descoberta",
+   "Métricas orgânicas: sair do achismo",
+   "Plano de 30 dias para sair do zero",
+   "Apêndice C — Roteiros prontos para copiar e adaptar",
+   "Apêndice F — Perguntas frequentes"
+  ],
+  "destaques": [
+   "Ser encontrado no Google e nas buscas locais da sua cidade",
+   "Usar vídeo curto, conteúdo e parcerias para atrair sem anúncio",
+   "Criar uma rotina orgânica sustentável de captação"
+  ]
+ },
+ "10": {
+  "sumario": [
+   "Como a mente decide comprar",
+   "Prova social: gente como eu já comprou",
+   "Compromisso e coerência: o poder do pequeno sim",
+   "Ancoragem e contraste: preço precisa de referência",
+   "História e identificação: o cliente dentro da cena",
+   "Garantia e risco reverso: tirar o medo da mesa",
+   "Gatilhos por canal: anúncio, página, WhatsApp e loja",
+   "Scripts prontos de gatilhos éticos",
+   "Auditoria ética de gatilhos",
+   "Mapa da Série LOJA DE LIVROS DIGITAIS: 30 livros"
+  ],
+  "destaques": [
+   "Entender como o cliente decide antes de comprar",
+   "Usar prova, escassez honesta, autoridade e reciprocidade com ética",
+   "Aplicar gatilhos em anúncio, página e conversa sem manipular"
+  ]
+ },
+ "11": {
+  "sumario": [
+   "Dono ou funcionário da própria empresa?",
+   "Fluxo de caixa: o coração que não pode parar",
+   "Estoque: dinheiro dormindo na prateleira",
+   "A rotina do dia: abertura, operação e fechamento",
+   "Indicadores: o painel da sua empresa",
+   "Tecnologia e aplicativos de gestão",
+   "Qualidade e retrabalho: o custo invisível",
+   "Férias do dono e sucessão: a empresa além de você",
+   "Apêndice C — Checklists prontos para copiar",
+   "Apêndice F — Perguntas frequentes"
+  ],
+  "destaques": [
+   "Organizar rotina, tarefas e processos do dia a dia",
+   "Delegar sem perder o controle da qualidade",
+   "Criar controles simples para o negócio não depender só de você"
+  ]
+ },
+ "12": {
+  "sumario": [
+   "Faturamento não é lucro",
+   "Custos variáveis: o que nasce junto com a venda",
+   "Margem de lucro: a fatia que sobra",
+   "A fórmula completa do preço: o divisor",
+   "Assinatura, setup e mensalidade: preço que se repete",
+   "Ticket médio e mix: vender melhor, não só mais",
+   "Concorrente, guerra de preço e posicionamento",
+   "Os erros que matam o lucro",
+   "Apêndice A: checklists de precificação",
+   "Conclusão: preço justo, lucro de verdade"
+  ],
+  "destaques": [
+   "Calcular custo completo, margem, markup e preço final sem achismo",
+   "Precificar produto, serviço e assinatura com a conta certa",
+   "Saber até onde pode dar desconto sem trabalhar de graça"
+  ]
+ },
+ "13": {
+  "sumario": [
+   "Por que o dinheiro some no fim do mês",
+   "Plano de contas simples: categorias que fazem sentido",
+   "Pró-labore: seu salário, nem mais nem menos",
+   "Contas a pagar e a receber: nada vencendo no escuro",
+   "Capital de giro: o dinheiro que faz a roda girar",
+   "Margem de contribuição: o que cada venda deixa para a estrutura",
+   "Fechamento do mês: o ritual de duas horas",
+   "Exercícios resolvidos: três negócios, três leituras",
+   "Estudo de caso: noventa dias de controle numa loja realista",
+   "Cartões de consulta rápida: fórmulas e referências"
+  ],
+  "destaques": [
+   "Separar dinheiro pessoal e da empresa de uma vez",
+   "Registrar entradas e saídas sem planilha complicada",
+   "Enxergar para onde vai cada real e cortar vazamento"
+  ]
+ },
+ "14": {
+  "sumario": [
+   "Fluxo de Caixa na Prática",
+   "Entradas: todo dinheiro que entra (e quando entra)",
+   "Montando sua planilha de fluxo de caixa",
+   "Capital de giro: o dinheiro que gira o negócio",
+   "Cobrança que funciona, sem perder o cliente",
+   "Reserva de caixa: o colchão que deixa você dormir",
+   "Indicadores do caixa: os números que avisam antes",
+   "Plano de ação de 30 dias",
+   "Apêndice C — Scripts de cobrança e negociação",
+   "Apêndice F — A Série LOJA DE LIVROS DIGITAIS"
+  ],
+  "destaques": [
+   "Projetar o caixa das próximas semanas antes do aperto chegar",
+   "Organizar contas a pagar e receber com datas e responsáveis",
+   "Cobrar cliente atrasado sem constrangimento e sem perder a relação"
+  ]
+ },
+ "15": {
+  "sumario": [
+   "Estoque é dinheiro parado na prateleira",
+   "Curva ABC: poucos itens mandam no caixa",
+   "Quanto comprar: lote certo, nem mais nem menos",
+   "Negociação de compra: custo total, não só preço",
+   "Validade, perdas e quebras: o lucro que evapora",
+   "Estoque por nicho: ajustes que mudam o jogo",
+   "Estoque e caixa: compra que cabe no fluxo",
+   "Apêndice A — Plano de 30 dias para organizar o estoque",
+   "Apêndice D — Calculadoras passo a passo",
+   "Apêndice G — A Série LOJA DE LIVROS DIGITAIS e os próximos passos"
+  ],
+  "destaques": [
+   "Comprar na quantidade certa e negociar melhor com fornecedor",
+   "Girar estoque parado e liberar dinheiro preso na prateleira",
+   "Controlar mínimo, máximo e ponto de reposição"
+  ]
+ },
+ "16": {
+  "sumario": [
+   "O dono que decide no achismo",
+   "KPIs de vendas: faturamento, ticket e conversão",
+   "KPIs financeiros: caixa, contas e inadimplência",
+   "KPIs de marketing: custo por cliente e origem das vendas",
+   "O painel simples de uma página",
+   "Exemplos por nicho: barbearia, loja e restaurante",
+   "Ferramentas simples: planilha, quadro e aplicativo",
+   "Apêndice A — Modelo de painel semanal",
+   "Apêndice D — Checklist semanal do dono",
+   "Apêndice G — A Série LOJA DE LIVROS DIGITAIS e o próximo passo"
+  ],
+  "destaques": [
+   "Escolher poucos indicadores que mostram a saúde do negócio",
+   "Acompanhar vendas, margem, caixa e clientes todo mês",
+   "Transformar número em decisão prática, não relatório bonito"
+  ]
+ },
+ "17": {
+  "sumario": [
+   "O dia em que a informalidade fica cara",
+   "Quando o MEI não serve mais: crescer sem tropeçar",
+   "Abrindo o CNPJ passo a passo",
+   "Conta PJ e o dinheiro separado",
+   "Contratar gente sem criar passivo",
+   "Alvarás e licenças: o CNPJ não é tudo",
+   "Escolhendo e usando bem o seu contador",
+   "Apêndice A — Plano de formalização em 30 dias",
+   "Apêndice D — Glossário sem economês",
+   "Apêndice G — Revisão anual da empresa organizada"
+  ],
+  "destaques": [
+   "Entender MEI, CNPJ, nota fiscal e obrigações sem juridiquês",
+   "Organizar documentos e rotina para crescer dentro das regras",
+   "Saber quando formalizar e o que muda na prática"
+  ]
+ },
+ "18": {
+  "sumario": [
+   "O que é inteligência artificial, sem mistério",
+   "Prompts que funcionam: a arte de pedir",
+   "Vendas e objeções: scripts que você adapta, não decora",
+   "Pós-venda, avaliações e recompra",
+   "Imagens e vídeos com IA, sem enganar o cliente",
+   "Financeiro, estoque e indicadores sem inventar número",
+   "Privacidade, LGPD e ética: o que nunca entra na conversa",
+   "Plano de 30 dias: da curiosidade à rotina",
+   "Apêndice C — Checklist semanal do negócio com IA",
+   "Apêndice F — A Série LOJA DE LIVROS DIGITAIS: catálogo de 30 livros"
+  ],
+  "destaques": [
+   "Descobrir onde a IA realmente economiza tempo no seu negócio",
+   "Usar prompts prontos para marketing, atendimento e gestão",
+   "Evitar erro, exagero e dependência cega da ferramenta"
+  ]
+ },
+ "19": {
+  "sumario": [
+   "O que o ChatGPT faz — e o que ele não faz",
+   "O documento mestre do seu negócio",
+   "Pesquisa de mercado e concorrência com conferência",
+   "Persona, oferta e proposta de valor",
+   "Copy de anúncios que respeita o bolso e a verdade",
+   "Atendimento, reclamações e pós-venda que fideliza",
+   "Finanças, planilhas e precificação com conferência",
+   "Produtos digitais, e-books e cursos com IA como copiloto",
+   "Segurança, privacidade, direitos autorais e alucinação",
+   "Erros comuns, glossário e perguntas frequentes"
+  ],
+  "destaques": [
+   "Criar prompts que geram texto útil para o seu nicho",
+   "Produzir conteúdo, respostas e ideias em minutos",
+   "Revisar a saída do ChatGPT para manter sua voz e verdade"
+  ]
+ },
+ "20": {
+  "sumario": [
+   "Automação sem perder o toque humano",
+   "CRM: a memória do negócio",
+   "Chatbots que ajudam de verdade",
+   "Funis automatizados: da captura à recompra",
+   "Pós-venda, avaliação e recompra automáticos",
+   "Segmentação e personalização que vendem",
+   "Privacidade, LGPD e regras das plataformas",
+   "Plano de 30 dias para automatizar seu negócio",
+   "Reativação de clientes e campanhas sazonais",
+   "Apêndice B: checklists, glossário e perguntas frequentes"
+  ],
+  "destaques": [
+   "Organizar leads e clientes em um CRM simples",
+   "Automatizar respostas, lembretes e funis sem perder o toque humano",
+   "Vender e atender mesmo fora do horário comercial"
+  ]
+ },
+ "21": {
+  "sumario": [
+   "Por que seu negócio precisa de casa própria na internet",
+   "Plataformas comparadas: onde construir",
+   "Página inicial que vende",
+   "Catálogo que organiza e vende",
+   "Frete, entrega e retirada sem prejuízo",
+   "Conteúdo, prova social e relacionamento",
+   "Lançamento: testar como cliente antes de anunciar",
+   "Custos, manutenção e quando contratar ajuda",
+   "Apêndice C — Modelos de texto para copiar e adaptar",
+   "Apêndice F — Perguntas frequentes"
+  ],
+  "destaques": [
+   "Planejar site e loja virtual pensando em venda, não só beleza",
+   "Configurar checkout com Pix e página que converte",
+   "Usar SEO local para ser encontrado por quem quer comprar"
+  ]
+ },
+ "22": {
+  "sumario": [
+   "API sem medo: a conversa entre sistemas",
+   "URL, endpoint e o endereço do pedido",
+   "Headers, parâmetros e corpo do pedido",
+   "Autenticação e OAuth sem juridiquês",
+   "Como ler documentação sem travar",
+   "API de pagamento: Pix, cartão e confirmação sem achismo",
+   "Erros, timeout, nova tentativa e idempotência",
+   "Como escolher uma API e um fornecedor",
+   "Plano de estudo e implantação em 14 dias",
+   "Checklists finais e o mapa da Série LOJA DE LIVROS DIGITAIS"
+  ],
+  "destaques": [
+   "Entender o que é uma API com exemplos do dia a dia",
+   "Conectar sistemas e automatizar tarefas repetidas",
+   "Falar com desenvolvedor e fornecedor sem ficar refém do copiar e colar"
+  ]
+ },
+ "23": {
+  "sumario": [
+   "A oportunidade real: produzir rápido sem produzir qualquer coisa",
+   "Escolher nicho e problema que alguém paga para resolver",
+   "Método de produção com IA e revisão humana",
+   "Curso e videoaulas sem estúdio caro",
+   "Qualidade: o que separa produto de arquivo",
+   "Preço e pacotes: cobrar com conta, não com chute",
+   "Lançamento e tráfego sem queimar dinheiro",
+   "Escalar com catálogo: de um produto a uma série",
+   "Apêndice C — Glossário",
+   "Catálogo da Série LOJA DE LIVROS DIGITAIS — 30 livros em 4 coleções"
+  ],
+  "destaques": [
+   "Validar a ideia antes de produzir o produto digital",
+   "Criar e-book, curso ou planilha com IA e revisão humana",
+   "Precificar, lançar e vender o primeiro produto digital"
+  ]
+ },
+ "24": {
+  "sumario": [
+   "Ocupado não é produtivo",
+   "Prioridades: importante não é o mesmo que urgente",
+   "Tarefas em passos pequenos: de 5 a 15 minutos",
+   "Celular e distrações: o ladrão silencioso",
+   "Delegar e automatizar: sair do centro de tudo",
+   "Ferramentas simples que funcionam",
+   "Foco para vender: prospecção e follow-up",
+   "Apêndice A — Checklists prontos",
+   "Apêndice D — Exercícios guiados",
+   "Apêndice G — Perguntas frequentes"
+  ],
+  "destaques": [
+   "Escolher prioridade e proteger o foco do dia",
+   "Criar rotina produtiva sem se esgotar",
+   "Dizer não ao que rouba tempo e energia do negócio"
+  ]
+ },
+ "25": {
+  "sumario": [
+   "Negociar não é brigar: é construir acordo",
+   "Objeções: o “não” que ainda pode virar “sim”",
+   "Clientes difíceis: firmeza sem perder a educação",
+   "Comunicação que evita metade dos problemas",
+   "Feedback que melhora sem humilhar",
+   "Reuniões curtas que decidem de verdade",
+   "Ética na negociação e na liderança",
+   "Plano de 30 dias: negociação e liderança na prática",
+   "Apêndice A — Banco de scripts prontos",
+   "Apêndice D — Perguntas frequentes"
+  ],
+  "destaques": [
+   "Negociar preço, prazo e condição sem perder cliente nem margem",
+   "Lidar com fornecedor e equipe com firmeza e respeito",
+   "Liderar pessoas mantendo padrão e clima"
+  ]
+ },
+ "26": {
+  "sumario": [
+   "O que é mentalidade empreendedora",
+   "Identidade antes do resultado",
+   "Dinheiro sem tabu",
+   "Pensar em sistemas, não em tarefas soltas",
+   "Aprender rápido: ler, testar, medir",
+   "Preço, merecimento e coragem de cobrar",
+   "Risco calculado: nem covardia, nem aposta",
+   "Apêndice A — Diagnóstico de mentalidade",
+   "Apêndice D — Glossário essencial",
+   "Apêndice G — Revisão semanal do dono"
+  ],
+  "destaques": [
+   "Decidir com risco calculado em vez de medo ou impulso",
+   "Manter constância quando o resultado demora",
+   "Pensar como dono: caixa, cliente e longo prazo"
+  ]
+ },
+ "27": {
+  "sumario": [
+   "Pouco dinheiro é uma vantagem disfarçada",
+   "Escolha um nicho pequeno o bastante para dominar",
+   "Pré-venda: o teste que paga o começo",
+   "Monte uma oferta que a pessoa entende em 10 segundos",
+   "Precificação: preço barato demais também quebra",
+   "Canais gratuitos que realmente trazem cliente",
+   "Formalização sem medo: o caminho do MEI",
+   "Os erros que quebram quem começa com pouco",
+   "Plano de 30, 60 e 90 dias",
+   "Apêndices"
+  ],
+  "destaques": [
+   "Validar a ideia com pouco dinheiro antes de investir pesado",
+   "Montar um MVP simples e conseguir os primeiros clientes",
+   "Evitar dívida e gasto que mata o negócio no começo"
+  ]
+ },
+ "28": {
+  "sumario": [
+   "Planejar não é adivinhar: é escolher o caminho",
+   "Análise SWOT simples, sem complicar",
+   "Cliente ideal e proposta de valor",
+   "Caminhos de crescimento: as quatro alavancas",
+   "Pessoas e operação: quem faz o plano acontecer",
+   "Plano de ação 5W2H: quem faz o quê, até quando",
+   "Riscos, cenários e plano B",
+   "Plano de 90 dias: do papel para a prática",
+   "Apêndice A — Modelos prontos para copiar",
+   "Apêndice D — Perguntas frequentes"
+  ],
+  "destaques": [
+   "Transformar meta vaga em plano com prazo e responsável",
+   "Acompanhar o plano e corrigir a rota sem abandonar tudo",
+   "Sair do improviso e crescer com direção"
+  ]
+ },
+ "29": {
+  "sumario": [
+   "Marca não é logo: é a promessa que o cliente lembra",
+   "Logo que funciona em todo tamanho",
+   "Tom de voz: a marca falando como gente",
+   "Fachada e ponto de venda que chamam de longe",
+   "WhatsApp, Google e site: a marca onde compram",
+   "Experiência: onde a marca se confirma ou quebra",
+   "Rebranding sem perder o cliente que já confia",
+   "Auditoria, métricas e os próximos 30 dias",
+   "Apêndice C — Glossário da marca",
+   "Apêndice F — Ficha do manual de identidade para preencher"
+  ],
+  "destaques": [
+   "Escolher nome, visual e posicionamento que o cliente lembra",
+   "Ser percebido como a opção certa, não a mais barata",
+   "Aplicar a marca em rede social, embalagem e atendimento"
+  ]
+ },
+ "30": {
+  "sumario": [
+   "Crescer não é escalar",
+   "Oferta que aguenta escala",
+   "Processos que tiram o dono do gargalo",
+   "Canais de aquisição repetíveis",
+   "Estoque, fornecedores e capacidade",
+   "Indicadores e ritmo de gestão",
+   "Riscos de escalar rápido demais",
+   "Apêndice A: diagnóstico de escala em uma página",
+   "Apêndice D: contratação e treinamento sem desperdício",
+   "Apêndice G: glossário e perguntas frequentes"
+  ],
+  "destaques": [
+   "Encontrar o gargalo que trava o crescimento",
+   "Escalar margem, processo e recorrência sem perder qualidade",
+   "Crescer sem quebrar caixa, equipe ou atendimento"
+  ]
+ },
+ "31": {
+  "sumario": [
+   "Por que GitHub e Vercel juntos mudam o jogo",
+   "Preparando os arquivos do aplicativo",
+   "Subindo os arquivos: upload e estrutura de pastas",
+   "Conectando a Vercel: login e equipe",
+   "Instalando o aplicativo da Vercel no GitHub",
+   "Deploy: o site entra no ar",
+   "Domínio próprio e endereço profissional",
+   "Segurança: senhas, tokens e o que nunca fazer",
+   "Checklist final: do zero ao site no ar",
+   "Apêndice A — Glossário sem juridiquês"
+  ],
+  "destaques": [
+   "Criar repositório no GitHub e subir os arquivos do aplicativo",
+   "Conectar a Vercel, autorizar o acesso e fazer o deploy",
+   "Atualizar o site a cada commit, com segurança de senhas e chaves"
+  ]
+ },
+ "32": {
+  "sumario": [
+   "Começar o dia com Deus",
+   "Ouvir antes de falar",
+   "A Palavra como caminho",
+   "Orar nas pequenas coisas",
+   "Obedecer um passo de cada vez",
+   "Guardar o coração",
+   "Deus no trabalho e em casa",
+   "Quando a rotina pesa",
+   "Silêncio e descanso",
+   "Perdoar e recomeçar"
+  ],
+  "destaques": [
+   "Criar uma rotina simples de oração e leitura da Bíblia",
+   "Ouvir a Deus e obedecer um passo de cada vez",
+   "Viver a fé em casa, no trabalho e nos dias difíceis"
+  ]
+ },
+ "33": {
+  "sumario": [
+   "O que é orar de verdade",
+   "Deus ouve quem chama",
+   "Começar com adoração",
+   "Confessar e limpar o coração",
+   "Pedir com fé e humildade",
+   "Interceder por outras pessoas",
+   "Orar pela família",
+   "Orar em tempos de espera",
+   "Quando faltam palavras",
+   "Oração e Palavra juntas"
+  ],
+  "destaques": [
+   "Orar com adoração, confissão, pedidos e gratidão",
+   "Interceder pela família e por outras pessoas",
+   "Perseverar na oração mesmo na espera e no silêncio"
+  ]
+ },
+ "34": {
+  "sumario": [
+   "Quando tudo parece difícil",
+   "Deus continua perto",
+   "Chorar também é orar",
+   "Lembrar do que Deus já fez",
+   "Fé não é negar a dor",
+   "Um dia de cada vez",
+   "Buscar ajuda e conselho",
+   "Cuidar da mente e do corpo",
+   "Esperar sem perder a esperança",
+   "Proteger a família na crise"
+  ],
+  "destaques": [
+   "Enfrentar a dor sem perder a esperança em Deus",
+   "Cuidar da mente, do corpo e da família na crise",
+   "Recomeçar depois da perda com fé e humildade"
+  ]
+ },
+ "35": {
+  "sumario": [
+   "Enxergar o bem escondido",
+   "Agradecer a Deus todos os dias",
+   "Gratidão muda o olhar",
+   "Reclamar menos, perceber mais",
+   "Agradecer pelas pessoas",
+   "Gratidão no pouco",
+   "Gratidão na espera",
+   "Dizer obrigado com atitudes",
+   "Gratidão em família",
+   "Gratidão no trabalho"
+  ],
+  "destaques": [
+   "Perceber o cuidado de Deus nas pequenas coisas",
+   "Reclamar menos e agradecer com atitudes concretas",
+   "Transformar gratidão em generosidade e alegria em família"
+  ]
+ },
+ "36": {
+  "sumario": [
+   "Você não nasceu por acaso",
+   "Deus conhece sua história",
+   "Dons que Deus colocou em você",
+   "Propósito começa servindo",
+   "Família como parte do chamado",
+   "Trabalho com sentido",
+   "Sonhos alinhados com Deus",
+   "Quando o caminho muda",
+   "Disciplina para viver o propósito",
+   "Pessoas que caminham com você"
+  ],
+  "destaques": [
+   "Reconhecer dons, história e chamado pessoal",
+   "Alinhar sonhos, trabalho e família com Deus",
+   "Viver com disciplina, frutos e sentido duradouro"
+  ]
+ },
+ "37": {
+  "sumario": [
+   "Começando pelo coração da casa",
+   "Conversa que aproxima",
+   "Ouvir antes de responder",
+   "Tempo de qualidade sem gastar muito",
+   "Limites com amor",
+   "Dinheiro em família sem briga",
+   "Filhos, rotina e exemplo",
+   "Casamento e parceria",
+   "Perdão e recomeço",
+   "Fé vivida em casa"
+  ],
+  "destaques": [
+   "Melhorar a conversa e reduzir conflitos dentro de casa",
+   "Criar rotina, limites e tempo de qualidade com a família",
+   "Viver a fé em casa com exemplo, perdão e cuidado mútuo"
+  ]
+ },
+ "38": {
+  "sumario": [
+   "Entendendo a ansiedade sem culpa",
+   "Corpo e mente conversam",
+   "Respirar e desacelerar",
+   "Pensamentos que aceleram",
+   "Sono, rotina e energia",
+   "Fé como apoio, não cobrança",
+   "Organizar o dia para reduzir peso",
+   "Celular, notícias e comparação",
+   "Medo do futuro",
+   "Quando a ansiedade atrapalha trabalho e família"
+  ],
+  "destaques": [
+   "Entender a ansiedade sem culpa e reconhecer seus sinais",
+   "Criar rotina, sono e hábitos que reduzem o peso do dia",
+   "Usar a fé como apoio e saber quando buscar ajuda profissional"
+  ]
+ },
+ "39": {
+  "sumario": [
+   "Como usar este devocional",
+   "Dias 1 a 3: Gratidão e começo",
+   "Dias 4 a 6: Confiança em Deus",
+   "Dias 7 a 9: Coragem para decidir",
+   "Dias 10 a 12: Paciência no processo",
+   "Dias 13 a 15: Perdão e coração leve",
+   "Dias 16 a 18: Família e cuidado",
+   "Dias 19 a 21: Trabalho com propósito",
+   "Dias 22 a 24: Sabedoria nas escolhas",
+   "Dias 25 a 27: Esperança e perseverança"
+  ],
+  "destaques": [
+   "Criar o hábito diário de leitura, reflexão e oração",
+   "Aplicar temas da fé à família, ao trabalho e às decisões",
+   "Continuar o devocional mesmo falhando um dia, sem culpa"
+  ]
+ },
+ "40": {
+  "sumario": [
+   "Mente rica começa com clareza",
+   "Valor antes do preço",
+   "Conhecer seu dinheiro",
+   "Gastar com consciência",
+   "Reserva de emergência",
+   "Dívidas sob controle",
+   "Aprender uma habilidade valiosa",
+   "Trabalho, reputação e entrega",
+   "Vender sem enganar",
+   "Pequenos negócios e testes"
+  ],
+  "destaques": [
+   "Organizar o dinheiro, controlar gastos e lidar com dívidas",
+   "Gerar valor com habilidade, trabalho bem feito e venda honesta",
+   "Investir e empreender com estudo, cautela e responsabilidade"
+  ]
+ },
+ "41": {
+  "sumario": [
+   "Disciplina não é castigo",
+   "Clareza: saber o próximo passo",
+   "Começar pequeno",
+   "Rotina que cabe na vida real",
+   "Ambiente a seu favor",
+   "Foco e distrações",
+   "Energia, sono e corpo",
+   "Constância nos dias sem vontade",
+   "Errar sem desistir",
+   "Dizer não com respeito"
+  ],
+  "destaques": [
+   "Vencer a procrastinação começando com passos pequenos",
+   "Criar rotina e ambiente que facilitam a constância",
+   "Recomeçar depois de falhar, sem culpa e sem desistir"
+  ]
+ },
+ "42": {
+  "sumario": [
+   "Por que hábitos vencem a motivação",
+   "Comece menor do que você imagina",
+   "Um hábito de cada vez",
+   "O poder do gatilho",
+   "Arrume o ambiente a seu favor",
+   "Horário certo, lugar certo",
+   "Registre para enxergar o progresso",
+   "Recompensa imediata e saudável",
+   "Como lidar com o dia ruim",
+   "Quebrando hábitos que atrapalham"
+  ],
+  "destaques": [
+   "Criar hábitos pequenos que cabem na sua rotina real",
+   "Organizar ambiente, horários e lembretes para facilitar o acerto",
+   "Recomeçar depois de falhas sem abandonar o plano"
+  ]
+ },
+ "43": {
+  "sumario": [
+   "Encarar os números sem vergonha",
+   "Para onde o dinheiro está indo",
+   "O orçamento possível",
+   "Essencial, importante e supérfluo",
+   "Qual dívida pagar primeiro",
+   "Juros: o inimigo silencioso",
+   "Negociar com respeito e firmeza",
+   "Cuidado com novas armadilhas",
+   "Cartão de crédito sob controle",
+   "Aumentar a renda com o que você sabe"
+  ],
+  "destaques": [
+   "Listar todas as dívidas e entender quanto você realmente deve",
+   "Montar um orçamento simples e uma ordem inteligente de pagamento",
+   "Negociar com credores e evitar cair em novas armadilhas de crédito"
+  ]
+ },
+ "44": {
+  "sumario": [
+   "O que é inteligência emocional",
+   "Conhecer a si mesmo",
+   "Nomear o que você sente",
+   "A pausa que salva conversas",
+   "Lidar com a raiva",
+   "Medo e ansiedade no dia a dia",
+   "Frustração e expectativas",
+   "Empatia: enxergar o outro lado",
+   "Escutar de verdade",
+   "Receber críticas sem se destruir"
+  ],
+  "destaques": [
+   "Reconhecer e nomear emoções antes de reagir no impulso",
+   "Lidar com raiva, medo, frustração e críticas com mais calma",
+   "Escutar melhor e se comunicar sem ferir nem se calar"
+  ]
+ },
+ "45": {
+  "sumario": [
+   "Comunicação é ponte, não monólogo",
+   "Clareza: uma ideia de cada vez",
+   "Conheça quem está ouvindo",
+   "Escuta ativa que cria confiança",
+   "Perguntas que abrem portas",
+   "Linguagem corporal e tom de voz",
+   "Histórias que conectam",
+   "Apresentar ideias com segurança",
+   "Vender sem empurrar",
+   "Lidar com objeções"
+  ],
+  "destaques": [
+   "Falar com clareza e organizar ideias antes de conversar",
+   "Escutar, perguntar e criar confiança em qualquer relação",
+   "Apresentar ideias, vender e negociar com ética e respeito"
+  ]
+ },
+ "46": {
+  "sumario": [
+   "Ocupado não é produtivo",
+   "Para onde seu tempo está indo",
+   "Urgente x importante",
+   "As três prioridades do dia",
+   "Planejamento semanal simples",
+   "Blocos de foco sem distração",
+   "Domine o celular, não seja dominado",
+   "Aprenda a dizer não",
+   "Delegar e pedir ajuda",
+   "Rotinas que economizam decisões"
+  ],
+  "destaques": [
+   "Descobrir para onde seu tempo realmente está indo",
+   "Priorizar o importante e planejar a semana com realismo",
+   "Criar foco, reduzir distrações e descansar sem culpa"
+  ]
+ },
+ "47": {
+  "sumario": [
+   "Você tem valor antes de qualquer resultado",
+   "Conheça suas qualidades de verdade",
+   "Pare de se comparar com os outros",
+   "Cuide da conversa dentro da sua cabeça",
+   "Aceite sua história sem vergonha",
+   "Aprenda a dizer não com respeito",
+   "Cuide de você por fora e por dentro",
+   "Desenvolva habilidades passo a passo",
+   "Enfrente o medo em doses pequenas",
+   "Receba críticas sem se diminuir"
+  ],
+  "destaques": [
+   "Reconhecer seu valor sem depender da aprovação dos outros",
+   "Trocar a comparação e a autocrítica por atitudes práticas de confiança",
+   "Agir com segurança no trabalho, na família e nos seus projetos"
+  ]
+ },
+ "48": {
+  "sumario": [
+   "Casamento é parceria, não competição",
+   "Comunicação com respeito todos os dias",
+   "Ouvir de verdade, sem interromper",
+   "Tempo de qualidade a dois",
+   "Carinho nas pequenas atitudes",
+   "Resolver conflitos sem ferir",
+   "Perdão que liberta e recomeça",
+   "Dinheiro em casal, sem briga",
+   "Intimidade, cuidado e respeito mútuo",
+   "Família, limites e o lar de vocês"
+  ],
+  "destaques": [
+   "Conversar e ouvir com respeito, mesmo nos assuntos difíceis",
+   "Resolver conflitos, perdoar e recomeçar sem guardar mágoa",
+   "Cuidar do dinheiro, do tempo e dos sonhos como uma verdadeira equipe"
+  ]
+ },
+ "49": {
+  "sumario": [
+   "O exemplo ensina mais que o discurso",
+   "Presença e atenção de verdade",
+   "Limites claros com amor",
+   "Ensinar respeito em casa e fora dela",
+   "Honestidade desde cedo",
+   "Responsabilidade conforme a idade",
+   "Gratidão e generosidade no dia a dia",
+   "Fé, caráter e coração firme",
+   "Escola, estudo e curiosidade",
+   "Telas e internet com equilíbrio"
+  ],
+  "destaques": [
+   "Ensinar valores pelo exemplo, pela presença e pela conversa diária",
+   "Colocar limites firmes com amor, sem gritos e sem violência",
+   "Preparar os filhos para estudo, amizades, telas e escolhas da vida"
+  ]
+ },
+ "50": {
+  "sumario": [
+   "Saúde é um investimento diário",
+   "Dormir bem para acordar com energia",
+   "Água e rotina ao longo do dia",
+   "Alimentação simples e equilibrada",
+   "Movimento todos os dias, sem complicar",
+   "Caminhada e exercícios com segurança",
+   "Cuidar da mente e do estresse",
+   "Descanso também faz parte do cuidado",
+   "Prevenção e acompanhamento profissional",
+   "Evitar excessos com equilíbrio"
+  ],
+  "destaques": [
+   "Criar uma rotina simples de sono, alimentação e movimento",
+   "Ganhar energia no dia a dia com hábitos possíveis e constantes",
+   "Cuidar do corpo e da mente com prevenção e acompanhamento profissional"
+  ]
+ },
+ "51": {
+  "sumario": [
+   "Por que vale a pena perseverar",
+   "Um sonho com direção clara",
+   "Comece pequeno, mas comece hoje",
+   "Disciplina quando falta vontade",
+   "Aprender com os erros sem se culpar",
+   "Críticas e rejeição sem perder o rumo",
+   "Paciência no processo de crescimento",
+   "Foco e prioridades bem escolhidas",
+   "Hábitos que sustentam a caminhada",
+   "Pedir ajuda é sinal de força"
+  ],
+  "destaques": [
+   "Continuar mesmo sem vontade, com disciplina e passos pequenos",
+   "Aprender com erros, críticas e rejeições sem perder o rumo",
+   "Recomeçar depois de cair e manter constância no trabalho e na vida"
+  ]
+ }
+}

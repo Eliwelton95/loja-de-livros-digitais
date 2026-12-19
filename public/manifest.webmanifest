@@ -1,0 +1,79 @@
+{
+  "background_color": "#fff9f2",
+  "categories": [
+    "books",
+    "business",
+    "education",
+    "shopping"
+  ],
+  "description": "LOJA DE LIVROS DIGITAIS, loja especialista em livros: 51 livros práticos da Série LOJA DE LIVROS DIGITAIS para vender mais, lucrar mais, fortalecer a fé e crescer. Compre e leia na Minha Biblioteca.",
+  "dir": "ltr",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "/icons/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "/icons/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "192x192",
+      "src": "/icons/maskable-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "/icons/maskable-512.png",
+      "type": "image/png"
+    }
+  ],
+  "id": "/",
+  "lang": "pt-BR",
+  "name": "LOJA DE LIVROS DIGITAIS",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "LOJA DE LIVROS DIGITAIS",
+  "shortcuts": [
+    {
+      "description": "Abrir meus livros e continuar lendo",
+      "icons": [
+        {
+          "sizes": "96x96",
+          "src": "/icons/shortcut-biblioteca.png",
+          "type": "image/png"
+        }
+      ],
+      "name": "Minha Biblioteca",
+      "short_name": "Biblioteca",
+      "url": "/minha-biblioteca?source=pwa-shortcut"
+    },
+    {
+      "description": "Ver os 51 livros da LOJA DE LIVROS DIGITAIS",
+      "icons": [
+        {
+          "sizes": "96x96",
+          "src": "/icons/shortcut-catalogo.png",
+          "type": "image/png"
+        }
+      ],
+      "name": "Catálogo de livros",
+      "short_name": "Catálogo",
+      "url": "/?source=pwa-shortcut#catalogo"
+    }
+  ],
+  "start_url": "/?source=pwa",
+  "theme_color": "#071a4d"
+}

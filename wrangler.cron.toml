@@ -1,0 +1,14 @@
+# Worker separado só para o cron dos lembretes (Pages não agenda horário).
+# Publicar: npx wrangler deploy -c wrangler.cron.toml
+# Segredo:  npx wrangler secret put CRON_SECRET -c wrangler.cron.toml
+# (o MESMO valor cadastrado como secret no projeto Pages)
+name = "loja-de-livros-digitais-cron"
+main = "worker/cron.js"
+compatibility_date = "2026-12-17"
+
+[vars]
+SITE_URL = "https://loja-de-livros-digitais.pages.dev"
+
+[triggers]
+# 12:00 UTC = 09:00 em Recife (cron ÚNICO: Cloudflare; Vercel sem cron)
+crons = ["0 12 * * *"]

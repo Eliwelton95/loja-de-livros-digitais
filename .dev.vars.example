@@ -1,0 +1,25 @@
+# Desenvolvimento local na Cloudflare (wrangler pages dev).
+# Copie para .dev.vars (NUNCA suba .dev.vars para o GitHub) e preencha.
+# Em produção os mesmos nomes vão no painel do Pages (vars/secrets).
+VITE_SUPABASE_URL=https://SEU-PROJETO.supabase.co
+VITE_SUPABASE_ANON_KEY=cole-aqui-a-chave-anon-public
+SUPABASE_URL=https://SEU-PROJETO.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=
+INFINITEPAY_HANDLE=pagamentos_sa-wuw
+INFINITEPAY_API_KEY=
+SITE_URL=http://localhost:8788
+CRON_SECRET=
+VITE_VAPID_PUBLIC_KEY=
+VAPID_PUBLIC_KEY=
+VAPID_PRIVATE_KEY=
+VAPID_SUBJECT=mailto:contato@seudominio.com.br
+RESEND_API_KEY=
+REMINDER_FROM_EMAIL=
+WHATSAPP_CLOUD_TOKEN=
+WHATSAPP_PHONE_NUMBER_ID=
+WHATSAPP_REMINDER_TEMPLATE=lembrete_leitura
+
+# Opcional (recomendado): segredo do webhook InfinitePay. Se cadastrar,
+# cadastre o MESMO valor nos dois deploys; sem ele o webhook funciona
+# confirmando sempre via payment_check.
+WEBHOOK_SECRET=

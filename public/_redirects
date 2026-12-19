@@ -1,0 +1,3 @@
+# Rotas da loja (SPA): /livro/4, /minha-biblioteca, /admin etc. abrem o app.
+# Arquivos reais e /api/* (Functions) têm prioridade sobre esta regra.
+/* /index.html 200

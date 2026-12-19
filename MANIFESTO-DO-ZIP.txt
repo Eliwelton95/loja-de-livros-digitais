@@ -1,0 +1,30 @@
+MANIFESTO — ZIP Fase 2 LOJA DE LIVROS DIGITAIS (para aprovação, NÃO publicado)
+Data: 2026-12-18 (America/Recife)
+Base: GitHub Eliwelton95/serie-appfacil-funil, main, commit 108fc4a
+      + arquivos Cloudflare locais + capítulos privados renomeados
+Nome: LOJA DE LIVROS DIGITAIS em todo texto, inclusive nos 51 livros
+      (decisão do dono em 2026-12-18). Identificadores técnicos mantidos:
+      domínios, repo/projetos, variáveis, InfiniteTag, e-mail admin,
+      chaves appfacil_*, nomes de arquivo (logo-appfacil*.png).
+Fase 2 aplicada: C1 .gitignore, C2 admin/biblioteca fechados sem Supabase,
+      C3 docs 503, A1 dedupe antes do envio, A2 origin por domínio,
+      A3 prévia reduzida (previas.json removido; previas-resumo.json novo),
+      B1 mercadopago fora do sw.js, B2 comentário do webhook.
+      SQL-PROPOSTO-RENOMEAR-BANCO.sql: proposto, NÃO executado.
+Logo/capas: proposta separada fora do ZIP, aguardando aprovação visual.
+      Dentro do ZIP, logo nova 3 aplicada, ícones regenerados e 51 capas refeitas com a marca nova; paleta do site combinando com a logo.
+Privado: supabase/private-chapters/ com conteúdo completo dos livros.
+      NÃO compartilhar publicamente nem subir ao GitHub público.
+Segredos: nenhum. Só .env.example/.dev.vars.example com placeholders.
+Fora do ZIP: node_modules/, dist/, .git/, .wrangler/
+
+Conteúdo (195 arquivos):
+- raiz .................... 19 (guias, README, configs, SQL proposto)
+- src/ .................... 19 (loja, admin, biblioteca, chatbot, catálogo,
+                            primeiras-paginas reduzido, previas-resumo, testes)
+- api/ .................... 7 (InfinitePay + lembretes)
+- functions/ .............. 6 (Cloudflare Pages Functions)
+- worker/ ................. 1 (cron de lembrete)
+- public/ ................. 78 (51 capas novas, ícones novos, logo nova 3, sw.js)
+- supabase/ ............... 65 (schema, seed, 10 migrations,
+                            private-chapters/ com 52)

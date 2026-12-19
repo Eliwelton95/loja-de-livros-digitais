@@ -1,0 +1,51 @@
+Você é um engenheiro fullstack sênior. Estou te enviando o ZIP completo do meu
+aplicativo LOJA DE LIVROS DIGITAIS (loja de livros da Série LOJA DE LIVROS DIGITAIS). Leia primeiro o
+arquivo 00-LEIA-PRIMEIRO-PARA-O-CLAUDE.md e o README.md, depois audite o código
+inteiro antes de propor qualquer mudança.
+
+Contexto rápido: React 18 + Vite no front; API em api/ (Vercel) e functions/
+(Cloudflare Pages Functions); worker/cron.js para lembrete de leitura; Supabase
+(Postgres + Auth + RLS) com schema, seed, migrations 01–10 e private-chapters/
+com o conteúdo completo dos 51 livros (1.118 capítulos — conteúdo privado, nunca
+expor nem subir para repositório público); checkout InfinitePay (Pix e cartão em
+até 12x, mecanismo brasileiro — PayPal é proibido); leitura dentro do site em
+Minha Biblioteca, sem nunca entregar o PDF final ao cliente; painel /admin com
+BI executivo; chatbot vendedor; PWA instalável. Está no ar no Cloudflare Pages
+(appfacil-livros.pages.dev) e na Vercel (serie-appfacil-funil.vercel.app), a
+partir do GitHub Eliwelton95/serie-appfacil-funil, commit 108fc4a. Minha meta é
+superar a Amazon: visual claro, premium, limpo e objetivo, só de livros,
+perfeito no celular e no PC.
+
+Quero melhorar esse app a nível fullstack de verdade, ponta a ponta. Trabalhe
+assim, em fases, me apresentando o resultado de cada fase antes de seguir:
+
+Fase 1 — Auditoria completa: arquitetura, segurança (RLS, segredos, webhook,
+idempotência do pagamento), performance, acessibilidade, SEO, PWA, qualidade do
+código e divergências entre repo, banco vivo e os dois deploys (Cloudflare e
+Vercel). Liste os problemas por gravidade, com arquivo e linha.
+
+Fase 2 — Correções críticas conhecidas: reconciliar os arquivos Cloudflare que
+estavam só locais (functions/, worker/, public/_headers, _redirects,
+_routes.json, api/reminders/_core.js) com o repositório; garantir que /api/*
+funciona no Cloudflare Pages; corrigir o "modo local" no Cloudflare; reconciliar
+a migration 08 e as tabelas reading_* com o banco vivo sem perder dados.
+
+Fase 3 — Fullstack de verdade: checkout e liberação automática à prova de falha
+(webhook + retorno + reconciliação), leitor estilo Kindle mais completo
+(progresso, marcadores, busca no livro), lembretes de leitura (push/e-mail/
+WhatsApp), admin completo e rápido, observabilidade (logs e erros), testes
+automatizados cobrindo pagamento, acesso e leitura.
+
+Fase 4 — Experiência nível Amazon: busca e descoberta, página do livro que
+encanta, carrinho e checkout sem fricção, chatbot que entende a dor do cliente
+e vende, velocidade (Core Web Vitals) no celular e no PC.
+
+Regras inegociáveis: nunca entregar PDF ao cliente; só pagamento brasileiro
+(InfinitePay); preço validado no servidor, nunca vindo do navegador; segredo só
+no servidor; conteúdo dos livros protegido por RLS; visual claro premium, logo
+integrada, nada de tela preta; toda entrega conferida no celular e no PC antes
+de dizer que está pronta. Não invente preço, chave ou dado: quando faltar uma
+decisão minha, marque [DEFINIR] e me pergunte com opções claras.
+
+Comece pela Fase 1: me entregue a auditoria completa e o plano das próximas
+fases, em português simples, sem jargão desnecessário.
