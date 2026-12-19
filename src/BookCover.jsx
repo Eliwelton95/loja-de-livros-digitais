@@ -102,58 +102,16 @@ export function BookShowcase3D({ book, author = '', alt = '' }) {
  * Funciona para os 51 livros sem depender de imagem externa.
  */
 export function BookBackCover({ book, author = '' }) {
-  const [dark, main, accent] = colorsFor(book);
-  const synopsis = shorten(book.synopsis || book.description, 330);
-  const audience = shorten(book.audience, 105);
-  const dense = synopsis.length > 390 || String(book.title).length > 42;
-  const bars = Array.from({ length: 34 }, (_, i) => 1 + ((book.id * 7 + i * 11) % 4));
-
   return (
-    <article
-      className={`book-backcover${dense ? ' is-dense' : ''}`}
-      aria-label={`Contracapa de ${book.title}: ${synopsis}`}
-      style={{ '--book-dark': dark, '--book-main': main, '--book-accent': accent }}
-    >
-      <span className="book-backcover-pages" aria-hidden="true" />
-      <span className="book-backcover-top" aria-hidden="true" />
-      <span className="book-backcover-bottom" aria-hidden="true" />
-      <div className="book-backcover-face">
-        <header>
-          <span>{book.collection_name}</span>
-          <h3>{book.title}</h3>
-          <i aria-hidden="true" />
-        </header>
-
-        <p className="book-backcover-synopsis">{synopsis}</p>
-
-        {!!book.learn?.length && (
-          <section>
-            <h4>Neste livro, você vai aprender</h4>
-            <ul>
-              {book.learn.slice(0, 2).map((item) => <li key={item}>{item}</li>)}
-            </ul>
-          </section>
-        )}
-
-        {audience && <p className="book-backcover-audience"><strong>Para quem é:</strong> {audience}</p>}
-
-        <footer>
-          <div className="book-backcover-author">
-            <span>Série LOJA DE LIVROS DIGITAIS</span>
-            <strong>{author}</strong>
-            <small>Volume {book.id} · {book.pages} páginas · leitura digital</small>
-          </div>
-          <div className="book-backcover-code" aria-hidden="true">
-            <span>{bars.map((w, i) => <i key={i} style={{ width: w }} />)}</span>
-            <small>VOL. {String(book.id).padStart(2, '0')} · LOJA DE LIVROS DIGITAIS LIVROS</small>
-          </div>
-        </footer>
-      </div>
-      <span className="book-backcover-spine" aria-hidden="true"><b>{book.title}</b><i>LOJA DE LIVROS DIGITAIS</i></span>
-    </article>
+    <span className="book3d book-backcover-real">
+      <span className="book3d-pages" aria-hidden="true" />
+      <img draggable={false} width="560" height="896" loading="lazy" decoding="async"
+        className="book3d-cover" src={backCoverSrc(book)}
+        alt={`Contracapa de ${book.title}: ${shorten(book.synopsis || book.description, 160)}`} />
+      <span className="book3d-spine" aria-hidden="true" />
+    </span>
   );
 }
-
 
 export function BookBackThumb({ book }) {
   return <img draggable={false} width="560" height="896" loading="lazy" decoding="async" className="gallery-back-img" src={backCoverSrc(book)} alt="" aria-hidden="true" />;
