@@ -3002,3 +3002,9 @@ body{padding-bottom:84px}
   .fan-cover.book3d{width:clamp(92px,29vw,150px)!important}
   .hero-copy{border-radius:24px;padding:24px 18px}
 }
+
+.hero-visual{background:transparent!important;border:0!important;box-shadow:none!important}
+@media(max-width:640px){
+  .fan-cover.book3d{width:clamp(78px,24.5vw,132px)!important}
+  .fan-link{margin:0 -17px}
+}
