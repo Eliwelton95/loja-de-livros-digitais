@@ -3159,3 +3159,4 @@ input,select,textarea{border-radius:12px;min-height:48px}
   .loja-tab,.admin-bottom-btn,.btn{transition:transform .15s ease,background .15s ease}
   .loja-tab:active,.admin-bottom-btn:active,.btn:active{transform:scale(.96)}
 }
+.chatbot-fab{bottom:calc(140px + env(safe-area-inset-bottom))!important}
