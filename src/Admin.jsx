@@ -122,6 +122,40 @@ const revisaoManualPedido = (order) => {
   return null;
 };
 
+
+function LivrosPdf({books, session, modoLocal, dizer}){
+  const [gerando,setGerando]=useState(null);
+  const colecoes=[...new Set(books.map(b=>b.collection_name||b.collection))];
+  const gerar=async(book)=>{
+    if(modoLocal||!session?.access_token){dizer('⚠️ Entre como admin com o Supabase conectado para gerar o PDF.');return}
+    setGerando(book.id);
+    try{
+      const caps=await adminSelect('book_chapters',session.access_token,`select=position,title,body&book_id=eq.${book.id}&order=position.asc`);
+      if(!caps?.length){dizer('⚠️ Este livro ainda não tem capítulos no banco.');return}
+      const esc=(t)=>String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+      const w=window.open('','_blank');
+      w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Vol. ${book.id} - ${esc(book.title)}</title>
+      <style>@page{size:A5;margin:16mm}body{font-family:Georgia,serif;color:#1c2a44;line-height:1.65}h1{color:#071a4d;text-align:center}h2{color:#071a4d;page-break-before:always;border-bottom:2px solid #ff6a00;padding-bottom:6px}.capa{text-align:center;margin-top:18vh}.marca{color:#ff6a00;font-weight:bold;letter-spacing:.08em}p{text-align:justify}</style></head><body>
+      <div class="capa"><p class="marca">LOJA DE LIVROS DIGITAIS</p><h1>${esc(book.title)}</h1><p>Volume ${book.id} · ${esc(book.collection_name||'')}</p><p>Eliwelton Severino dos Santos</p></div>
+      <h2>Sumário</h2>${caps.map((c,i)=>`<p>${i+1}. ${esc(c.title)}</p>`).join('')}
+      ${caps.map(c=>`<h2>${esc(c.title)}</h2>`+String(c.body||'').split('\n\n').map(p=>`<p>${esc(p).replace(/\n/g,'<br>')}</p>`).join('')).join('')}
+      <script>window.onload=()=>setTimeout(()=>window.print(),400)<\/script></body></html>`);
+      w.document.close();
+      dizer('📄 PDF aberto: use "Salvar como PDF" na janela de impressão.');
+    }catch(e){dizer('⚠️ Não consegui gerar o PDF: '+(e.message||e))}
+    setGerando(null);
+  };
+  return <section className="card"><h2>📚 Livros em PDF (só admin)</h2>
+    <p className="section-sub">Os 51 livros organizados por coleção. O PDF é gerado na hora, direto dos capítulos do banco — sempre com o conteúdo mais atual. Uso interno do autor: o cliente continua lendo só dentro da Minha Biblioteca, sem receber arquivo.</p>
+    {colecoes.map(col=><div key={col}><h3>{col}</h3><div className="admin-pdf-grid">
+      {books.filter(b=>(b.collection_name||b.collection)===col).map(b=><div className="admin-pdf-item" key={b.id}>
+        <strong>Vol. {b.id} · {b.title}</strong><span>{b.pages} páginas</span>
+        <button className="btn btn-gold btn-small" disabled={gerando===b.id} onClick={()=>gerar(b)}>{gerando===b.id?'Gerando...':'📄 Gerar PDF'}</button>
+      </div>)}
+    </div></div>)}
+  </section>;
+}
+
 export default function Admin() {
   const [session, setSession] = useState(() => getAdminSession());
   const [email, setEmail] = useState('');
@@ -552,7 +586,7 @@ export default function Admin() {
   }
 
   const ABAS = [
-    ['dashboard', '📊 Dashboard'], ['bi', '📈 BI Executivo'], ['livros', '📖 Livros'], ['ofertas', '🏷️ Ofertas/Preços'],
+    ['dashboard', '📊 Dashboard'], ['bi', '📈 BI Executivo'], ['livros', '📖 Livros'], ['pdfs', '📚 Livros em PDF'], ['ofertas', '🏷️ Ofertas/Preços'],
     ['pedidos', `🛒 Pedidos${dados ? ` (${dados.orders.length})` : ''}`],
     ['clientes', '🧑 Clientes/Acessos'], ['leads', '👥 Leads/Chat'],
     ['lembretes', '🔔 Lembretes'], ['relatorios', '📥 Relatórios'], ['auditoria', '🧾 Auditoria'], ['config', '⚙️ Configurações'],
@@ -610,6 +644,7 @@ export default function Admin() {
                         excluir={(id) => excluirRegistro('books', id, 'books')}
                         verificarExclusao={verificarExclusaoLivro} />
               )}
+              {aba === 'pdfs' && <LivrosPdf books={dados.books} session={session} modoLocal={modoLocal} dizer={dizer} />}
               {aba === 'ofertas' && (
                 <Ofertas offers={dados.offers} modoLocal={modoLocal} dizer={dizer}
                          salvar={(id, patch) => salvarRegistro('offers', id, patch, 'offers')}
