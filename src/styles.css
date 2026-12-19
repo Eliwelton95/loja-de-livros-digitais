@@ -3008,3 +3008,9 @@ body{padding-bottom:84px}
   .fan-cover.book3d{width:clamp(78px,24.5vw,132px)!important}
   .fan-link{margin:0 -17px}
 }
+
+@media(max-width:640px){
+  .fan-link:first-child,.fan-link:last-child{display:none}
+  .fan-cover.book3d{width:clamp(96px,29vw,150px)!important}
+  .fan-link{margin:0 -16px}
+}
