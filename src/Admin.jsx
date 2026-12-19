@@ -608,8 +608,6 @@ export default function Admin() {
       </header>
 
       <section className="section admin-section">
-          <span className="admin-heading-tab">{ABAS.find(([id]) => id === aba)?.[1]}</span>
-        </div>
         {modoLocal && (
           <div className="notice">
             ⚠️ <strong>Modo local:</strong> o Supabase não está conectado neste ambiente. Você pode
