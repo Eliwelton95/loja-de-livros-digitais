@@ -37,6 +37,7 @@ const COLLECTION_COLORS = {
   'fe-vida-sucesso': ['#713f12', '#b45309', '#facc15'],
 };
 
+export const backCoverSrc = (book) => `/contracapas/${String(book.id).padStart(2,'0')}-${book.slug}.jpg`;
 const colorsFor = (book) => COLLECTION_COLORS[book?.collection] || ['#12365d', '#1677c8', '#f59e0b'];
 
 function shorten(text = '', limit = 430) {
@@ -155,6 +156,5 @@ export function BookBackCover({ book, author = '' }) {
 
 
 export function BookBackThumb({ book }) {
-  const [dark, main, accent] = colorsFor(book);
-  return <span className="gallery-back-thumb" aria-hidden="true" style={{'--book-dark':dark,'--book-main':main,'--book-accent':accent}}><b>{book.title}</b><small>{shorten(book.synopsis || book.description, 90)}</small><em>Vol. {book.id} · LOJA DE LIVROS DIGITAIS</em></span>;
+  return <img draggable={false} width="560" height="896" loading="lazy" decoding="async" className="gallery-back-img" src={backCoverSrc(book)} alt="" aria-hidden="true" />;
 }
