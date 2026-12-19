@@ -3197,3 +3197,9 @@ input,select,textarea{border-radius:12px;min-height:48px}
 .admin-book-cover{width:74px!important;height:auto!important;aspect-ratio:27/40;object-fit:cover;border-radius:8px;flex:none}
 .admin-book-card{display:flex;gap:14px;align-items:flex-start}
 @media(max-width:720px){.admin-page .admin-stats{grid-template-columns:1fr 1fr}}
+
+/* Auditoria 2026-12-19: menu sem sobreposicao, titulos sem corte, catalogo com respiro */
+.menu-head{display:flex;flex-direction:column;gap:2px}
+#catalogo{scroll-margin-top:76px}
+.library-title,.admin-login h1{overflow:visible;padding-left:2px}
+.benefits-bar span{white-space:normal}

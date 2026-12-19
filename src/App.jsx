@@ -451,6 +451,7 @@ function Funil() {
   const [books, setBooks] = useState(catalogo.books);
   const [offers, setOffers] = useState(catalogo.offers);
   const [busca, setBusca] = useState(()=>new URLSearchParams(window.location.search).get('q')||'');
+  useEffect(()=>{const rolarCatalogoInicial=()=>{const pr=new URLSearchParams(window.location.search);if(pr.get('cat')||pr.get('buscar')||window.location.hash==='#catalogo'){setTimeout(()=>document.getElementById('catalogo')?.scrollIntoView({behavior:'smooth',block:'start'}),450)}};rolarCatalogoInicial()},[]);
   const [filtro, setFiltro] = useState(()=>new URLSearchParams(window.location.search).get('cat')||'todas');
   const [cartOpen,setCartOpen]=useState(()=>new URLSearchParams(window.location.search).get('carrinho')==='1'); const cartIds=useCart(); const [settings,setSettings]=useState(()=>getCachedStoreSettings());
   const [pedido, setPedido] = useState(null); // { offer, book? }
