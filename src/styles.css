@@ -3160,3 +3160,5 @@ input,select,textarea{border-radius:12px;min-height:48px}
   .loja-tab:active,.admin-bottom-btn:active,.btn:active{transform:scale(.96)}
 }
 .chatbot-fab{bottom:calc(140px + env(safe-area-inset-bottom))!important}
+.chatbot{bottom:calc(84px + env(safe-area-inset-bottom))!important;z-index:1300!important}
+.chat-panel{max-height:calc(100dvh - 180px)}
