@@ -13,6 +13,10 @@ compatibility_flags = ["nodejs_compat"]
 # VITE_* são de build (entram no site) e também ficam disponíveis nas
 # Functions; cadastre no painel em Production e Preview antes do build.
 [vars]
+VITE_SUPABASE_URL = "https://ckrrumwmihpppyoogudf.supabase.co"
+VITE_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNrcnJ1bXdtaWhwcHB5b29ndWRmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0NjkxNTMsImV4cCI6MjExMzA0NTE1M30.7kWZ9R2fAZaYrXCdLnfJL1bRja1aOK0BRpTp_onhs9Q"
+SUPABASE_URL = "https://ckrrumwmihpppyoogudf.supabase.co"
+SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNrcnJ1bXdtaWhwcHB5b29ndWRmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0NjkxNTMsImV4cCI6MjExMzA0NTE1M30.7kWZ9R2fAZaYrXCdLnfJL1bRja1aOK0BRpTp_onhs9Q"
 INFINITEPAY_HANDLE = "pagamentos_sa-wuw"
 WHATSAPP_REMINDER_TEMPLATE = "lembrete_leitura"
 # Depois de publicar, troque pelo endereço real (pages.dev ou domínio próprio)

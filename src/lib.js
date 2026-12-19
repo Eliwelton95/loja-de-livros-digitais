@@ -2,8 +2,11 @@
 // Sem VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY o site roda em "modo local".
 // NUNCA use a chave service_role aqui — só a anon public (a segurança é o RLS).
 
-const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\/$/, '');
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+// Fallback público: URL + chave anon são públicas por desenho (vão no
+// navegador de qualquer visitante; a segurança é o RLS). Sem isso, um
+// deploy sem variáveis de build caía em "modo local" e fechava o painel.
+const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || 'https://ckrrumwmihpppyoogudf.supabase.co').replace(/\/$/, '');
+const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNrcnJ1bXdtaWhwcHB5b29ndWRmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0NjkxNTMsImV4cCI6MjExMzA0NTE1M30.7kWZ9R2fAZaYrXCdLnfJL1bRja1aOK0BRpTp_onhs9Q';
 
 export const supabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
