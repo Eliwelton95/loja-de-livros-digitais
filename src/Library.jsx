@@ -235,7 +235,7 @@ export function Biblioteca() {
 export function paginateChapters(chapters, charsPerPage=950){
   const pages=[];
   chapters.forEach((cap,ci)=>{
-    const paras=String(cap.body||'').split(/\n+/).map(x=>x.trim()).filter(Boolean);
+    const paras=String(cap.body||'').split(/\n+/).map(x=>x.trim()).filter(Boolean).filter((x,i)=>!(i===0&&/^#{1,3}\s/.test(x)));
     let cur=[]; let len=0;
     const push=()=>{ if(cur.length){pages.push({chapter:ci,title:cap.title,paras:cur});cur=[];len=0;} };
     paras.forEach(par=>{
@@ -370,7 +370,7 @@ export function Leitor({ bookId }) {
           {pg===0&&<><BookCover book={book} className="reader-cover" loading="eager" alt={`Capa de ${book.title}`} />
             <h2 className="kindle-title">{book.title}</h2><p className="kindle-author">{catalogo.autor} · Volume {book.id}</p></>}
           {primeiraDoCapitulo&&pg!==0&&<h2 className="kindle-h">{atual.title}</h2>}
-          {atual.paras.map((par,i)=><p key={i}>{par}</p>)}
+          {atual.paras.map((par,i)=>/^#{2,4}\s/.test(par)?<h3 key={i} className="kindle-sub">{par.replace(/^#{2,4}\s/,'')}</h3>:/^-\s/.test(par)?<p key={i} className="kindle-item">{par.replace(/^-\s/,'')}</p>:<p key={i}>{par.replace(/\*\*/g,'')}</p>)}
           <footer className="kindle-foot"><span>{email}</span><span>{pg+1}</span></footer>
         </article>
         <button type="button" className="kindle-zone right" aria-label="Próxima página" onClick={()=>virar(1)} />

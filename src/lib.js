@@ -708,7 +708,7 @@ export async function saveReminderPrefs(email, prefs, token) {
     method: 'POST', headers: { ...headers(token), Prefer: 'resolution=merge-duplicates,return=minimal' },
     body: JSON.stringify(row),
   });
-  if (!res.ok) throw new Error('Não consegui salvar suas preferências no banco. Rode a migration 10 e tente de novo.');
+  if (!res.ok) throw new Error('Não consegui salvar agora. Tente de novo em instantes.');
   return 'supabase';
 }
 
@@ -717,7 +717,7 @@ export async function saveReminderPrefs(email, prefs, token) {
 export async function enablePushReminders(email, token) {
   if (!pushSupported()) throw new Error('Este aparelho/navegador não suporta notificação push. No iPhone, instale o app na Tela de Início primeiro.');
   const publicKey = vapidPublicKey();
-  if (!publicKey) throw new Error('Push ainda não configurado no servidor (falta a chave VAPID). O consentimento ficou salvo; ligue de novo após configurar.');
+  if (!publicKey) throw new Error('Notificação no celular ainda não está ativa. Seu consentimento ficou salvo.');
   const permission = await Notification.requestPermission();
   if (permission !== 'granted') throw new Error('Permissão de notificação não concedida. Você pode liberar nas configurações do navegador.');
   const reg = await navigator.serviceWorker.ready;
@@ -738,7 +738,7 @@ export async function enablePushReminders(email, token) {
       method: 'POST', headers: { ...headers(token), Prefer: 'resolution=merge-duplicates,return=minimal' },
       body: JSON.stringify(row),
     });
-    if (!res.ok) throw new Error('Assinatura criada no aparelho, mas não salvou no banco. Rode a migration 10 e tente de novo.');
+    if (!res.ok) throw new Error('Não consegui salvar agora. Tente de novo em instantes.');
   }
   return row;
 }
