@@ -88,26 +88,8 @@ export function Chatbot({ bookId = null, autoOpen = false }) {
     } catch { /* armazenamento indisponível */ }
   };
 
-  // Abre ao acessar a vitrine/página do livro para iniciar a conversa.
-  // Ética anti-spam: uma vez por sessão; se a pessoa fechar, não reabre
-  // automaticamente por 24h. Não interrompe checkout, prévia, biblioteca,
-  // pagamento ou leitura (autoOpen só vem ligado na home e no livro).
-  useEffect(() => {
-    if (!autoOpen) return undefined;
-    try {
-      const params = new URLSearchParams(window.location.search);
-      if (params.has('comprar') || params.has('previa')) return undefined;
-      if (sessionStorage.getItem(AUTO_OPEN_SESSION_KEY)) return undefined;
-      const dismissedAt = Number(localStorage.getItem(AUTO_OPEN_DISMISSED_KEY) || 0);
-      if (dismissedAt && Date.now() - dismissedAt < AUTO_OPEN_COOLDOWN) return undefined;
-    } catch { /* se não der para ler a preferência, ainda abre uma vez */ }
-    const t = setTimeout(() => {
-      try { sessionStorage.setItem(AUTO_OPEN_SESSION_KEY, '1'); } catch { /* ignora */ }
-      setOpen(true);
-      track('chatbot_auto_open', { book_id: bookId || null, source: 'chatbot' });
-    }, 1100);
-    return () => clearTimeout(t);
-  }, [autoOpen, bookId]);
+  // Chatbot nasce fechado (bolinha no canto): nunca abre sozinho
+  // nem cobre a vitrine. Só abre quando o cliente toca na bolinha.
 
   useEffect(() => {
     if (!open) return;
@@ -284,7 +266,6 @@ export function Chatbot({ bookId = null, autoOpen = false }) {
       <button ref={fabRef} type="button" className={`chat-fab${open ? ' open' : ''}`} onClick={() => (open ? closeChat() : setOpen(true))}
         aria-expanded={open} aria-controls="appfacil-chat-panel" aria-label={open ? 'Fechar chat de ajuda' : 'Abrir chat de ajuda para escolher um livro'}>
         <span aria-hidden="true">{open ? '✕' : '💬'}</span>
-        {!open && <strong>Ajuda para escolher</strong>}
         {!open && unread && <b className="chat-badge" aria-label="Nova mensagem">1</b>}
       </button>
     </div>
