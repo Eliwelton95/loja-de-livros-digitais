@@ -73,9 +73,9 @@ export function resolveOffer(offerId, bookId) {
   if (offer.kind === 'book') {
     const book = BOOKS[Number(bookId)];
     if (!book) return null;
-    return { ...offer, book_id: Number(bookId), description: `${book.title} — Série LOJA DE LIVROS DIGITAIS (livro digital)` };
+    return { ...offer, id: ({avulso:'livro-avulso','catalogo-completo':'biblioteca-completa'})[String(offerId)] || String(offerId), book_id: Number(bookId), description: `${book.title} — Série LOJA DE LIVROS DIGITAIS (livro digital)` };
   }
-  return { ...offer, book_id: null, description: `${offer.title} — Série LOJA DE LIVROS DIGITAIS (livros digitais)` };
+  return { ...offer, id: ({avulso:'livro-avulso','catalogo-completo':'biblioteca-completa'})[String(offerId)] || String(offerId), book_id: null, description: `${offer.title} — Série LOJA DE LIVROS DIGITAIS (livros digitais)` };
 }
 
 export async function infinitepay(path, payload) {
