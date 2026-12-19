@@ -22,13 +22,13 @@ const writeCart=(ids)=>{try{localStorage.setItem(CART_KEY,JSON.stringify([...new
 const addToCart=(id)=>{writeCart([...readCart(),id]);};
 function useCart(){const [ids,setIds]=useState(readCart);useEffect(()=>{const f=()=>setIds(readCart());window.addEventListener('appfacil-cart',f);window.addEventListener('storage',f);return()=>{window.removeEventListener('appfacil-cart',f);window.removeEventListener('storage',f)}},[]);return ids}
 
-function ShareStore({className='share-store-btn'}){
+function ShareStore({className='share-store-btn',book=null}){
   const [open,setOpen]=useState(false); const [copiado,setCopiado]=useState(false);
-  const url='https://loja-de-livros-digitais.pages.dev';
-  const texto='Conheça a LOJA DE LIVROS DIGITAIS: 51 livros práticos de vendas, gestão, tecnologia, fé e família, com prévia gratuita e leitura estilo Kindle na Minha Biblioteca.';
+  const url=book?`https://loja-de-livros-digitais.pages.dev/livro/${book.id}`:'https://loja-de-livros-digitais.pages.dev';
+  const texto=book?`Olha esse livro: "${book.title}" (Vol. ${book.id}) da LOJA DE LIVROS DIGITAIS, com prévia gratuita e leitura na Minha Biblioteca.`:'Conheça a LOJA DE LIVROS DIGITAIS: 51 livros práticos de vendas, gestão, tecnologia, fé e família, com prévia gratuita e leitura estilo Kindle na Minha Biblioteca.';
   const compartilhar=async()=>{
-    track('share_store_click',{source:'compartilhar-loja'});
-    if(navigator.share){try{await navigator.share({title:'LOJA DE LIVROS DIGITAIS',text:texto,url});return}catch{/* cancelado: abre as opções */}}
+    track('share_store_click',{source:book?'compartilhar-livro':'compartilhar-loja',book_id:book?.id});
+    if(navigator.share){try{await navigator.share({title:book?book.title:'LOJA DE LIVROS DIGITAIS',text:texto,url});return}catch{/* cancelado: abre as opções */}}
     setOpen((v)=>!v);
   };
   const copiar=async()=>{try{await navigator.clipboard.writeText(url);setCopiado(true);setTimeout(()=>setCopiado(false),2000)}catch{}};
@@ -39,7 +39,7 @@ function ShareStore({className='share-store-btn'}){
     ['𝕏 Postar',`https://twitter.com/intent/tweet?text=${encodeURIComponent(texto)}&url=${encodeURIComponent(url)}`],
   ];
   return <span className="share-store">
-    <button type="button" className={className} onClick={compartilhar} aria-expanded={open} aria-label="Compartilhar a loja nas redes sociais">↗ Compartilhar a loja</button>
+    <button type="button" className={className} onClick={compartilhar} aria-expanded={open} aria-label={book?`Compartilhar o livro ${book.title}`:"Compartilhar a loja nas redes sociais"}>↗ {book?'Compartilhar este livro':'Compartilhar a loja'}</button>
     {open&&<span className="share-menu" role="menu" aria-label="Compartilhar nas redes">
       {redes.map(([nome,href])=><a key={nome} role="menuitem" href={href} target="_blank" rel="noreferrer" onClick={()=>track('share_store_network',{source:nome})}>{nome}</a>)}
       <button type="button" role="menuitem" onClick={copiar}>{copiado?'✅ Link copiado':'🔗 Copiar link'}</button>
@@ -769,6 +769,7 @@ function BookPage({ bookId }) {
             )}
             <button className="btn btn-cart" onClick={()=>{addToCart(book.id);mostrarAviso('🛒 Livro adicionado ao carrinho')}}>Adicionar ao carrinho</button>
             <button type="button" className={'btn btn-compare'+(compareIds.includes(book.id)?' active':'')} aria-pressed={compareIds.includes(book.id)} onClick={()=>toggleCompare(book,mostrarAviso)}>{compareIds.includes(book.id)?'✓ Na comparação':'⇄ Comparar com outro livro'}</button>
+            <ShareStore book={book} className="btn btn-share-book" />
             <DeliverySteps compact />
             <a className="btn btn-ghost" href={waLink(`Olá! Quero saber mais sobre o livro "${book.title}" (Vol. ${book.id}) da Série LOJA DE LIVROS DIGITAIS.`)}
                target="_blank" rel="noreferrer" onClick={() => track('whatsapp_click', { book_id: book.id, collection: book.collection, source: 'pagina-livro' })}>

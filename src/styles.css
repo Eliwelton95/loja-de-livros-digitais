@@ -3026,3 +3026,8 @@ body{padding-bottom:84px}
   .fan-link{z-index:auto!important}
   .fan{gap:8px}
 }
+
+.btn-share-book{width:100%;min-height:52px;background:linear-gradient(90deg,#0b4fd6,#071a4d);color:#fff;border:0;font-size:1rem}
+.btn-share-book:hover{filter:brightness(1.12)}
+.book-buy-box .share-store{display:block;position:relative}
+.book-buy-box .share-menu{left:0;right:0}
