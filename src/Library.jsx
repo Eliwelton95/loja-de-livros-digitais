@@ -259,7 +259,7 @@ export function Leitor({ bookId }) {
   const [dir, setDir] = useState(1);
   const [liberado, setLiberado] = useState(null);
   const [conteudoReal, setConteudoReal] = useState(false);
-  const [toc, setToc] = useState(false);
+  const [toc, setToc] = useState(false); const [controlesVisiveis,setControlesVisiveis]=useState(true);
   const [fonte,setFonte]=useState(()=>Number(localStorage.getItem('appfacil-reader-font')||100));
   const [tema,setTema]=useState(()=>localStorage.getItem('appfacil-reader-theme')||'claro');
   const [marks,setMarks]=useState(()=>{try{return JSON.parse(localStorage.getItem('appfacil-marks-'+bookId)||'[]')}catch{return[]}});
@@ -336,7 +336,7 @@ export function Leitor({ bookId }) {
 
   const primeiraDoCapitulo = pg===0 || pages[pg-1]?.chapter!==atual.chapter;
   return (
-    <div className={`page reader-page kindle reader-theme-${tema}`}>
+    <div className={`page reader-page kindle reader-theme-${tema} ${controlesVisiveis?'controles-on':'controles-off'}`}>
       <header className="kindle-top">
         <a className="btn btn-ghost btn-small" href="/minha-biblioteca">← Biblioteca</a>
         <button type="button" className="kindle-tool" onClick={()=>setToc(!toc)} aria-expanded={toc}>☰ Sumário</button>
@@ -360,7 +360,7 @@ export function Leitor({ bookId }) {
       </aside>}
 
       <main className="kindle-stage"
-        onTouchStart={(e)=>{touchX.current=e.touches[0].clientX}}
+        onClick={(e)=>{if(e.target.closest('.kindle-zone'))return;setControlesVisiveis(v=>!v)}} onTouchStart={(e)=>{touchX.current=e.touches[0].clientX}}
         onTouchEnd={(e)=>{if(touchX.current==null)return;const dx=e.changedTouches[0].clientX-touchX.current;touchX.current=null;if(Math.abs(dx)>45)virar(dx<0?1:-1);}}>
         <button type="button" className="kindle-zone left" aria-label="Página anterior" onClick={()=>virar(-1)} />
         <article key={pg} className={`kindle-page flip-${dir>0?'next':'prev'}`} style={{fontSize:(fonte/100*1.08)+'rem'}}

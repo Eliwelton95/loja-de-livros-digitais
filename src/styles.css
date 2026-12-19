@@ -3230,3 +3230,18 @@ input,select,textarea{border-radius:12px;min-height:48px}
 .kindle-progress{flex:1;min-width:0;text-align:center}
 .kindle-note{font-size:.68rem;line-height:1.45;opacity:.55;padding:0 18px 18px;text-align:center}
 .kindle-stage{padding-bottom:8px}
+
+/* Leitor fullscreen imersivo estilo Kindle */
+.reader-page{position:fixed;inset:0;z-index:90;overflow-y:auto;padding:0!important;margin:0!important;max-width:none!important}
+.reader-theme-claro{background:#fffdf7;color:#1c2a44}
+.reader-theme-sepia{background:#f6ecd9;color:#3d2f1d}
+.reader-theme-escuro{background:#101418;color:#e8e6df}
+.kindle-stage{min-height:100dvh;display:block}
+.kindle-page{min-height:100dvh;box-sizing:border-box;padding:calc(64px + env(safe-area-inset-top)) 22px calc(84px + env(safe-area-inset-bottom))}
+.kindle-top{position:fixed;top:0;left:0;right:0;z-index:95;transition:opacity .25s,transform .25s}
+.kindle-bottom{position:fixed;left:0;right:0;bottom:0;z-index:95;transition:opacity .25s,transform .25s}
+.controles-off .kindle-top{opacity:0;transform:translateY(-100%);pointer-events:none}
+.controles-off .kindle-bottom{opacity:0;transform:translateY(100%);pointer-events:none}
+.kindle-note{display:none}
+.kindle-zone{position:fixed;top:0;bottom:0;width:22%;z-index:92;background:transparent;border:0}
+.kindle-zone.left{left:0}.kindle-zone.right{right:0}
