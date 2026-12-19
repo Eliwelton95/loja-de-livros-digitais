@@ -3048,3 +3048,16 @@ body{padding-bottom:84px}
 .upsell-card .btn-gold{margin-top:auto;width:100%}
 .upsell .fineprint{color:#cfe0ff;text-align:center}
 @media(max-width:720px){.upsell-grid{grid-template-columns:1fr}}
+
+.social-proof{position:fixed;left:14px;bottom:14px;z-index:65;display:flex;gap:10px;align-items:flex-start;max-width:min(340px,calc(100vw - 96px));background:#fff;border:1px solid var(--line);border-left:5px solid var(--orange);border-radius:16px;box-shadow:var(--shadow-lg);padding:12px 14px;animation:riseIn .35s var(--ease)}
+.social-proof p{margin:0;font-size:.88rem;line-height:1.4}
+.social-proof small{display:block;color:var(--muted);margin-top:2px}
+.social-proof button{border:0;background:none;cursor:pointer;color:var(--muted);font-size:.9rem;padding:2px}
+.social-proof-icon{font-size:1.3rem}
+.reviews{max-width:1180px;margin:24px auto;padding:clamp(20px,4vw,36px)}
+.reviews-media{font-size:1.15rem;color:var(--orange)}
+.review{border-top:1px solid var(--line);padding:12px 0}
+.review p:first-child{color:var(--orange);margin:0}
+.review-form{display:grid;gap:10px;margin-top:18px;max-width:560px}
+.review-form input,.review-form textarea{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit}
+.review-stars button{background:none;border:0;font-size:1.7rem;color:var(--orange);cursor:pointer;padding:2px}

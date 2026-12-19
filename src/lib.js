@@ -8,6 +8,7 @@
 const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || 'https://ckrrumwmihpppyoogudf.supabase.co').replace(/\/$/, '');
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNrcnJ1bXdtaWhwcHB5b29ndWRmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0NjkxNTMsImV4cCI6MjExMzA0NTE1M30.7kWZ9R2fAZaYrXCdLnfJL1bRja1aOK0BRpTp_onhs9Q';
 
+export const supabaseRest = async (path, options={}) => { const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { ...options, headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json', ...(options.headers||{}) } }); return res; };
 export const supabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
 export const fmtBRL = (v) =>

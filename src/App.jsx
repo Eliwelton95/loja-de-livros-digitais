@@ -46,6 +46,39 @@ function ShareStore({className='share-store-btn',book=null,collection=null}){
     </span>}
   </span>;
 }
+
+function SocialProof(){
+  const [compras,setCompras]=useState([]); const [idx,setIdx]=useState(0); const [visivel,setVisivel]=useState(false);
+  useEffect(()=>{let vivo=true;fetch('/api/social-proof').then(r=>r.json()).then(d=>{if(vivo&&Array.isArray(d.compras))setCompras(d.compras)}).catch(()=>{});return()=>{vivo=false}},[]);
+  useEffect(()=>{if(!compras.length)return;const mostrar=setTimeout(()=>setVisivel(true),6000);const ciclo=setInterval(()=>{setVisivel(false);setTimeout(()=>{setIdx(i=>(i+1)%compras.length);setVisivel(true)},600)},14000);return()=>{clearTimeout(mostrar);clearInterval(ciclo)}},[compras.length]);
+  if(!compras.length||!visivel)return null;
+  const c=compras[idx%compras.length];
+  const horas=Math.max(1,Math.round((Date.now()-new Date(c.quando).getTime())/3600000));
+  const tempo=horas<24?`há ${horas} ${horas===1?'hora':'horas'}`:`há ${Math.round(horas/24)} ${Math.round(horas/24)===1?'dia':'dias'}`;
+  return <div className="social-proof" role="status"><span className="social-proof-icon" aria-hidden="true">🛍️</span><p><strong>{c.nome}</strong> comprou <strong>{c.item}</strong><small>Compra confirmada · {tempo}</small></p><button type="button" aria-label="Fechar aviso" onClick={()=>setVisivel(false)}>✕</button></div>;
+}
+function AvaliacoesLivro({book}){
+  const [lista,setLista]=useState(null); const [nome,setNome]=useState(''); const [estrelas,setEstrelas]=useState(5); const [texto,setTexto]=useState(''); const [msg,setMsg]=useState('');
+  useEffect(()=>{let vivo=true;(async()=>{try{const {supabaseRest}=await import('./lib.js');const res=await supabaseRest(`book_reviews?select=name,stars,comment,created_at&book_id=eq.${book.id}&approved=eq.true&order=created_at.desc&limit=20`);const data=res.ok?await res.json():[];if(vivo)setLista(Array.isArray(data)?data:[])}catch{if(vivo)setLista([])}})();return()=>{vivo=false}},[book.id]);
+  const enviar=async(e)=>{e.preventDefault();try{const {insertRow}=await import('./lib.js');const r=await insertRow('book_reviews',{book_id:book.id,name:nome.trim(),stars:estrelas,comment:texto.trim(),approved:false});if(r!=='supabase')throw new Error(r);setMsg('✅ Obrigado! Sua avaliação foi enviada e aparece após aprovação.');setNome('');setTexto('')}catch{setMsg('Não foi possível enviar agora. Tente de novo em instantes.')}};
+  const media=lista&&lista.length?(lista.reduce((s,r)=>s+r.stars,0)/lista.length):0;
+  return <section className="card reviews" aria-label="Avaliações de leitores">
+    <h2>⭐ Avaliações de leitores</h2>
+    {lista===null?<p>Carregando avaliações…</p>:lista.length===0?<p>Ainda sem avaliações aprovadas para este livro. Seja o primeiro leitor a avaliar — avaliação de verdade, de quem leu.</p>:<>
+      <p className="reviews-media">{'★'.repeat(Math.round(media))}{'☆'.repeat(5-Math.round(media))} <strong>{media.toFixed(1)}</strong> · {lista.length} {lista.length===1?'avaliação':'avaliações'}</p>
+      {lista.map((r,i)=><article key={i} className="review"><p>{'★'.repeat(r.stars)}{'☆'.repeat(5-r.stars)} <strong>{r.name}</strong></p>{r.comment&&<p>{r.comment}</p>}</article>)}
+    </>}
+    <form className="review-form" onSubmit={enviar}>
+      <h3>Você já leu? Avalie</h3>
+      <div className="review-stars" role="radiogroup" aria-label="Sua nota">{[1,2,3,4,5].map(n=><button type="button" key={n} aria-label={`${n} estrelas`} aria-pressed={estrelas===n} onClick={()=>setEstrelas(n)}>{n<=estrelas?'★':'☆'}</button>)}</div>
+      <input required minLength={2} maxLength={80} value={nome} onChange={e=>setNome(e.target.value)} placeholder="Seu nome" aria-label="Seu nome" />
+      <textarea maxLength={600} value={texto} onChange={e=>setTexto(e.target.value)} placeholder="O que esse livro mudou pra você?" aria-label="Seu comentário" rows={3} />
+      <button className="btn btn-gold" type="submit">Enviar avaliação</button>
+      {msg&&<p role="status">{msg}</p>}
+    </form>
+  </section>;
+}
+
 function StoreHeader({busca,setBusca,onCategoria,cartCount,onCart,settings,books=catalogo.books}){
  const loja=settings===undefined?getCachedStoreSettings():settings;
  const [q,setQ]=useState(busca||'');
@@ -612,7 +645,7 @@ function Funil() {
         <OfferCompare offers={offers} books={books} onBuy={(oferta)=>abrirPedido(oferta)} />
         <p className="fineprint">Pagamento pela InfinitePay (Pix ou cartão em até 12x) e leitura liberada aqui no site, na sua Minha Biblioteca — sem baixar arquivo. Preços em reais.</p>
       </section>
-      <TrustSection books={books} />
+      <TrustSection books={books} /><SocialProof />
 
       {/* ---------- QUIZ ---------- */}
       <section className="section" id="quiz" ref={quizRef}>
@@ -720,7 +753,7 @@ function BookPage({ bookId }) {
   }, [liberado, acessoConferido]); // eslint-disable-line
 
   return (
-    <div className="page book-page">
+    <div className="page book-page"><SocialProof />
       <StoreHeader books={books} cartCount={cartIds.length} onCart={()=>setCartOpen(true)} />
       <p className="book-breadcrumb"><a href="/">Início</a> › <a href="/#catalogo">{book.collection_name}</a> › Volume {book.id}</p>
 
@@ -806,6 +839,7 @@ function BookPage({ bookId }) {
         </div>
         <p className="fineprint">Pix ou cartão em até 12x pela InfinitePay · leitura liberada na Minha Biblioteca após a confirmação.</p>
       </section> ); })()}
+      <AvaliacoesLivro book={book} />
       <section className="card kindle-flow" aria-label="Como funciona: da compra à leitura">
         <h2>Da compra à leitura, sem sair da loja</h2>
         <ol className="kindle-steps">
@@ -1089,7 +1123,7 @@ function LegalPage({ tipo }) {
           <p>Estes termos podem ser atualizados; vale a versão publicada nesta página na data da compra.</p>
         </>)}
         <p><a href={privacidade ? '/termos' : '/privacidade'}>{privacidade ? 'Ver Termos de Uso' : 'Ver Política de Privacidade'}</a> · <a href="/">Voltar à loja</a></p>
-      </main>
+      <SocialProof /></main>
     </div>
   );
 }
