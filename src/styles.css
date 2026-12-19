@@ -3014,3 +3014,9 @@ body{padding-bottom:84px}
   .fan-cover.book3d{width:clamp(96px,29vw,150px)!important}
   .fan-link{margin:0 -16px}
 }
+
+@media(max-width:640px){
+  .fan{gap:6px;padding:14px 4px 4px}
+  .fan-link{margin:0;transform:rotate(calc(var(--fan-rotate) * .45)) translateY(calc(var(--fan-y) * .6))}
+  .fan-cover.book3d{width:17.5vw!important;min-width:64px}
+}
