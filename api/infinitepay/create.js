@@ -54,7 +54,7 @@ export default async function handler(req, res) {
     amount: offer.price_cents / 100, status: 'aguardando_pagamento',
     notes: `InfinitePay · ${paymentMethod === 'pix' ? 'Pix com 5% off · ' : 'Cartão · '}${offer.description}`,
   });
-  if (!order_saved) return json(res, 503, { error: 'Não foi possível registrar seu pedido agora. Tente de novo ou chame no WhatsApp.' });
+  if (!order_saved) return json(res, 503, { error: 'Não foi possível registrar seu pedido agora. Tente de novo ou chame no WhatsApp.', code: insertOrder.ultimoErro || 'desconhecido' });
   let result;
   try { result = await infinitepay('/links', payload); }
   catch { return json(res, 502, { error: 'Não foi possível falar com a InfinitePay agora. Tente de novo ou chame no WhatsApp.' }); }

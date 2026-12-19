@@ -117,13 +117,15 @@ async function supabase(path, method, body) {
 }
 
 export async function insertOrder(row) {
-  if (!supabaseServerConfigured()) return false;
+  if (!supabaseServerConfigured()) { insertOrder.ultimoErro = 'sem_configuracao'; return false; }
   try {
-    if (await supabase('orders', 'POST', row)) return true;
-    // Antes da migration book_ids: salva sem a coluna (carrinho fica em notes).
+    const r1 = await supabaseRequest('orders', 'POST', row);
+    if (r1.ok) return true;
     const { book_ids, ...semBookIds } = row;
-    return book_ids ? supabase('orders', 'POST', semBookIds) : false;
-  } catch { return false; }
+    if (book_ids) { const r2 = await supabaseRequest('orders', 'POST', semBookIds); if (r2.ok) return true; insertOrder.ultimoErro = `http_${r2.status}_${r2.data?.code || ''}`; return false; }
+    insertOrder.ultimoErro = `http_${r1.status}_${r1.data?.code || ''}`;
+    return false;
+  } catch (e) { insertOrder.ultimoErro = 'excecao'; return false; }
 }
 
 const COLLECTIONS = new Set(['vendas', 'gestao', 'tecnologia', 'desenvolvimento', 'fe-vida-sucesso']);
