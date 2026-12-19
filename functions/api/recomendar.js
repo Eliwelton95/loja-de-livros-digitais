@@ -7,7 +7,7 @@ export async function onRequestPost({ request, env }) {
   const catalogo = livros.slice(0, 51).map(l => `${l.id}. ${l.title} (${l.collection_name})`).join('\n');
   const prompt = `Você é o vendedor da LOJA DE LIVROS DIGITAIS. O cliente disse: "${String(dor).slice(0,300)}"\nCatálogo:\n${catalogo}\nResponda SOMENTE JSON: {"livro_id": numero, "motivo": "frase curta em pt-BR ligando a dor ao livro, sem promessa de resultado"}`;
   try {
-    const r = await env.AI.run('@cf/meta/llama-3.1-8b-instruct', { messages: [{ role: 'user', content: prompt }], max_tokens: 160 });
+    const r = await env.AI.run('@cf/meta/llama-3.2-3b-instruct', { messages: [{ role: 'user', content: prompt }], max_tokens: 160 });
     const texto = r.response || '';
     const m = texto.match(/\{[\s\S]*\}/);
     const dados = m ? JSON.parse(m[0]) : null;
