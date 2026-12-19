@@ -3285,3 +3285,9 @@ input,select,textarea{border-radius:12px;min-height:48px}
 .shelf{contain:none!important;content-visibility:visible!important;overflow:visible}
 .shelf-row{display:flex!important;overflow-x:auto!important;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior-x:contain;padding-bottom:14px}
 .shelf-card{flex:0 0 min(46vw,220px);scroll-snap-align:start}
+
+/* Busca do catalogo: campo normal, nao circulo */
+.catalog-tools{display:grid;gap:12px}
+input.search#busca-catalogo{width:100%;height:52px;min-height:52px;border-radius:999px!important;aspect-ratio:auto!important;padding:0 20px;font-size:1rem;box-sizing:border-box}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+.chip{flex:none;white-space:nowrap}
