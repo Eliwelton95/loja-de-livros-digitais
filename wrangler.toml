@@ -22,3 +22,4 @@ WHATSAPP_REMINDER_TEMPLATE = "lembrete_leitura"
 # Depois de publicar, troque pelo endereço real (pages.dev ou domínio próprio)
 # e faça um novo deploy: é ele que monta retorno e webhook da InfinitePay.
 SITE_URL = "https://loja-de-livros-digitais.pages.dev"
+VITE_VAPID_PUBLIC_KEY = "BPMkWCZixGzIN83PfScekBLAy_E15fUwfeCHOXdLKcu03pW2vWCwR_Ao624IWrAdvjT2bvoI5GR3jwbbtXc4OM4"
