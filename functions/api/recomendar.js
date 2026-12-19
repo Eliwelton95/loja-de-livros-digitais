@@ -13,5 +13,5 @@ export async function onRequestPost({ request, env }) {
     const dados = m ? JSON.parse(m[0]) : null;
     if (!dados?.livro_id) return Response.json({ erro: 'sem_indicacao' }, { status: 502 });
     return Response.json(dados);
-  } catch { return Response.json({ erro: 'ia_falhou' }, { status: 502 }); }
+  } catch (e) { return Response.json({ erro: 'ia_falhou', detalhe: String(e?.message||e).slice(0,200) }, { status: 502 }); }
 }
