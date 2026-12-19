@@ -2985,3 +2985,20 @@ body{padding-bottom:84px}
 .menu-drawer-head span{color:#cfe0ff}
 .menu-drawer{background:linear-gradient(180deg,#ffffff,#fff9f2 55%,#eef3fd)}
 .cat-nav{display:none!important}
+
+/* Hero livre: imagem em largura total, sem card esmagando */
+.hero.store-hero.hero-v2{display:block;max-width:1240px;margin:0 auto;padding:clamp(18px,4vw,40px) clamp(14px,4vw,40px) 8px;background:none;border:0;box-shadow:none;overflow:visible}
+.hero-visual{order:-1;width:100%;max-width:980px;margin:0 auto 10px;background:none;border:0;box-shadow:none;padding:0;overflow:visible}
+.fan{display:flex;justify-content:center;align-items:flex-end;width:100%;overflow:visible;padding:18px 0 6px}
+.fan-link{flex:0 1 auto;margin:0 -14px;transform:rotate(var(--fan-rotate)) translateY(var(--fan-y));transition:transform .25s}
+.fan-link:hover{transform:rotate(0deg) translateY(-10px) scale(1.04);z-index:20!important}
+.fan-cover.book3d{width:clamp(104px,17vw,190px)!important;aspect-ratio:27/40;box-shadow:0 24px 48px rgba(7,26,77,.28);border-radius:10px}
+.hero-visual-caption{text-align:center;color:var(--muted);font-weight:650;margin:10px 0 0}
+.hero-copy{max-width:860px;margin:0 auto;text-align:center;background:linear-gradient(160deg,#fdf3e7,#eef3fd);border:1px solid var(--line);border-radius:28px;padding:clamp(24px,4vw,44px);box-shadow:var(--shadow-sm)}
+.hero-points{justify-content:center}
+.hero-ctas{justify-content:center}
+@media(max-width:640px){
+  .fan-link{margin:0 -20px}
+  .fan-cover.book3d{width:clamp(92px,29vw,150px)!important}
+  .hero-copy{border-radius:24px;padding:24px 18px}
+}
