@@ -3273,3 +3273,10 @@ input,select,textarea{border-radius:12px;min-height:48px}
 .social-proof p{margin:0}
 .social-proof small{display:block;opacity:.65;font-size:.65rem}
 .social-proof button{flex:none;width:22px;height:22px;border:0;background:transparent;opacity:.6}
+
+/* Cabecalho do chat sem sobreposicao */
+.chat-head{display:flex;align-items:center;gap:8px;overflow:hidden}
+.chat-head>div{flex:1;min-width:0}
+.chat-head strong,.chat-head small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-head-whats{flex:none;white-space:nowrap}
+.chat-reset,.chat-minimize,.chat-close{flex:none}

@@ -191,8 +191,8 @@ export function Chatbot({ bookId = null, autoOpen = false }) {
           <header className="chat-head">
             <span className="chat-avatar" aria-hidden="true"><img src="/favicon.png" alt="" draggable="false" /></span>
             <div>
-              <strong>Assistente LOJA DE LIVROS DIGITAIS</strong>
-              <small><i aria-hidden="true" /> Online · responde na hora</small>
+              <strong>Assistente da Loja</strong>
+              <small><i aria-hidden="true" /> Online</small>
             </div>
             <a className="chat-head-whats" href={waHref(settings, humanText())}
               target="_blank" rel="noreferrer" aria-label="Falar com humano no WhatsApp"
