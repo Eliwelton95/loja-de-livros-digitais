@@ -2790,3 +2790,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 .gallery-thumbs button .book3d-thumb{aspect-ratio:auto;position:relative}
 .gallery-thumbs button .book3d-thumb .book3d-cover{position:absolute;inset:0}
 .gallery-thumbs button{overflow:hidden}
+
+.gallery-thumbs button{height:auto!important;min-height:148px;overflow:hidden}
+.gallery-thumb-label{display:block!important;height:auto;line-height:1.25}
+@media(max-width:640px){.gallery-thumbs button{min-height:140px}}
