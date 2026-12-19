@@ -190,7 +190,7 @@ const Shelf=memo(function Shelf({titulo,sub,books,onBuy,onCartAdd,compareIds=[],
  <div className="shelf-row" ref={rowRef}>{books.map(b=><article className="shelf-card" key={b.id}>
   <a href={`/livro/${b.id}`}><BookCover book={b} className="book3d-shelf" alt={`Capa de ${b.title}`} />
   <h3>{b.title}</h3></a>
-  <p className="book-meta">Vol. {b.id} · {b.pages} páginas</p>
+  <p className="book-author">Eliwelton Severino dos Santos</p><p className="book-meta">Vol. {b.id} · {b.pages} páginas · Leitura digital</p>
   <p className="price-store"><small>R$</small>{Number(b.price).toFixed(2).replace('.',',')}</p>
   <a className="honest-badge preview-link" href={`/livro/${b.id}?previa=1`}>👀 Prévia gratuita</a>
   <div className="card-actions"><button className="btn btn-gold btn-small" onClick={()=>onBuy(b)}>Comprar</button><button className="btn btn-ghost btn-small" aria-label={'Adicionar '+b.title+' ao carrinho'} onClick={()=>onCartAdd(b)}>＋ Carrinho</button>{onCompare&&<button className={'btn btn-compare btn-small'+(compareIds.includes(b.id)?' active':'')} aria-pressed={compareIds.includes(b.id)} onClick={()=>onCompare(b)}>{compareIds.includes(b.id)?'✓ Comparando':'⇄ Comparar'}</button>}</div>
@@ -557,7 +557,7 @@ function Funil() {
                 <div className="book-info">
                   <span className="book-collection">{colecaoInfo(b.collection)?.icone} {b.collection_name}</span>
                   <h3>{b.title}</h3>
-                  <p className="book-meta">Vol. {b.id} · {b.pages} páginas</p>
+                  <p className="book-author">Eliwelton Severino dos Santos</p><p className="book-meta">Vol. {b.id} · {b.pages} páginas · Leitura digital</p>
                   <p className="book-price">{fmtBRL(b.price)}</p>
                   <span className="honest-badge">👀 Prévia gratuita · {readingEstimate(b.pages)}</span><span className="btn btn-gold btn-small">Ver sinopse e comprar</span>
                 </div>
@@ -863,7 +863,7 @@ function BookPage({ bookId }) {
                   <div className="book-info">
                     <span className="book-collection">{b.collection_name}</span>
                     <h3>{b.title}</h3>
-                    <p className="book-meta">Vol. {b.id} · {b.pages} páginas</p>
+                    <p className="book-author">Eliwelton Severino dos Santos</p><p className="book-meta">Vol. {b.id} · {b.pages} páginas · Leitura digital</p>
                     <p className="book-price">{fmtBRL(b.price)}</p>
                     <span className="honest-badge">👀 Prévia gratuita</span><span className="btn btn-gold btn-small">Ver sinopse e comprar</span>
                   </div>
@@ -886,7 +886,7 @@ function BookPage({ bookId }) {
                   <div className="book-info">
                     <span className="book-collection">{colecao?.icone} {b.collection_name}</span>
                     <h3>{b.title}</h3>
-                    <p className="book-meta">Vol. {b.id} · {b.pages} páginas</p>
+                    <p className="book-author">Eliwelton Severino dos Santos</p><p className="book-meta">Vol. {b.id} · {b.pages} páginas · Leitura digital</p>
                     <p className="book-price">{fmtBRL(b.price)}</p>
                     <span className="honest-badge">👀 Prévia gratuita</span><span className="btn btn-gold btn-small">Ver sinopse e comprar</span>
                   </div>
