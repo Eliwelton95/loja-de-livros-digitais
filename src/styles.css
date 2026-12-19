@@ -2705,3 +2705,17 @@ button,a{-webkit-tap-highlight-color:transparent}
   .card-actions .btn-small{padding:9px 6px;font-size:.84rem}
   .kindle-steps{grid-template-columns:1fr 1fr}
 }
+
+/* Fluidez total + botões no mesmo padrão */
+.shelf,.section,.kindle-flow,.preview-section{content-visibility:auto;contain-intrinsic-size:auto 600px}
+.card-actions .btn,.card-actions .preview-link,.book-card .btn,.book-card .preview-link,.shelf-card .preview-link{
+  width:100%;height:48px;min-height:48px;padding:0 12px;display:flex;align-items:center;justify-content:center;
+  font-size:.92rem;font-weight:850;border-radius:999px;text-align:center;line-height:1.15}
+.honest-badge.preview-link{height:48px}
+@media(max-width:640px){
+  .topbar,.store-head-wrap{backdrop-filter:none}
+  .shelf-card,.book-card{box-shadow:0 4px 14px rgba(23,55,110,.08)}
+  .shelf-card:hover,.book-card:hover{transform:none}
+  .card-actions .btn,.card-actions .preview-link,.book-card .btn,.shelf-card .preview-link{height:46px;min-height:46px;font-size:.88rem}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
