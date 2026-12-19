@@ -2755,3 +2755,6 @@ button,a{-webkit-tap-highlight-color:transparent}
 .gallery-thumbs button{overflow:visible}
 .gallery-thumb-label{display:block;max-width:none;overflow:visible;text-overflow:clip;color:#071a4d;background:transparent;font-weight:850}
 .gallery-reading-thumb b{overflow-wrap:normal;word-break:normal;hyphens:none;font-size:.62rem}
+
+/* Leitura título completo */
+.gallery-reading-thumb b{-webkit-line-clamp:5;font-size:.58rem;line-height:1.3}
