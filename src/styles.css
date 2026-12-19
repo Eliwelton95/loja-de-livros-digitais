@@ -3211,3 +3211,13 @@ input,select,textarea{border-radius:12px;min-height:48px}
 .kindle-item::before{content:"•";position:absolute;left:0;color:#ff6a00;font-weight:900}
 .kindle-progress span{font-size:.72rem;white-space:nowrap}
 .library-stats .stat-card,.lib-stat{min-height:0;padding:14px 16px}
+
+/* Leitor Kindle premium: tipografia de livro no celular */
+.kindle-page{max-width:680px;margin:0 auto;padding:28px 22px 36px;line-height:1.75;letter-spacing:.01em}
+.kindle-page p{text-align:left;hyphens:none;-webkit-hyphens:none;margin:0 0 1em;text-wrap:pretty}
+.kindle-chapter{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;opacity:.55;margin-bottom:18px}
+.kindle-h{font-size:1.45em;line-height:1.25;margin:0 0 .9em}
+.kindle-sub{font-size:1.12em;margin:1.3em 0 .55em}
+.watermark{opacity:.05}
+.kindle-top,.kindle-bottom{backdrop-filter:blur(14px)}
+@media(max-width:720px){.kindle-page{padding:22px 18px 32px;line-height:1.72}}
