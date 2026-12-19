@@ -189,9 +189,9 @@ const Shelf=memo(function Shelf({titulo,sub,books,onBuy,onCartAdd,compareIds=[],
  return <section className="shelf"><div className="shelf-head"><div className="shelf-title"><h2>{titulo}</h2>{sub&&<p>{sub}</p>}</div><div className="shelf-nav"><a href="#catalogo">Ver todos</a><button className="shelf-arrow" onClick={()=>rolar(-1)} aria-label={'Voltar prateleira '+titulo}>‹</button><button className="shelf-arrow" onClick={()=>rolar(1)} aria-label={'Avançar prateleira '+titulo}>›</button></div></div>
  <div className="shelf-row" ref={rowRef}>{books.map(b=><article className="shelf-card" key={b.id}>
   <a href={`/livro/${b.id}`}><BookCover book={b} className="book3d-shelf" alt={`Capa de ${b.title}`} />
-  <h3>{b.title}</h3></a>
+  <span className="book-collection">{b.collection_name}</span><h3>{b.title}</h3></a>
   <p className="book-author">Eliwelton Severino dos Santos</p><p className="book-meta">Vol. {b.id} · {b.pages} páginas · Leitura digital</p>
-  <p className="price-store"><small>R$</small>{Number(b.price).toFixed(2).replace('.',',')}</p>
+  <p className="price-store"><small>R$</small>{Number(b.price).toFixed(2).replace('.',',')}<span className="pix-line">R$ {(Math.round(b.price*95)/100).toFixed(2).replace('.',',')} no Pix</span></p><a className="sinopse-link" href={`/livro/${b.id}`}>Ver sinopse e comprar</a>
   <a className="honest-badge preview-link" href={`/livro/${b.id}?previa=1`}>👀 Prévia gratuita</a>
   <div className="card-actions"><button className="btn btn-gold btn-small" onClick={()=>onBuy(b)}>Comprar</button><button className="btn btn-ghost btn-small" aria-label={'Adicionar '+b.title+' ao carrinho'} onClick={()=>onCartAdd(b)}>＋ Carrinho</button>{onCompare&&<button className={'btn btn-compare btn-small'+(compareIds.includes(b.id)?' active':'')} aria-pressed={compareIds.includes(b.id)} onClick={()=>onCompare(b)}>{compareIds.includes(b.id)?'✓ Comparando':'⇄ Comparar'}</button>}</div>
  </article>)}</div></section>

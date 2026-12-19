@@ -2950,3 +2950,28 @@ input[type="search"]:focus,.search-input:focus{border-color:var(--blue);
 @media(prefers-reduced-motion:reduce){
   *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
 }
+
+/* Redesign: prateleiras viram grade editorial */
+.shelf{max-width:1240px;margin:0 auto;padding:26px clamp(14px,4vw,40px)}
+.shelf-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px;overflow:visible}
+.shelf-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);
+  padding:16px;display:flex;flex-direction:column;gap:6px;height:100%;transition:transform .22s,box-shadow .22s}
+.shelf-card:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg)}
+.shelf-card a{text-decoration:none;color:inherit}
+.shelf-card h3{font-size:1.02rem;line-height:1.32;color:var(--navy);margin:8px 0 0;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.64em}
+.shelf-card .book3d-shelf{width:100%;aspect-ratio:5/7;max-height:320px}
+.price-store{font-size:1.4rem;font-weight:900;color:var(--navy);margin:6px 0 0}
+.pix-line{display:block;font-size:.8rem;font-weight:800;color:#0d7a3e;margin-top:2px}
+.sinopse-link{font-weight:850;color:var(--blue);font-size:.9rem}
+.sinopse-link:hover{color:var(--orange);text-decoration:underline}
+.shelf-card .card-actions{margin-top:auto;display:grid;gap:8px}
+.shelf-card .card-actions .btn{min-height:46px;width:100%}
+body{padding-bottom:84px}
+@media(max-width:640px){
+  .shelf{padding:22px 14px}
+  .shelf-row{grid-template-columns:repeat(2,1fr);gap:12px}
+  .shelf-card{padding:12px}
+  .shelf-card h3{font-size:.94rem}
+  .price-store{font-size:1.18rem}
+}
