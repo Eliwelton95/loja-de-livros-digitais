@@ -2979,3 +2979,9 @@ body{padding-bottom:84px}
 .shelf-card .book-collection{display:block;margin-top:10px}
 .shelf-arrow{display:none!important}
 .chatbot-fab,.chat-fab{width:50px;height:50px}
+
+/* Menu lateral nas cores novas da loja */
+.menu-drawer-head{background:linear-gradient(100deg,#071a4d,#0b4fd6 62%,#ff6a00 135%)!important;color:#fff}
+.menu-drawer-head span{color:#cfe0ff}
+.menu-drawer{background:linear-gradient(180deg,#ffffff,#fff9f2 55%,#eef3fd)}
+.cat-nav{display:none!important}
