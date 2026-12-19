@@ -21,6 +21,31 @@ const readCart=()=>{try{const v=JSON.parse(localStorage.getItem(CART_KEY)||'[]')
 const writeCart=(ids)=>{try{localStorage.setItem(CART_KEY,JSON.stringify([...new Set(ids)]))}catch{}window.dispatchEvent(new Event('appfacil-cart'))};
 const addToCart=(id)=>{writeCart([...readCart(),id]);};
 function useCart(){const [ids,setIds]=useState(readCart);useEffect(()=>{const f=()=>setIds(readCart());window.addEventListener('appfacil-cart',f);window.addEventListener('storage',f);return()=>{window.removeEventListener('appfacil-cart',f);window.removeEventListener('storage',f)}},[]);return ids}
+
+function ShareStore({className='share-store-btn'}){
+  const [open,setOpen]=useState(false); const [copiado,setCopiado]=useState(false);
+  const url='https://loja-de-livros-digitais.pages.dev';
+  const texto='Conheça a LOJA DE LIVROS DIGITAIS: 51 livros práticos de vendas, gestão, tecnologia, fé e família, com prévia gratuita e leitura estilo Kindle na Minha Biblioteca.';
+  const compartilhar=async()=>{
+    track('share_store_click',{source:'compartilhar-loja'});
+    if(navigator.share){try{await navigator.share({title:'LOJA DE LIVROS DIGITAIS',text:texto,url});return}catch{/* cancelado: abre as opções */}}
+    setOpen((v)=>!v);
+  };
+  const copiar=async()=>{try{await navigator.clipboard.writeText(url);setCopiado(true);setTimeout(()=>setCopiado(false),2000)}catch{}};
+  const redes=[
+    ['💬 WhatsApp',`https://wa.me/?text=${encodeURIComponent(texto+' '+url)}`],
+    ['📘 Facebook',`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`],
+    ['✈️ Telegram',`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(texto)}`],
+    ['𝕏 Postar',`https://twitter.com/intent/tweet?text=${encodeURIComponent(texto)}&url=${encodeURIComponent(url)}`],
+  ];
+  return <span className="share-store">
+    <button type="button" className={className} onClick={compartilhar} aria-expanded={open} aria-label="Compartilhar a loja nas redes sociais">↗ Compartilhar a loja</button>
+    {open&&<span className="share-menu" role="menu" aria-label="Compartilhar nas redes">
+      {redes.map(([nome,href])=><a key={nome} role="menuitem" href={href} target="_blank" rel="noreferrer" onClick={()=>track('share_store_network',{source:nome})}>{nome}</a>)}
+      <button type="button" role="menuitem" onClick={copiar}>{copiado?'✅ Link copiado':'🔗 Copiar link'}</button>
+    </span>}
+  </span>;
+}
 function StoreHeader({busca,setBusca,onCategoria,cartCount,onCart,settings,books=catalogo.books}){
  const loja=settings===undefined?getCachedStoreSettings():settings;
  const [q,setQ]=useState(busca||'');
@@ -117,7 +142,7 @@ function StoreHeader({busca,setBusca,onCategoria,cartCount,onCart,settings,books
     <a className="offers-link" href="/#ofertas"><span>Entrega digital</span><strong>e Ofertas</strong></a>
     <button className="cart-btn" onClick={onCart} aria-label={`Abrir carrinho, ${cartCount} ${cartCount===1?'item':'itens'}`}>🛒<b>{cartCount}</b><span>Carrinho</span></button>
   </nav></header>
-  <nav className="cat-nav" aria-label="Categorias"><button type="button" onClick={()=>setMenuOpen(true)} aria-expanded={menuOpen} aria-controls="menu-lateral">☰ Todas as categorias</button>{catalogo.collections.map(c=><button key={c.id} onClick={()=>onCategoria?onCategoria(c.id):window.location.href='/?cat='+c.id}>{c.icone} {c.nome}</button>)}<a href="/#ofertas">Ofertas do dia</a><a href="/#quiz">Quiz de leitura</a><a href="/minha-biblioteca">Minha Biblioteca</a></nav>
+  <nav className="cat-nav" aria-label="Categorias"><button type="button" onClick={()=>setMenuOpen(true)} aria-expanded={menuOpen} aria-controls="menu-lateral">☰ Todas as categorias</button>{catalogo.collections.map(c=><button key={c.id} onClick={()=>onCategoria?onCategoria(c.id):window.location.href='/?cat='+c.id}>{c.icone} {c.nome}</button>)}<a href="/#ofertas">Ofertas do dia</a><a href="/#quiz">Quiz de leitura</a><a href="/minha-biblioteca">Minha Biblioteca</a><ShareStore /></nav>
   <div className="benefits" aria-label="Benefícios da loja"><span>⚡ Entrega digital após a confirmação</span><span>👀 Prévia gratuita em todos os livros</span><span>💳 Pix ou cartão em até 12x</span>{loja?.aviso_loja ? <span>📣 {loja.aviso_loja}</span> : <span className="benefits-placeholder" aria-hidden="true">📣</span>}</div>
   {menuOpen&&createPortal(<div className="menu-backdrop" onClick={closeMenu}>
    <aside id="menu-lateral" ref={drawerRef} className="menu-drawer" onClick={e=>e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Menu de seções e categorias">
