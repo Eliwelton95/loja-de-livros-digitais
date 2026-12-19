@@ -3031,3 +3031,20 @@ body{padding-bottom:84px}
 .btn-share-book:hover{filter:brightness(1.12)}
 .book-buy-box .share-store{display:block;position:relative}
 .book-buy-box .share-menu{left:0;right:0}
+
+.btn-share-collection{width:100%;min-height:48px;margin-top:10px;background:#fff;border:1.5px solid var(--blue);color:var(--blue)}
+.btn-share-collection:hover{background:var(--blue-soft)}
+.collection-card .share-store,.offer-card .share-store{display:block;position:relative;margin:0 20px}
+.collection-card .share-store{margin:0}
+.upsell{max-width:1180px;margin:28px auto;padding:clamp(22px,4vw,40px);background:linear-gradient(150deg,#071a4d,#123a8f 65%,#1a4fb8);border-radius:28px;color:#fff;box-shadow:var(--shadow-lg)}
+.upsell-kicker{font-weight:900;letter-spacing:.06em;color:var(--amber);margin:0}
+.upsell h2{color:#fff;margin:8px 0 22px;font-size:clamp(1.4rem,3.4vw,2.1rem)}
+.upsell-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.upsell-card{background:#fff;color:var(--ink);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:8px}
+.upsell-card h3{color:var(--navy);margin:4px 0 0}
+.upsell-tag{align-self:flex-start;background:linear-gradient(90deg,var(--orange),var(--amber));color:#fff;font-weight:900;font-size:.72rem;letter-spacing:.07em;border-radius:999px;padding:5px 12px}
+.upsell-price{font-size:1.7rem;font-weight:900;color:var(--navy);margin:6px 0}
+.upsell-price span{font-size:.85rem;color:#0d7a3e;font-weight:800}
+.upsell-card .btn-gold{margin-top:auto;width:100%}
+.upsell .fineprint{color:#cfe0ff;text-align:center}
+@media(max-width:720px){.upsell-grid{grid-template-columns:1fr}}

@@ -22,13 +22,13 @@ const writeCart=(ids)=>{try{localStorage.setItem(CART_KEY,JSON.stringify([...new
 const addToCart=(id)=>{writeCart([...readCart(),id]);};
 function useCart(){const [ids,setIds]=useState(readCart);useEffect(()=>{const f=()=>setIds(readCart());window.addEventListener('appfacil-cart',f);window.addEventListener('storage',f);return()=>{window.removeEventListener('appfacil-cart',f);window.removeEventListener('storage',f)}},[]);return ids}
 
-function ShareStore({className='share-store-btn',book=null}){
+function ShareStore({className='share-store-btn',book=null,collection=null}){
   const [open,setOpen]=useState(false); const [copiado,setCopiado]=useState(false);
-  const url=book?`https://loja-de-livros-digitais.pages.dev/livro/${book.id}`:'https://loja-de-livros-digitais.pages.dev';
-  const texto=book?`Olha esse livro: "${book.title}" (Vol. ${book.id}) da LOJA DE LIVROS DIGITAIS, com prévia gratuita e leitura na Minha Biblioteca.`:'Conheça a LOJA DE LIVROS DIGITAIS: 51 livros práticos de vendas, gestão, tecnologia, fé e família, com prévia gratuita e leitura estilo Kindle na Minha Biblioteca.';
+  const url=book?`https://loja-de-livros-digitais.pages.dev/livro/${book.id}`:collection?`https://loja-de-livros-digitais.pages.dev/?cat=${collection.id}#catalogo`:'https://loja-de-livros-digitais.pages.dev';
+  const texto=book?`Olha esse livro: "${book.title}" (Vol. ${book.id}) da LOJA DE LIVROS DIGITAIS, com prévia gratuita e leitura na Minha Biblioteca.`:collection?`Coleção ${collection.nome} da LOJA DE LIVROS DIGITAIS: livros práticos com prévia gratuita e leitura na Minha Biblioteca.`:'Conheça a LOJA DE LIVROS DIGITAIS: 51 livros práticos de vendas, gestão, tecnologia, fé e família, com prévia gratuita e leitura estilo Kindle na Minha Biblioteca.';
   const compartilhar=async()=>{
     track('share_store_click',{source:book?'compartilhar-livro':'compartilhar-loja',book_id:book?.id});
-    if(navigator.share){try{await navigator.share({title:book?book.title:'LOJA DE LIVROS DIGITAIS',text:texto,url});return}catch{/* cancelado: abre as opções */}}
+    if(navigator.share){try{await navigator.share({title:book?book.title:collection?`Coleção ${collection.nome}`:'LOJA DE LIVROS DIGITAIS',text:texto,url});return}catch{/* cancelado: abre as opções */}}
     setOpen((v)=>!v);
   };
   const copiar=async()=>{try{await navigator.clipboard.writeText(url);setCopiado(true);setTimeout(()=>setCopiado(false),2000)}catch{}};
@@ -39,7 +39,7 @@ function ShareStore({className='share-store-btn',book=null}){
     ['𝕏 Postar',`https://twitter.com/intent/tweet?text=${encodeURIComponent(texto)}&url=${encodeURIComponent(url)}`],
   ];
   return <span className="share-store">
-    <button type="button" className={className} onClick={compartilhar} aria-expanded={open} aria-label={book?`Compartilhar o livro ${book.title}`:"Compartilhar a loja nas redes sociais"}>↗ {book?'Compartilhar este livro':'Compartilhar a loja'}</button>
+    <button type="button" className={className} onClick={compartilhar} aria-expanded={open} aria-label={book?`Compartilhar o livro ${book.title}`:collection?`Compartilhar a coleção ${collection.nome}`:"Compartilhar a loja nas redes sociais"}>↗ {book?'Compartilhar este livro':collection?'Compartilhar esta coleção':'Compartilhar a loja'}</button>
     {open&&<span className="share-menu" role="menu" aria-label="Compartilhar nas redes">
       {redes.map(([nome,href])=><a key={nome} role="menuitem" href={href} target="_blank" rel="noreferrer" onClick={()=>track('share_store_network',{source:nome})}>{nome}</a>)}
       <button type="button" role="menuitem" onClick={copiar}>{copiado?'✅ Link copiado':'🔗 Copiar link'}</button>
@@ -515,6 +515,7 @@ function Funil() {
                 <button className="btn btn-ghost" onClick={() => { setFiltro(c.id); irPara(catalogoRef); track('collection_click', { collection: c.id }); }}>
                   Ver os livros
                 </button>
+                <ShareStore collection={c} className="btn btn-share-collection" />
               </article>
             );
           })}
@@ -595,7 +596,7 @@ function Funil() {
                 <p>{qtd} livros da coleção</p>
                 <p className="price-line"><strong className="gold">{fmtBRL(oferta.price)}</strong> <span>no cartão · {fmtBRL(Math.round(oferta.price * 95) / 100)} no Pix</span></p>
                 <p className="economia">{fmtBRL(oferta.price / qtd)} por livro</p>
-                <button className="btn btn-gold" onClick={() => abrirPedido(oferta)}>Quero esta coleção</button>
+                <button className="btn btn-gold" onClick={() => abrirPedido(oferta)}>Quero esta coleção</button><ShareStore collection={c} className="btn btn-share-collection" />
               </article>
             );
           })}
@@ -781,6 +782,30 @@ function BookPage({ bookId }) {
       </section>
 
 
+      
+      {(() => { const colOffer=catalogo.offers.find((o)=>o.id==='colecao-'+book.collection); const bundle=catalogo.offers.find((o)=>o.id==='catalogo-completo'); const qtd=books.filter((b)=>b.collection===book.collection).length; if(!colOffer||!bundle) return null; return (
+      <section className="upsell" aria-label="Leve mais e pague menos por livro">
+        <p className="upsell-kicker">💡 Antes de fechar, compare</p>
+        <h2>Um livro resolve hoje. A coleção resolve o assunto.</h2>
+        <div className="upsell-grid">
+          <article className="upsell-card">
+            <span className="upsell-tag">MAIS ESCOLHIDO</span>
+            <h3>Coleção {book.collection_name}</h3>
+            <p>{qtd} livros, incluindo este. Sai por <strong>{fmtBRL(colOffer.price/qtd)} por livro</strong> em vez de {fmtBRL(book.price)} avulso.</p>
+            <p className="upsell-price">{fmtBRL(colOffer.price)} <span>ou {fmtBRL(Math.round(colOffer.price*95)/100)} no Pix</span></p>
+            <button className="btn btn-gold btn-big" onClick={()=>{track('upsell_click',{offer_id:colOffer.id,book_id:book.id,source:'pagina-livro'});setPedido({offer:colOffer,book:null})}}>Quero a coleção completa</button>
+            <ShareStore collection={colecao||{id:book.collection,nome:book.collection_name}} className="btn btn-share-collection" />
+          </article>
+          <article className="upsell-card upsell-best">
+            <span className="upsell-tag">MELHOR VALOR</span>
+            <h3>Catálogo completo — 51 livros</h3>
+            <p>Todas as 5 coleções. Sai por <strong>{fmtBRL(bundle.price/51)} por livro</strong>, o menor preço da loja.</p>
+            <p className="upsell-price">{fmtBRL(bundle.price)} <span>ou {fmtBRL(Math.round(bundle.price*95)/100)} no Pix</span></p>
+            <button className="btn btn-gold btn-big" onClick={()=>{track('upsell_click',{offer_id:bundle.id,book_id:book.id,source:'pagina-livro'});setPedido({offer:bundle,book:null})}}>Quero os 51 livros</button>
+          </article>
+        </div>
+        <p className="fineprint">Pix ou cartão em até 12x pela InfinitePay · leitura liberada na Minha Biblioteca após a confirmação.</p>
+      </section> ); })()}
       <section className="card kindle-flow" aria-label="Como funciona: da compra à leitura">
         <h2>Da compra à leitura, sem sair da loja</h2>
         <ol className="kindle-steps">
