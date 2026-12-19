@@ -2987,7 +2987,7 @@ body{padding-bottom:84px}
 .cat-nav{display:none!important}
 
 /* Hero livre: imagem em largura total, sem card esmagando */
-.hero.store-hero.hero-v2{display:block;max-width:1240px;margin:0 auto;padding:clamp(18px,4vw,40px) clamp(14px,4vw,40px) 8px;background:none;border:0;box-shadow:none;overflow:visible}
+.hero.store-hero.hero-v2{display:flex;flex-direction:column;max-width:1240px;margin:0 auto;padding:clamp(18px,4vw,40px) clamp(14px,4vw,40px) 8px;background:none;border:0;box-shadow:none;overflow:visible}
 .hero-visual{order:-1;width:100%;max-width:980px;margin:0 auto 10px;background:none;border:0;box-shadow:none;padding:0;overflow:visible}
 .fan{display:flex;justify-content:center;align-items:flex-end;width:100%;overflow:visible;padding:18px 0 6px}
 .fan-link{flex:0 1 auto;margin:0 -14px;transform:rotate(var(--fan-rotate)) translateY(var(--fan-y));transition:transform .25s}
