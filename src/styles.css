@@ -3061,3 +3061,62 @@ body{padding-bottom:84px}
 .review-form{display:grid;gap:10px;margin-top:18px;max-width:560px}
 .review-form input,.review-form textarea{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit}
 .review-stars button{background:none;border:0;font-size:1.7rem;color:var(--orange);cursor:pointer;padding:2px}
+
+/* ===== Painel de gestão v2 — mobile-first, plano, modo escuro ===== */
+.admin-page{--adm-bg:#f7f8fa;--adm-card:#fff;--adm-borda:#e3e6ea;--adm-txt:#1a2233;--adm-cinza:#6b7686;--adm-azul:#0b4fd6;--adm-verde:#12805c;--adm-amarelo:#9a6a00;--adm-amarelo-bg:#fff7e0;--adm-vermelho:#c0392b;--adm-verde-bg:#e7f6ef;background:var(--adm-bg);color:var(--adm-txt);min-height:100vh}
+@media (prefers-color-scheme:dark){.admin-page{--adm-bg:#10141c;--adm-card:#171d29;--adm-borda:#2a3345;--adm-txt:#eef2f8;--adm-cinza:#9aa7ba;--adm-azul:#6ea8ff;--adm-amarelo-bg:#3a2f10;--adm-verde-bg:#10382a}}
+.admin-head{position:sticky;top:0;z-index:40;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;background:var(--adm-card);border-bottom:1px solid var(--adm-borda)}
+.admin-head-txt{display:flex;flex-direction:column}
+.admin-head-txt strong{font-size:1.02rem;font-weight:600}
+.admin-head-txt span{font-size:.8rem;color:var(--adm-cinza);text-transform:capitalize}
+.admin-head-actions{display:flex;gap:8px}
+.admin-head-btn{min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--adm-borda);border-radius:12px;background:var(--adm-card);color:var(--adm-azul);font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+.admin-section{padding:16px 16px 96px;max-width:880px;margin:0 auto}
+.admin-layout{display:block}
+.admin-bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:repeat(5,1fr);background:var(--adm-card);border-top:1px solid var(--adm-borda);padding-bottom:env(safe-area-inset-bottom)}
+.admin-bottom-btn{min-height:60px;border:0;background:none;color:var(--adm-cinza);font:inherit;font-size:.78rem;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
+.admin-bottom-btn.active{color:var(--adm-azul)}
+.admin-bottom-icon svg{width:24px;height:24px;display:block}
+.admin-mais{background:var(--adm-card);border:1px solid var(--adm-borda);border-radius:12px;overflow:hidden}
+.admin-mais-item{width:100%;min-height:56px;display:flex;justify-content:space-between;align-items:center;padding:0 18px;border:0;border-bottom:1px solid var(--adm-borda);background:none;color:var(--adm-txt);font:inherit;font-size:1rem;cursor:pointer;text-align:left}
+.admin-mais-item:last-child{border-bottom:0}
+.admin-mais-sair{color:var(--adm-vermelho)}
+.admin-inicio{display:grid;gap:14px}
+.admin-periodo{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--adm-card);border:1px solid var(--adm-borda);border-radius:12px;padding:6px}
+.admin-periodo-btn{min-height:44px;border:0;border-radius:9px;background:none;color:var(--adm-cinza);font:inherit;font-weight:600;cursor:pointer}
+.admin-periodo-btn.active{background:var(--adm-azul);color:#fff}
+.admin-atencao{border-radius:12px;padding:14px 16px;border:1px solid var(--adm-borda)}
+.admin-atencao.aviso{background:var(--adm-amarelo-bg);color:var(--adm-txt)}
+.admin-atencao.ok{background:var(--adm-verde-bg)}
+.admin-atencao p{margin:6px 0 0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.admin-link-btn{border:0;background:none;color:var(--adm-azul);font:inherit;font-weight:600;cursor:pointer;min-height:44px;padding:0 4px}
+.admin-card-flat{background:var(--adm-card);border:1px solid var(--adm-borda);border-radius:12px;padding:16px;text-align:left;font:inherit;color:var(--adm-txt)}
+.admin-rotulo{display:block;font-size:.8rem;color:var(--adm-cinza);font-weight:600}
+.admin-numero-grande{display:block;font-size:2.1rem;font-weight:600;margin:4px 0 2px}
+.admin-variacao{font-size:.85rem;color:var(--adm-cinza)}
+.admin-grafico{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:96px;margin-top:16px}
+.admin-grafico-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
+.admin-grafico-col i{display:block;width:100%;max-width:34px;background:var(--adm-azul);border-radius:6px 6px 0 0;min-height:4px}
+.admin-grafico-col span{font-size:.72rem;color:var(--adm-cinza);text-transform:uppercase}
+.admin-grade2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.admin-metrica{cursor:pointer;min-height:88px}
+.admin-metrica strong{display:block;font-size:1.45rem;font-weight:600;margin-top:6px}
+.admin-secao-titulo{font-size:1rem;font-weight:600;margin:0 0 8px}
+.admin-secao-head{display:flex;justify-content:space-between;align-items:center}
+.admin-lista-simples{list-style:none;margin:0;padding:0}
+.admin-lista-simples button{width:100%;min-height:52px;display:flex;justify-content:space-between;align-items:center;border:0;border-bottom:1px solid var(--adm-borda);background:none;color:var(--adm-txt);font:inherit;cursor:pointer;padding:0 2px}
+.admin-lista-simples li:last-child button{border-bottom:0}
+.admin-recente{width:100%;min-height:60px;display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;border-bottom:1px solid var(--adm-borda);background:none;color:var(--adm-txt);font:inherit;cursor:pointer;padding:8px 2px;text-align:left}
+.admin-recente:last-child{border-bottom:0}
+.admin-recente-txt{display:flex;flex-direction:column;min-width:0}
+.admin-recente-txt small{color:var(--adm-cinza);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.admin-recente-valor{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-weight:600}
+.admin-etiqueta{font-style:normal;font-size:.72rem;font-weight:700;border-radius:999px;padding:3px 9px}
+.admin-etiqueta.ok{background:var(--adm-verde-bg);color:var(--adm-verde)}
+.admin-etiqueta.aviso{background:var(--adm-amarelo-bg);color:var(--adm-amarelo)}
+.admin-etiqueta.erro{background:#fdecea;color:var(--adm-vermelho)}
+.admin-vazio{color:var(--adm-cinza);margin:8px 0}
+.admin-atalhos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.admin-atalhos button{min-height:56px;border:1px solid var(--adm-borda);border-radius:12px;background:var(--adm-card);color:var(--adm-azul);font:inherit;font-weight:600;cursor:pointer}
+.admin-page .admin-card,.admin-page .card{background:var(--adm-card);border:1px solid var(--adm-borda);border-radius:12px;box-shadow:none;color:var(--adm-txt)}
+.admin-page button,.admin-page a,.admin-page input,.admin-page select{min-height:44px}

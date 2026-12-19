@@ -585,33 +585,29 @@ export default function Admin() {
     );
   }
 
-  const ABAS = [
-    ['dashboard', '📊 Dashboard'], ['bi', '📈 BI Executivo'], ['livros', '📖 Livros'], ['pdfs', '📚 Livros em PDF'], ['ofertas', '🏷️ Ofertas/Preços'],
-    ['pedidos', `🛒 Pedidos${dados ? ` (${dados.orders.length})` : ''}`],
-    ['clientes', '🧑 Clientes/Acessos'], ['leads', '👥 Leads/Chat'],
-    ['lembretes', '🔔 Lembretes'], ['relatorios', '📥 Relatórios'], ['auditoria', '🧾 Auditoria'], ['config', '⚙️ Configurações'],
+  const MAIS = [
+    ['pdfs', 'Livros em PDF'], ['ofertas', 'Ofertas/Preços'], ['leads', 'Leads/Chat'],
+    ['lembretes', 'Lembretes'], ['bi', 'BI Executivo'], ['relatorios', 'Relatórios'],
+    ['auditoria', 'Auditoria'], ['config', 'Configurações'],
   ];
+  const NAV = [['dashboard', 'Início'], ['pedidos', 'Pedidos'], ['livros', 'Livros'], ['clientes', 'Clientes'], ['mais', 'Mais']];
+  const emMais = MAIS.some(([id]) => id === aba);
+  const hoje = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
 
   return (
     <div className="page admin-page admin-shell">
-      <header className="topbar admin-topbar">
-        <a className="brand" href="/"><img draggable={false} width="1000" height="320" loading="eager" decoding="async" src="/logo-appfacil-livros.png" alt="LOJA DE LIVROS DIGITAIS — Painel de gestão" /></a>
-        <div className="admin-top-actions">
-          <span className={modoLocal ? 'admin-mode local' : 'admin-mode online'}>
-            {modoLocal ? '⚠️ Modo local' : '✅ Supabase conectado'}
-          </span>
-          <a className="btn btn-ghost btn-small" href="/">Ver loja</a>
-          <button className="btn btn-ghost btn-small" onClick={atualizar}>🔄 Atualizar</button>
-          {!modoLocal && <button className="btn btn-ghost btn-small" onClick={sair}>Sair</button>}
+      <header className="admin-head">
+        <div className="admin-head-txt">
+          <strong>Loja de Livros Digitais</strong>
+          <span>{hoje}{modoLocal ? ' · modo local' : ''}</span>
+        </div>
+        <div className="admin-head-actions">
+          <button className="admin-head-btn" onClick={atualizar} aria-label="Atualizar dados">Atualizar</button>
+          <a className="admin-head-btn" href="/">Ver loja</a>
         </div>
       </header>
 
       <section className="section admin-section">
-        <div className="admin-heading">
-          <div>
-            <h2 className="admin-title">Painel de gestão</h2>
-            <p>LOJA DE LIVROS DIGITAIS · livros, vendas, clientes e BI num lugar só</p>
-          </div>
           <span className="admin-heading-tab">{ABAS.find(([id]) => id === aba)?.[1]}</span>
         </div>
         {modoLocal && (
@@ -628,14 +624,27 @@ export default function Admin() {
 
         {dados && (
           <div className="admin-layout">
-            <nav className="admin-nav" aria-label="Seções do painel">
-              {ABAS.map(([id, label]) => (
-                <button key={id} className={aba === id ? 'admin-nav-btn active' : 'admin-nav-btn'}
-                        onClick={() => setAba(id)} aria-current={aba === id ? 'page' : undefined}>{label}</button>
-              ))}
+            <nav className="admin-bottom-nav" aria-label="Navegação do painel">
+              {NAV.map(([id, label]) => {
+                const ativo = id === 'mais' ? emMais : aba === id;
+                return (
+                  <button key={id} className={ativo ? 'admin-bottom-btn active' : 'admin-bottom-btn'}
+                          onClick={() => setAba(id)} aria-current={ativo ? 'page' : undefined}>
+                    <span className="admin-bottom-icon" aria-hidden="true">{ICONES_NAV[id]}</span>{label}
+                  </button>
+                );
+              })}
             </nav>
             <div className="admin-content">
-              {aba === 'dashboard' && <Dashboard dados={dados} clientes={clientes} irPara={setAba} irParaPedidos={irParaPedidos} />}
+              {aba === 'mais' && (
+                <div className="admin-mais">
+                  {MAIS.map(([id, label]) => (
+                    <button key={id} className="admin-mais-item" onClick={() => setAba(id)}>{label}<span aria-hidden="true">›</span></button>
+                  ))}
+                  {!modoLocal && <button className="admin-mais-item admin-mais-sair" onClick={sair}>Sair</button>}
+                </div>
+              )}
+              {aba === 'dashboard' && <Dashboard dados={dados} clientes={clientes} irPara={setAba} irParaPedidos={irParaPedidos} liberarDoPedido={liberarDoPedido} />}
               {aba === 'bi' && <BiExecutivo dados={dados} modoLocal={modoLocal} />}
               {aba === 'livros' && (
                 <Livros books={dados.books} modoLocal={modoLocal} dizer={dizer}
@@ -688,6 +697,15 @@ export default function Admin() {
 
 
 // ================= Auditoria =================
+
+const ICONES_NAV = {
+  dashboard: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>),
+  pedidos: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 7H6"/></svg>),
+  livros: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>),
+  clientes: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>),
+  mais: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>),
+};
+
 function Auditoria({ audit, fonte }) {
   const [tabela, setTabela] = useState('todas');
   const tabelas = [...new Set(audit.map((a) => a.table_name).filter(Boolean))];
@@ -701,75 +719,165 @@ function Auditoria({ audit, fonte }) {
 }
 
 // ================= Dashboard =================
-function Dashboard({ dados, clientes, irPara, irParaPedidos }) {
-  const pagos = dados.orders.filter((o) => o.status === 'pago');
-  const receita = pagos.reduce((s, o) => s + Number(o.amount || 0), 0);
+function Dashboard({ dados, clientes, irPara, irParaPedidos, liberarDoPedido }) {
+  const [periodo, setPeriodo] = useState('7d');
+  const agora = new Date();
+  const inicioDia = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+  const faixas = {
+    hoje: [inicioDia(agora), agora],
+    '7d': [new Date(inicioDia(agora).getTime() - 6 * 86400000), agora],
+    '30d': [new Date(inicioDia(agora).getTime() - 29 * 86400000), agora],
+    mes: [new Date(agora.getFullYear(), agora.getMonth(), 1), agora],
+  };
+  const [ini, fim] = faixas[periodo];
+  const duracao = fim - ini;
+  const noPeriodo = (iso, a, b) => { const t = new Date(iso || 0).getTime(); return t >= a.getTime() && t <= b.getTime(); };
+  const pagosPeriodo = dados.orders.filter((o) => o.status === 'pago' && noPeriodo(o.created_at, ini, fim));
+  const pagosAnterior = dados.orders.filter((o) => o.status === 'pago' && noPeriodo(o.created_at, new Date(ini.getTime() - duracao), ini));
+  const receita = pagosPeriodo.reduce((s, o) => s + Number(o.amount || 0), 0);
+  const receitaAnterior = pagosAnterior.reduce((s, o) => s + Number(o.amount || 0), 0);
+  const variacao = receitaAnterior ? ((receita - receitaAnterior) / receitaAnterior) * 100 : null;
+  const ticket = pagosPeriodo.length ? receita / pagosPeriodo.length : 0;
+  const leadsPeriodo = dados.leads.filter((l) => noPeriodo(l.created_at, ini, fim));
+  const conversao = leadsPeriodo.length ? (pagosPeriodo.length / leadsPeriodo.length) * 100 : 0;
+
   const fila = { recente: 0, abandonado: 0, pago_sem_acesso: 0 };
+  const pagosSemAcesso = [];
   dados.orders.forEach((o) => {
     const categoria = categoriaPedido(o, dados.entitlements || [], dados.offers, dados.books);
-    if (categoria) fila[categoria] += 1;
+    if (categoria) { fila[categoria] += 1; if (categoria === 'pago_sem_acesso') pagosSemAcesso.push(o); }
   });
+  const aguardando = dados.orders.filter((o) => o.status === 'aguardando_pagamento').length;
+  const precisaAtencao = fila.pago_sem_acesso + fila.abandonado + aguardando;
+
+  const dias7 = Array.from({ length: 7 }, (_, i) => {
+    const dia = new Date(inicioDia(agora).getTime() - (6 - i) * 86400000);
+    const valor = dados.orders
+      .filter((o) => o.status === 'pago' && inicioDia(new Date(o.created_at || 0)).getTime() === dia.getTime())
+      .reduce((s, o) => s + Number(o.amount || 0), 0);
+    return { rotulo: dia.toLocaleDateString('pt-BR', { weekday: 'narrow' }), valor };
+  });
+  const maxDia = Math.max(...dias7.map((d) => d.valor), 1);
+
   const acessosAtivos = (dados.entitlements || []).filter((e) => e.active !== false).length;
   const livrosAtivos = dados.books.filter((b) => b.active !== false).length;
-  const conversao = dados.leads.length ? (pagos.length / dados.leads.length) * 100 : 0;
-  const ticket = pagos.length ? receita / pagos.length : 0;
-  const porOferta = {};
-  pagos.forEach((o) => { porOferta[o.offer_id] = (porOferta[o.offer_id] || 0) + Number(o.amount || 0); });
-  const topOfertas = Object.entries(porOferta).sort((a, b) => b[1] - a[1]).slice(0, 5);
-  const maxOferta = topOfertas[0]?.[1] || 1;
   const recentes = [...dados.orders]
-    .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0)).slice(0, 6);
-  const cards = [
-    ['📖 Livros ativos', `${livrosAtivos}/${dados.books.length}`, 'livros'],
-    ['🛒 Pedidos', dados.orders.length, 'pedidos'],
-    [FILA_PEDIDOS.recente.rotulo, fila.recente, 'pedidos', 'recente'],
-    [FILA_PEDIDOS.abandonado.rotulo, fila.abandonado, 'pedidos', 'abandonado'],
-    [FILA_PEDIDOS.pago_sem_acesso.rotulo, fila.pago_sem_acesso, 'pedidos', 'pago_sem_acesso'],
-    ['💰 Receita paga', fmtBRL(receita), 'relatorios'],
-    ['🧾 Ticket médio', fmtBRL(ticket), 'relatorios'],
-    ['🧑 Clientes', clientes.length, 'clientes'],
-    ['🔑 Acessos ativos', acessosAtivos, 'clientes'],
-    ['👥 Leads', dados.leads.length, 'leads'],
-    ['🧭 Quiz', dados.quiz.length, 'leads'],
-    ['💬 Conversas chat', new Set((dados.chat || []).map((m) => m.session_id)).size, 'leads'],
-    ['👆 Cliques', dados.clicksCount, 'relatorios'],
-    ['🎯 Conversão lead→pago', `${conversao.toFixed(1).replace('.', ',')}%`, 'relatorios'],
-  ];
+    .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0)).slice(0, 3);
+  const tituloPedido = (o) => {
+    const livro = dados.books.find((b) => Number(b.id) === Number(o.book_id));
+    if (livro) return livro.title;
+    const oferta = dados.offers.find((x) => x.id === o.offer_id);
+    return oferta?.title || o.offer_id || 'Pedido';
+  };
+  const etiqueta = (o) => {
+    if (o.status === 'pago') return ['Pago', 'ok'];
+    const categoria = categoriaPedido(o, dados.entitlements || [], dados.offers, dados.books);
+    if (categoria === 'abandonado') return ['Abandonado', 'erro'];
+    return ['Aguardando', 'aviso'];
+  };
+
   return (
-    <>
-      <div className="grid admin-stats">
-        {cards.map(([label, valor, destino, visao]) => (
-          <button key={label} className="card stat-card admin-stat"
-                  onClick={() => (visao ? irParaPedidos(visao) : irPara(destino))}>
-            <strong>{valor}</strong><span>{label}</span>
-          </button>
+    <div className="admin-inicio">
+      <div className="admin-periodo" role="tablist" aria-label="Período">
+        {[['hoje', 'Hoje'], ['7d', '7 dias'], ['30d', '30 dias'], ['mes', 'Mês']].map(([id, label]) => (
+          <button key={id} role="tab" aria-selected={periodo === id}
+                  className={periodo === id ? 'admin-periodo-btn active' : 'admin-periodo-btn'}
+                  onClick={() => setPeriodo(id)}>{label}</button>
         ))}
       </div>
-      <div className="admin-two-col">
-        <div className="card">
-          <h3>🏆 Receita por oferta</h3>
-          {topOfertas.length === 0 && <p className="fineprint">Nenhum pedido pago ainda. Quando vender, o ranking aparece aqui.</p>}
-          {topOfertas.map(([id, valor]) => (
-            <div key={id} className="admin-bar-row">
-              <span>{id}</span>
-              <div className="admin-bar"><i style={{ width: `${Math.max(4, (valor / maxOferta) * 100)}%` }} /></div>
-              <b>{fmtBRL(valor)}</b>
+
+      {precisaAtencao > 0 ? (
+        <div className="admin-atencao aviso" role="alert">
+          <strong>Precisa de atenção</strong>
+          {fila.pago_sem_acesso > 0 && (
+            <p>{fila.pago_sem_acesso} {fila.pago_sem_acesso === 1 ? 'pago sem acesso liberado' : 'pagos sem acesso liberado'}
+              {liberarDoPedido && pagosSemAcesso[0] && (
+                <button className="admin-link-btn" onClick={() => liberarDoPedido(pagosSemAcesso[0])}>Liberar acesso agora</button>
+              )}
+            </p>
+          )}
+          {fila.abandonado > 0 && (
+            <p>{fila.abandonado} {fila.abandonado === 1 ? 'pedido abandonado' : 'pedidos abandonados'} (mais de 24h)
+              <button className="admin-link-btn" onClick={() => irParaPedidos('abandonado')}>Ver e recuperar</button></p>
+          )}
+          {aguardando > 0 && (
+            <p>{aguardando} aguardando pagamento
+              <button className="admin-link-btn" onClick={() => irParaPedidos('recente')}>Ver pedidos</button></p>
+          )}
+        </div>
+      ) : (
+        <div className="admin-atencao ok" role="status"><strong>Tudo em dia</strong><p>Nenhum pedido esperando ação.</p></div>
+      )}
+
+      <div className="admin-card-flat admin-receita">
+        <span className="admin-rotulo">Receita paga no período</span>
+        <strong className="admin-numero-grande">{fmtBRL(receita)}</strong>
+        <span className="admin-variacao">
+          {variacao === null ? (receita ? 'Sem base no período anterior' : 'Nenhuma venda no período ainda')
+            : `${variacao >= 0 ? '+' : ''}${variacao.toFixed(1).replace('.', ',')}% vs. período anterior`}
+        </span>
+        <div className="admin-grafico" aria-label="Receita dos últimos 7 dias">
+          {dias7.map((d, i) => (
+            <div key={i} className="admin-grafico-col">
+              <i style={{ height: `${Math.max(4, (d.valor / maxDia) * 100)}%` }} title={fmtBRL(d.valor)} />
+              <span>{d.rotulo}</span>
             </div>
           ))}
         </div>
-        <div className="card">
-          <h3>🛒 Pedidos recentes</h3>
-          {recentes.length === 0 && <p className="fineprint">Nenhum pedido ainda.</p>}
-          {recentes.map((o) => (
-            <p key={o.id} className="admin-recent">
-              <span>{o.customer_name || o.email || 'Cliente'} · {o.offer_id}</span>
-              <b>{fmtBRL(o.amount)}</b><em className={`status-pill st-${o.status}`}>{STATUS_LABEL[o.status] || o.status}</em>
-            </p>
-          ))}
-          <button className="btn btn-ghost btn-small" onClick={() => irPara('pedidos')}>Ver todos os pedidos →</button>
-        </div>
       </div>
-    </>
+
+      <div className="admin-grade2">
+        <button className="admin-card-flat admin-metrica" onClick={() => irPara('pedidos')}>
+          <span className="admin-rotulo">Pedidos pagos</span><strong>{pagosPeriodo.length || '—'}</strong>
+        </button>
+        <button className="admin-card-flat admin-metrica" onClick={() => irPara('relatorios')}>
+          <span className="admin-rotulo">Ticket médio</span><strong>{pagosPeriodo.length ? fmtBRL(ticket) : '—'}</strong>
+        </button>
+        <button className="admin-card-flat admin-metrica" onClick={() => irPara('relatorios')}>
+          <span className="admin-rotulo">Conversão</span>
+          <strong>{leadsPeriodo.length ? `${conversao.toFixed(1).replace('.', ',')}%` : '—'}</strong>
+        </button>
+        <button className="admin-card-flat admin-metrica" onClick={() => irPara('leads')}>
+          <span className="admin-rotulo">Leads novos</span><strong>{leadsPeriodo.length || '—'}</strong>
+        </button>
+      </div>
+
+      <div className="admin-card-flat">
+        <h3 className="admin-secao-titulo">Público e catálogo</h3>
+        <ul className="admin-lista-simples">
+          <li><button onClick={() => irPara('livros')}>Livros ativos<strong>{livrosAtivos}/{dados.books.length}</strong></button></li>
+          <li><button onClick={() => irPara('clientes')}>Clientes<strong>{clientes.length}</strong></button></li>
+          <li><button onClick={() => irPara('clientes')}>Acessos ativos<strong>{acessosAtivos}</strong></button></li>
+          <li><button onClick={() => irPara('leads')}>Leads<strong>{dados.leads.length}</strong></button></li>
+          <li><button onClick={() => irPara('leads')}>Quiz e chat<strong>{dados.quiz.length} · {new Set((dados.chat || []).map((m) => m.session_id)).size}</strong></button></li>
+        </ul>
+      </div>
+
+      <div className="admin-card-flat">
+        <div className="admin-secao-head">
+          <h3 className="admin-secao-titulo">Pedidos recentes</h3>
+          <button className="admin-link-btn" onClick={() => irPara('pedidos')}>Ver todos</button>
+        </div>
+        {recentes.length === 0 ? <p className="admin-vazio">Nenhum pedido ainda. Quando a primeira venda chegar, ela aparece aqui.</p>
+          : recentes.map((o) => { const [rotulo, tipo] = etiqueta(o); return (
+            <button key={o.id} className="admin-recente" onClick={() => irPara('pedidos')}>
+              <span className="admin-recente-txt">
+                <strong>{o.customer_name || o.email || 'Cliente'}</strong>
+                <small>{tituloPedido(o)}</small>
+              </span>
+              <span className="admin-recente-valor">{fmtBRL(o.amount)}
+                <em className={`admin-etiqueta ${tipo}`}>{rotulo}</em>
+              </span>
+            </button>); })}
+      </div>
+
+      <div className="admin-atalhos">
+        <button onClick={() => irPara('livros')}>Novo livro</button>
+        <button onClick={() => irPara('ofertas')}>Nova oferta</button>
+        <button onClick={() => irPara('relatorios')}>Relatório</button>
+        <button onClick={() => irPara('lembretes')}>Lembretes</button>
+      </div>
+    </div>
   );
 }
 
