@@ -536,8 +536,10 @@ export function entitledBookIds(entitlements, books) {
 }
 
 // ---------- capas: caminho absoluto + fallback (corrige rota /ler/:id e /minha-biblioteca) ----------
+import catalogoCapas from './catalogo.json';
 export function coverSrc(book) {
-  const raw = String(book?.cover || '').trim();
+  let raw = String(book?.cover || '').trim();
+  if (!raw || raw.includes('capa-fallback')) raw = catalogoCapas.books.find((b) => Number(b.id) === Number(book?.id))?.cover || raw;
   if (!raw) return '/capa-fallback.jpg';
   if (/^https?:\/\//i.test(raw)) return raw;
   const clean = raw.replace(/^\.?\//, '').replace(/^public\//, '');

@@ -3188,3 +3188,12 @@ input,select,textarea{border-radius:12px;min-height:48px}
 .admin-bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:80}
 .admin-section{contain:none!important;content-visibility:visible!important;contain-intrinsic-size:none!important}
 .admin-layout,.admin-content{contain:none!important;content-visibility:visible!important}
+
+/* Painel: sem fantasma na rolagem, tabelas legíveis no celular */
+.admin-page *{animation:none!important;transition:none!important;content-visibility:visible!important;contain:none!important}
+.admin-page .section{background:transparent;box-shadow:none}
+.admin-page .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.admin-page table{min-width:640px}
+.admin-book-cover{width:74px!important;height:auto!important;aspect-ratio:27/40;object-fit:cover;border-radius:8px;flex:none}
+.admin-book-card{display:flex;gap:14px;align-items:flex-start}
+@media(max-width:720px){.admin-page .admin-stats{grid-template-columns:1fr 1fr}}
