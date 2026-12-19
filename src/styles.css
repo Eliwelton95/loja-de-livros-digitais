@@ -3162,3 +3162,22 @@ input,select,textarea{border-radius:12px;min-height:48px}
 .chatbot-fab{bottom:calc(140px + env(safe-area-inset-bottom))!important}
 .chatbot{bottom:calc(84px + env(safe-area-inset-bottom))!important;z-index:1300!important}
 .chat-panel{max-height:calc(100dvh - 180px)}
+
+/* ===== Painel com identidade da loja (azul-marinho + laranja) ===== */
+.admin-page{--adm-bg:#fff9f2;--adm-azul:#0b4fd6}
+.admin-head{background:linear-gradient(100deg,#071a4d,#0b4fd6 62%,#ff6a00 135%);border-bottom:0;color:#fff}
+.admin-head-txt span{color:#dbe7ff}
+.admin-head-btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff}
+.admin-section{padding-top:14px}
+.admin-card-flat,.admin-mais,.admin-periodo{border-radius:16px;border-color:#e8e2d8}
+.admin-periodo-btn.active{background:linear-gradient(90deg,#0b4fd6,#ff6a00)}
+.admin-bottom-btn.active{color:#0b4fd6}
+.admin-atalhos button{color:#0b4fd6;border-color:#f3d9c2;background:#fff7ef}
+.admin-grafico-col i{background:linear-gradient(180deg,#ff6a00,#0b4fd6)}
+.admin-mais-item{min-height:54px;font-weight:600}
+.admin-mais-item::before{content:"";width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#0b4fd6,#ff6a00);flex:none;margin-right:12px}
+.admin-mais-item{justify-content:flex-start}
+.admin-mais-item span{margin-left:auto}
+.admin-inicio{gap:12px}
+.admin-receita{border-top:4px solid #ff6a00}
+@media (prefers-color-scheme:dark){.admin-page{--adm-bg:#0b1020}.admin-card-flat,.admin-mais,.admin-periodo{border-color:#2a3345}.admin-atalhos button{background:#1a2233;border-color:#2a3345}}
