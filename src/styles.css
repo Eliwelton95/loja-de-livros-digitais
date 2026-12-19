@@ -2760,3 +2760,14 @@ button,a{-webkit-tap-highlight-color:transparent}
 .gallery-reading-thumb b{-webkit-line-clamp:5;font-size:.58rem;line-height:1.3}
 
 .gallery-reading-thumb{padding:8px 7px}.gallery-reading-thumb b{font-size:.54rem;letter-spacing:-.01em}
+
+/* Galeria encaixe total: livro dentro do card, sem vazar */
+.gallery-thumbs{align-items:start}
+.gallery-thumbs button{padding:10px 8px 8px;overflow:hidden;box-sizing:border-box}
+.gallery-thumbs button .book3d-thumb,.gallery-thumbs button .gallery-back-img,.gallery-thumbs button .gallery-reading-thumb{width:72px;height:108px;max-width:100%;margin:0 auto;box-sizing:border-box}
+.gallery-thumbs button .book3d-thumb{transform:none}
+.gallery-thumbs button .book3d-thumb .book3d-cover{width:100%;height:100%;object-fit:cover;border-radius:6px}
+.gallery-thumbs button .book3d-thumb .book3d-pages,.gallery-thumbs button .book3d-thumb .book3d-spine{display:none}
+.gallery-back-img{object-fit:cover;border-radius:6px}
+.gallery-reading-thumb{overflow:hidden}
+@media(max-width:640px){.gallery-thumbs button .book3d-thumb,.gallery-thumbs button .gallery-back-img,.gallery-thumbs button .gallery-reading-thumb{width:66px;height:99px}}
