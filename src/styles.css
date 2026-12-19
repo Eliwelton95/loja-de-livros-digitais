@@ -3221,3 +3221,12 @@ input,select,textarea{border-radius:12px;min-height:48px}
 .watermark{opacity:.05}
 .kindle-top,.kindle-bottom{backdrop-filter:blur(14px)}
 @media(max-width:720px){.kindle-page{padding:22px 18px 32px;line-height:1.72}}
+
+/* Leitor: rodape sem sobreposicao, legal enxuto */
+.kindle-foot{display:flex;justify-content:space-between;gap:12px;font-size:.68rem;opacity:.5;margin-top:26px;overflow:hidden;white-space:nowrap}
+.kindle-foot span:first-child{overflow:hidden;text-overflow:ellipsis}
+.kindle-bottom{display:flex;align-items:center;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.kindle-bottom .btn{flex:none;min-height:44px}
+.kindle-progress{flex:1;min-width:0;text-align:center}
+.kindle-note{font-size:.68rem;line-height:1.45;opacity:.55;padding:0 18px 18px;text-align:center}
+.kindle-stage{padding-bottom:8px}
