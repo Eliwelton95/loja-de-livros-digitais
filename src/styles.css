@@ -3245,3 +3245,15 @@ input,select,textarea{border-radius:12px;min-height:48px}
 .kindle-note{display:none}
 .kindle-zone{position:fixed;top:0;bottom:0;width:22%;z-index:92;background:transparent;border:0}
 .kindle-zone.left{left:0}.kindle-zone.right{right:0}
+
+/* Cards do catalogo compactos e alinhados */
+.book-card{display:flex;flex-direction:column}
+.book-card .book-author{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.book-card .book-meta{white-space:normal}
+.book-card .preview-badge,.book-card .badge-previa{display:inline-flex;align-items:center;border-radius:999px;padding:6px 10px;font-size:.72rem;line-height:1.25;width:fit-content;max-width:100%}
+.book-card .btn{margin-top:auto}
+.honest-badge.preview-link{height:auto!important;min-height:0;border-radius:999px!important;aspect-ratio:auto!important}
+.book-author{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.82rem}
+.book-meta{font-size:.8rem;line-height:1.35}
+.shelf-card,.book-card{display:flex;flex-direction:column}
+.card-actions{margin-top:auto}
