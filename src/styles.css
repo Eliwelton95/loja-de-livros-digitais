@@ -2723,8 +2723,11 @@ button,a{-webkit-tap-highlight-color:transparent}
 /* Compartilhar a loja nas redes */
 .share-store{position:relative;display:inline-flex}
 .share-store-btn{background:linear-gradient(120deg,var(--orange),#ff8a00);color:#fff;border:0;border-radius:999px;padding:8px 14px;font-weight:850;cursor:pointer;white-space:nowrap;min-height:38px}
-.share-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:90;background:#fff;border:1px solid #e8e2d4;border-radius:16px;box-shadow:0 18px 44px rgba(10,38,66,.22);padding:8px;display:flex;flex-direction:column;min-width:190px}
+.share-menu{position:fixed;top:150px;right:12px;z-index:90;background:#fff;border:1px solid #e8e2d4;border-radius:16px;box-shadow:0 18px 44px rgba(10,38,66,.22);padding:8px;display:flex;flex-direction:column;min-width:190px}
 .share-menu a,.share-menu button{color:var(--ink,#0a1f44);text-decoration:none;background:none;border:0;text-align:left;padding:11px 12px;border-radius:10px;font-weight:750;cursor:pointer;font-size:.95rem}
 .share-menu a:hover,.share-menu button:hover{background:#fff4e6}
 
 .admin-pdf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:10px 0 20px}.admin-pdf-item{border:1px solid #e8e2d4;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;background:#fff}.admin-pdf-item span{color:var(--muted);font-size:.86rem}.admin-pdf-item .btn{margin-top:auto;height:44px}
+
+.preview-link{white-space:nowrap;overflow:hidden}
+.benefits .share-store-btn{min-height:36px;padding:6px 12px;font-size:.88rem}
