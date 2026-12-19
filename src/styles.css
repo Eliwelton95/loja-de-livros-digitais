@@ -2780,3 +2780,8 @@ button,a{-webkit-tap-highlight-color:transparent}
 .gallery-thumbs button .gallery-back-img{width:72px;height:108px;flex:0 0 auto}
 .gallery-thumb-label{flex:0 0 auto;position:static;transform:none;opacity:1;visibility:visible}
 @media(max-width:640px){.gallery-thumbs button .gallery-back-img{width:66px;height:99px}}
+
+/* Galeria: capa e leitura com altura fixa dentro do card */
+.gallery-thumbs button .book3d-thumb,.gallery-thumbs button .gallery-reading-thumb{width:72px;height:108px;flex:0 0 108px;overflow:hidden}
+.gallery-thumbs button .book3d-thumb img{width:100%;height:100%}
+@media(max-width:640px){.gallery-thumbs button .book3d-thumb,.gallery-thumbs button .gallery-reading-thumb{width:66px;height:99px;flex-basis:99px}}
