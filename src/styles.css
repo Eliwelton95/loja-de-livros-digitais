@@ -2731,3 +2731,19 @@ button,a{-webkit-tap-highlight-color:transparent}
 
 .preview-link{white-space:nowrap;overflow:hidden}
 .benefits .share-store-btn{min-height:36px;padding:6px 12px;font-size:.88rem}
+
+/* Galeria perito: miniaturas proporcionais, título inteiro, rótulo sem cobrir */
+.gallery-thumbs{gap:12px;align-items:flex-start}
+.gallery-thumbs button{width:104px;height:auto;min-height:0;padding:8px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;border-radius:16px;overflow:visible}
+.gallery-thumbs button.active{border-color:#ff6a00;box-shadow:0 0 0 3px rgba(255,106,0,.22)}
+.gallery-thumbs .book3d-thumb,.gallery-back-thumb,.gallery-reading-thumb{width:72px;height:108px;flex:0 0 auto}
+.gallery-thumb-label{position:static;transform:none;background:none;color:var(--navy,#071a4d);font-size:.82rem!important;padding:0}
+.gallery-back-thumb,.gallery-reading-thumb{display:flex;flex-direction:column;gap:5px;padding:9px;border-radius:6px;overflow:hidden;text-align:left}
+.gallery-back-thumb{background:linear-gradient(160deg,var(--book-dark),var(--book-main));color:#fff}
+.gallery-reading-thumb{background:#fffdf7;border:1px solid #e8e2d4;color:#1c2a44}
+.gallery-back-thumb b,.gallery-reading-thumb b{font-size:.66rem;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.gallery-back-thumb small{font-size:.52rem;line-height:1.35;opacity:.88;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.gallery-back-thumb em{margin-top:auto;font-size:.48rem;font-style:normal;font-weight:800;letter-spacing:.04em;line-height:1.3}
+.gallery-reading-thumb i{display:block;height:5px;border-radius:99px;background:#e3d5bd}
+.gallery-reading-thumb i:nth-of-type(1){width:92%}.gallery-reading-thumb i:nth-of-type(2){width:78%}.gallery-reading-thumb i:nth-of-type(3){width:85%}
+@media(max-width:640px){.gallery-thumbs button{width:96px}.gallery-thumbs .book3d-thumb,.gallery-back-thumb,.gallery-reading-thumb{width:66px;height:99px}}
