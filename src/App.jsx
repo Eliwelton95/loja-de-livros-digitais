@@ -49,8 +49,8 @@ function ShareStore({className='share-store-btn',book=null,collection=null}){
 
 function SocialProof(){
   const [compras,setCompras]=useState([]); const [idx,setIdx]=useState(0); const [visivel,setVisivel]=useState(false);
-  useEffect(()=>{if(sessionStorage.getItem('social-proof-visto'))return;sessionStorage.setItem('social-proof-visto','1');const t=setTimeout(()=>setVisivel(false),6000);let vivo=true;fetch('/api/social-proof').then(r=>r.json()).then(d=>{if(vivo&&Array.isArray(d.compras))setCompras(d.compras)}).catch(()=>{});return()=>{vivo=false}},[]);
-  useEffect(()=>{if(!compras.length)return;const mostrar=setTimeout(()=>setVisivel(true),6000);const ciclo=setInterval(()=>{setVisivel(false);setTimeout(()=>{setIdx(i=>(i+1)%compras.length);setVisivel(true)},600)},14000);return()=>{clearTimeout(mostrar);clearInterval(ciclo)}},[compras.length]);
+  useEffect(()=>{if(sessionStorage.getItem('social-proof-visto'))return;let vivo=true;fetch('/api/social-proof').then(r=>r.json()).then(d=>{if(vivo&&Array.isArray(d.compras))setCompras(d.compras)}).catch(()=>{});return()=>{vivo=false}},[]);
+  useEffect(()=>{if(!compras.length||sessionStorage.getItem('social-proof-visto'))return;const mostrar=setTimeout(()=>{sessionStorage.setItem('social-proof-visto','1');setVisivel(true)},6000);const sumir=setTimeout(()=>setVisivel(false),12000);return()=>{clearTimeout(mostrar);clearTimeout(sumir)}},[compras.length]);
   if(!compras.length||!visivel)return null;
   const c=compras[idx%compras.length];
   const horas=Math.max(1,Math.round((Date.now()-new Date(c.quando).getTime())/3600000));
