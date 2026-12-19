@@ -123,7 +123,7 @@ export async function insertOrder(row) {
     if (r1.ok) return true;
     const { book_ids, ...semBookIds } = row;
     if (book_ids) { const r2 = await supabaseRequest('orders', 'POST', semBookIds); if (r2.ok) return true; insertOrder.ultimoErro = `http_${r2.status}_${r2.data?.code || ''}`; return false; }
-    insertOrder.ultimoErro = `http_${r1.status}_${r1.data?.code || ''}`;
+    insertOrder.ultimoErro = `http_${r1.status}_${r1.data?.code || ''}_${String(r1.data?.message || '').slice(0,120)}`;
     return false;
   } catch (e) { insertOrder.ultimoErro = 'excecao'; return false; }
 }
