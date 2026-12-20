@@ -116,10 +116,9 @@ export function scoreBook(book, query) {
 export function searchBooks(books, query, collection = 'todas') {
   const pool = books.filter((b) => collection === 'todas' || b.collection === collection);
   if (!normalize(query)) return pool.map((book) => ({ book, score: 0 }));
-  return pool
-    .map((book) => ({ book, score: scoreBook(book, query) }))
-    .filter((item) => item.score > 0)
-    .sort((a, b) => b.score - a.score || a.book.id - b.book.id);
+  const scored = pool.map((book) => ({ book, score: scoreBook(book, query) })).filter((i) => i.score > 0);
+  const max = Math.max(0, ...scored.map((i) => i.score));
+  return scored.filter((i) => i.score >= Math.max(2, max * 0.35)).sort((a, b) => b.score - a.score || a.book.id - b.book.id);
 }
 
 export function suggestBooks(books, query, limit = 6) {
