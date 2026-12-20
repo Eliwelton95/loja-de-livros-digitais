@@ -3303,3 +3303,29 @@ input.search#busca-catalogo{width:100%;height:52px;min-height:52px;border-radius
 input.search#busca-catalogo::placeholder{font-size:.85rem}
 .chips{mask-image:linear-gradient(90deg,#000 92%,transparent)}
 .book-card .book-author{min-height:1.2em}
+
+/* QA mobile restante 2026-12-19: capa, previa, checkout e aba Buscar */
+@media(max-width:760px){
+  /* 1) Capa nao toma a tela: titulo/preco/CTA comecam a aparecer */
+  .book-page .book-hero{gap:18px}
+  .book-page .gallery-main.galeria-capa{height:min(40dvh,340px);padding:14px 8px 18px}
+  .book-page .galeria-capa .book-showcase-object{width:min(46%,184px)}
+  .book-page .gallery-tabs{margin-top:10px}
+  .book-page .gallery-tabs button{height:84px}
+  /* 2) Previa cabe entre cabecalho fixo e barra de abas; texto rola dentro da pagina */
+  .book-page .gallery-main{scroll-margin-top:158px}
+  .book-page .gallery-main.galeria-leitura{height:auto;max-height:calc(100dvh - 158px - 68px - env(safe-area-inset-bottom));overflow-y:auto;padding:16px 10px calc(16px + env(safe-area-inset-bottom))}
+  .flipbook{width:min(96%,360px)}
+  .flipbook-page{height:min(46dvh,380px);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:18px}
+  .flipbook-page small{position:sticky;left:auto;right:auto;bottom:0;display:block;margin-top:14px;padding:8px 0 2px;background:linear-gradient(180deg,rgba(255,253,246,0),#fffdf6 45%)}
+  .flipbook-controls{scroll-margin-bottom:calc(76px + env(safe-area-inset-bottom))}
+  /* 3) Checkout: topo dentro da tela (dvh, nao vh) e botao em uma linha */
+  .modal-backdrop{padding:calc(10px + env(safe-area-inset-top)) 10px 0}
+  .modal-backdrop .modal{max-height:calc(100dvh - 10px - env(safe-area-inset-top))}
+  .modal.checkout{padding:22px 18px calc(20px + env(safe-area-inset-bottom))}
+  .modal.checkout .badge{margin-right:52px}
+  .modal.checkout .modal-close{top:10px;right:10px}
+  .checkout-pay{width:100%;white-space:nowrap;padding:0 14px;font-size:clamp(.95rem,4.4vw,1.05rem)}
+  /* 4) Catalogo para abaixo do cabecalho fixo (2 linhas + beneficios) */
+  #catalogo{scroll-margin-top:158px}
+}

@@ -451,7 +451,7 @@ function Funil() {
   const [books, setBooks] = useState(catalogo.books);
   const [offers, setOffers] = useState(catalogo.offers);
   const [busca, setBusca] = useState(()=>new URLSearchParams(window.location.search).get('q')||'');
-  useEffect(()=>{const rolarCatalogoInicial=()=>{const pr=new URLSearchParams(window.location.search);if(pr.get('cat')||pr.get('buscar')||window.location.hash==='#catalogo'){setTimeout(()=>document.getElementById('catalogo')?.scrollIntoView({behavior:'smooth',block:'start'}),450)}};rolarCatalogoInicial()},[]);
+  useEffect(()=>{const pr=new URLSearchParams(window.location.search);if(!(pr.get('cat')||pr.get('buscar')||window.location.hash==='#catalogo'))return;let cancelado=false;const cancelar=()=>{cancelado=true};window.addEventListener('touchstart',cancelar,{passive:true,once:true});window.addEventListener('wheel',cancelar,{passive:true,once:true});const timers=[350,1000,1800,2800].map((ms,i)=>setTimeout(()=>{if(!cancelado)document.getElementById('catalogo')?.scrollIntoView({behavior:i?'auto':'smooth',block:'start'})},ms));return()=>{timers.forEach(clearTimeout);window.removeEventListener('touchstart',cancelar);window.removeEventListener('wheel',cancelar)}},[]);
   const [filtro, setFiltro] = useState(()=>new URLSearchParams(window.location.search).get('cat')||'todas');
   const [cartOpen,setCartOpen]=useState(()=>new URLSearchParams(window.location.search).get('carrinho')==='1'); const cartIds=useCart(); const [settings,setSettings]=useState(()=>getCachedStoreSettings());
   const [pedido, setPedido] = useState(null); // { offer, book? }
@@ -777,7 +777,7 @@ function BookPage({ bookId }) {
     if (params.get('previa') === '1') {
       atalhoFeito.current = true;
       setGaleria(2);
-      document.querySelector('.book-cover-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      requestAnimationFrame(()=>document.querySelector('.gallery-main')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     } else if (params.get('comprar') === '1') {
       atalhoFeito.current = true;
       comprar();
@@ -791,10 +791,10 @@ function BookPage({ bookId }) {
 
       <section className="book-hero">
         <div className="book-cover-wrap">
-          <div className="gallery-main" role="tabpanel" aria-label={galeria===0?'Capa do livro':galeria===1?'Contracapa do livro':'Leitura do livro'}>
+          <div className={'gallery-main galeria-'+['capa','contracapa','leitura'][galeria]} role="tabpanel" aria-label={galeria===0?'Capa do livro':galeria===1?'Contracapa do livro':'Leitura do livro'}>
             {galeria===0 && <BookShowcase3D book={book} author={catalogo.autor} alt={`Capa do livro ${book.title}, em formato físico e vista de lado`} />}
             {galeria===1 && <BookBackCover book={book} author={catalogo.autor} />}
-            {galeria===2 && (()=>{const lista=paginas;const atual=lista[Math.min(pagina,Math.max(lista.length-1,0))];const ir=(d)=>{const alvo=Math.min(Math.max(pagina+d,0),lista.length-1);if(alvo===pagina)return;setVirando(d>0?'next':'prev');setTimeout(()=>{setPagina(alvo);setVirando('')},180)};return (
+            {galeria===2 && (()=>{const lista=paginas;const atual=lista[Math.min(pagina,Math.max(lista.length-1,0))];const ir=(d)=>{const alvo=Math.min(Math.max(pagina+d,0),lista.length-1);if(alvo===pagina)return;setVirando(d>0?'next':'prev');setTimeout(()=>{setPagina(alvo);setVirando('');requestAnimationFrame(()=>document.querySelector('.flipbook-controls')?.scrollIntoView({behavior:'smooth',block:'nearest'}))},180)};return (
               <div className="flipbook" onTouchStart={(e)=>{toqueX.current=e.touches[0].clientX}} onTouchEnd={(e)=>{const dx=e.changedTouches[0].clientX-(toqueX.current||0);if(Math.abs(dx)>42)ir(dx<0?1:-1)}}>
                 <div className={'flipbook-book'+(virando?' turning-'+virando:'')} key={pagina}>
                   <span className="flipbook-spine" aria-hidden="true" />
@@ -817,7 +817,7 @@ function BookPage({ bookId }) {
           <div className="gallery-thumbs gallery-tabs" role="tablist" aria-label="Ver capa, contracapa ou leitura do livro">
             <button type="button" role="tab" aria-label="Ver capa" aria-selected={galeria===0} aria-pressed={galeria===0} className={galeria===0?'active':''} onClick={()=>setGaleria(0)}><BookCover book={book} className="book3d-thumb" /><span className="gallery-thumb-label">Capa</span></button>
             <button type="button" role="tab" aria-label="Ver contracapa" aria-selected={galeria===1} aria-pressed={galeria===1} className={galeria===1?'active':''} onClick={()=>setGaleria(1)}><BookBackThumb book={book} /><span className="gallery-thumb-label">Contracapa</span></button>
-            <button type="button" role="tab" aria-label="Ver leitura" aria-selected={galeria===2} aria-pressed={galeria===2} className={galeria===2?'active':''} onClick={()=>setGaleria(2)}><span className="gallery-reading-thumb" aria-hidden="true"><b>{book.title}</b><i /><i /><i /></span><span className="gallery-thumb-label">Leitura</span></button>
+            <button type="button" role="tab" aria-label="Ver leitura" aria-selected={galeria===2} aria-pressed={galeria===2} className={galeria===2?'active':''} onClick={()=>{setGaleria(2);requestAnimationFrame(()=>document.querySelector('.gallery-main')?.scrollIntoView({behavior:'smooth',block:'start'}))}}><span className="gallery-reading-thumb" aria-hidden="true"><b>{book.title}</b><i /><i /><i /></span><span className="gallery-thumb-label">Leitura</span></button>
           </div>
         </div>
         <div className="book-hero-info">
@@ -888,7 +888,7 @@ function BookPage({ bookId }) {
           <p className="kindle-mock-meta">38% lido · progresso salvo automaticamente</p>
         </div>
         <div className="kindle-ctas">
-          <button type="button" className="btn btn-ghost" onClick={()=>{setGaleria(2);document.querySelector('.book-cover-wrap')?.scrollIntoView({behavior:'smooth',block:'start'})}}>👀 Ver a prévia gratuita</button>
+          <button type="button" className="btn btn-ghost" onClick={()=>{setGaleria(2);requestAnimationFrame(()=>document.querySelector('.gallery-main')?.scrollIntoView({behavior:'smooth',block:'start'}))}}>👀 Ver a prévia gratuita</button>
           {liberado
             ? <a className="btn btn-gold" href={`/ler/${book.id}`}>📖 Continuar lendo</a>
             : <button type="button" className="btn btn-gold" onClick={comprar}>🛒 Comprar e ler — {fmtBRL(book.price)}</button>}
@@ -1060,8 +1060,8 @@ function OrderModal({ pedido, onClose, mostrarAviso }) {
           <label>E-mail de acesso *<input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com" type="email" required autoComplete="email" /></label>
           <label>Seu WhatsApp<input value={whats} onChange={(e) => setWhats(e.target.value)} placeholder="(81) 99999-9999" inputMode="tel" autoComplete="tel" /></label>
           {erro && <p className="fineprint" role="alert">⚠️ {erro}</p>}
-          <button className="btn btn-gold btn-big" disabled={enviando}>
-            {enviando ? 'Abrindo pagamento...' : `💳 Pagar com InfinitePay — ${fmtBRL(totalForma)}`}
+          <button className="btn btn-gold btn-big checkout-pay" disabled={enviando}>
+            {enviando ? 'Abrindo pagamento...' : `${forma === 'pix' ? '⚡ Pagar no Pix' : '💳 Pagar no cartão'} — ${fmtBRL(totalForma)}`}
           </button>
           <a className="btn btn-whats btn-big" href={waLink(mensagemWhats)} target="_blank" rel="noreferrer"
              onClick={() => track('whatsapp_click', { offer_id: offer.id, source: 'checkout-infinitepay' })}>
