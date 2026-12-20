@@ -109,7 +109,7 @@ export function Biblioteca() {
   const logado = Boolean(email);
   useEffect(() => {
     if (!logado) return;
-    fetchMyEntitlements(email, session?.access_token).then(setEntitlements).catch((e) => setErro(e.message));
+    (async()=>{let s=session;try{s=await ensureFreshCustomerSession(session)||session;if(s&&s!==session)setSession(s)}catch{};try{setEntitlements(await fetchMyEntitlements(email,s?.access_token))}catch{try{const s2=await ensureFreshCustomerSession(s);setEntitlements(await fetchMyEntitlements(email,s2?.access_token))}catch{setErro('Sua sessão expirou. Saia e entre de novo com seu e-mail para ver seus livros.')}}})();
     fetchMyProgress(email, session?.access_token).then(setProgress);
   }, [logado, email]); // eslint-disable-line
 
