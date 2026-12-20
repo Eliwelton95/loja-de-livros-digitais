@@ -588,7 +588,7 @@ export default function Admin() {
   const MAIS = [
     ['pdfs', 'Livros em PDF'], ['ofertas', 'Ofertas/Preços'], ['leads', 'Leads/Chat'],
     ['lembretes', 'Lembretes'], ['bi', 'BI Executivo'], ['relatorios', 'Relatórios'],
-    ['auditoria', 'Auditoria'], ['config', 'Configurações'],
+    ['auditoria', 'Auditoria'], ['avaliacoes', 'Avaliações'], ['config', 'Configurações'],
   ];
   const NAV = [['dashboard', 'Início'], ['pedidos', 'Pedidos'], ['livros', 'Livros'], ['clientes', 'Clientes'], ['mais', 'Mais']];
   const emMais = MAIS.some(([id]) => id === aba);
@@ -675,6 +675,7 @@ export default function Admin() {
                                  salvar={(id, patch) => salvarRegistro('reading_reminder_campaigns', id, patch, 'reminderCampaigns')} />}
               {aba === 'relatorios' && <Relatorios dados={dados} clientes={clientes} />}
               {aba === 'auditoria' && <Auditoria audit={dados.audit || []} fonte={dados.auditFonte} />}
+              {aba === 'avaliacoes' && <AvaliacoesAdmin session={session} dizer={dizer} />}
               {aba === 'config' && (
                 <Configuracoes settings={dados.settings || {}} fonte={dados.settingsFonte}
                                modoLocal={modoLocal} dizer={dizer}
@@ -693,6 +694,32 @@ export default function Admin() {
   );
 }
 
+
+
+function AvaliacoesAdmin({ session, dizer }) {
+  const [lista, setLista] = useState([]);
+  const carregar = async () => {
+    try {
+      const rows = await adminSelect('book_reviews', session?.access_token, 'select=*&order=created_at.desc&limit=100');
+      setLista(Array.isArray(rows) ? rows : []);
+    } catch { dizer('Não foi possível carregar avaliações.'); }
+  };
+  useEffect(() => { carregar(); }, []); // eslint-disable-line
+  const alternar = async (r) => {
+    try {
+      await adminPatch('book_reviews', session?.access_token, r.id, { approved: !r.approved });
+      dizer(r.approved ? 'Avaliação ocultada.' : 'Avaliação aprovada e visível na loja.');
+      carregar();
+    } catch { dizer('Não foi possível atualizar. Confira a permissão de admin da tabela.'); }
+  };
+  return <section className="card"><h2>⭐ Avaliações de leitores</h2>
+    <p className="section-sub">Só avaliação aprovada aparece na página do livro.</p>
+    {lista.length === 0 ? <p>Nenhuma avaliação ainda.</p> : lista.map((r) => (
+      <div key={r.id} className="admin-pdf-item"><strong>{'★'.repeat(r.stars || 0)} {r.name}</strong>
+      <span>Vol. {r.book_id} · {r.approved ? 'aprovada' : 'aguardando'}</span><p>{r.comment}</p>
+      <button className="btn btn-gold btn-small" onClick={() => alternar(r)}>{r.approved ? 'Ocultar' : 'Aprovar'}</button></div>
+    ))}</section>;
+}
 
 // ================= Auditoria =================
 
