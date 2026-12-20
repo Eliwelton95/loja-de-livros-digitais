@@ -171,7 +171,7 @@ export function Biblioteca() {
           <>
             <p className="section-sub">Olá, <strong>{email}</strong> — estes são os livros liberados para você. Toque em “Ler agora” e continue de onde parou.</p>
             {msg && <p className="notice">{msg}</p>}
-            {erro && <p className="notice notice-erro">{erro}</p>}
+            {erro && <div className="notice notice-erro"><p>{erro}</p><button className="btn btn-gold" onClick={sair}>Entrar de novo com meu e-mail</button></div>}
             <ReminderCard email={email} token={session?.access_token} />
             {meus.length === 0 ? (
               <div className="quiz-box">
