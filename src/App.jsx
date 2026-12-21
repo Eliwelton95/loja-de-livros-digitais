@@ -185,6 +185,7 @@ function StoreHeader({busca,setBusca,onCategoria,cartCount,onCart,settings,books
     <a className="menu-logo" href="/" onClick={()=>setMenuOpen(false)} aria-label="LOJA DE LIVROS DIGITAIS — início"><img draggable={false} {...LOGO_SIZE} loading="eager" decoding="async" src="/logo-appfacil-livros.png" alt="LOJA DE LIVROS DIGITAIS"/></a>
     <nav className="menu-nav" aria-label="Seções da loja">
       <a href="/" onClick={()=>setMenuOpen(false)}><span>🏠 Início</span><span aria-hidden="true">›</span></a>
+      <a href="/?buscar=1#catalogo" onClick={()=>setMenuOpen(false)}><span>🔎 Buscar</span><span aria-hidden="true">›</span></a>
       <button type="button" onClick={()=>goSection('catalogo')}><span>📚 Catálogo completo</span><em>{catalogo.books.length} livros</em></button>
       <p className="menu-heading">Categorias</p>
       {catalogo.collections.map(c=><button key={c.id} type="button" onClick={()=>goCollection(c.id)}><span>{c.icone} {c.nome}</span><em>{counts[c.id]} {counts[c.id]===1?'livro':'livros'}</em></button>)}
@@ -192,6 +193,7 @@ function StoreHeader({busca,setBusca,onCategoria,cartCount,onCart,settings,books
       <button type="button" onClick={()=>goSection('ofertas')}><span>🏷️ Ofertas</span><span aria-hidden="true">›</span></button>
       <button type="button" onClick={()=>goSection('quiz')}><span>🧭 Quiz de leitura</span><span aria-hidden="true">›</span></button>
       <a href="/minha-biblioteca"><span>📖 Minha Biblioteca</span><span aria-hidden="true">›</span></a>
+      <a href="/minha-biblioteca"><span>👤 Conta</span><span aria-hidden="true">›</span></a>
       <button type="button" onClick={openCart}><span>🛒 Carrinho</span><em>{cartCount} {cartCount===1?'item':'itens'}</em></button>
       <button type="button" onClick={installApp}><span>📲 Instalar aplicativo</span><span aria-hidden="true">›</span></button>
       {installHint&&<p className="menu-install-hint" role="status">{installHint}</p>}
@@ -275,33 +277,6 @@ const QUIZ = [
 ];
 
 
-const ICONES_LOJA = {
-  inicio: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>),
-  buscar: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>),
-  biblioteca: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>),
-  carrinho: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 7H6"/></svg>),
-  conta: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>),
-};
-function LojaTabBar({ path }) {
-  const cartIds = useCart();
-  const abas = [
-    ['inicio', 'Início', '/', path === '/'],
-    ['buscar', 'Buscar', '/?buscar=1#catalogo', false],
-    ['biblioteca', 'Biblioteca', '/minha-biblioteca', path === '/minha-biblioteca'],
-    ['carrinho', 'Carrinho', '/?carrinho=1', false],
-    ['conta', 'Conta', '/minha-biblioteca', false],
-  ];
-  return (
-    <nav className="loja-tabbar" aria-label="Navegação da loja">
-      {abas.map(([id, label, href, ativo]) => (
-        <a key={id} href={href} className={ativo ? 'loja-tab active' : 'loja-tab'} aria-current={ativo ? 'page' : undefined}>
-          <span className="loja-tab-icon">{ICONES_LOJA[id]}{id === 'carrinho' && cartIds.length > 0 && <em className="loja-tab-badge">{cartIds.length}</em>}</span>
-          {label}
-        </a>
-      ))}
-    </nav>
-  );
-}
 
 export default function App() {
   const path = window.location.pathname.replace(/\/+$/,'') || '/';
@@ -333,8 +308,7 @@ export default function App() {
   const showInstall = path !== '/admin' && window.location.hash !== '#/admin';
   const chatBook = path.match(/^\/livro\/(\d+)\/?$/);
   const showChat = showInstall && !path.startsWith('/ler/');
-  const showTabs = showInstall && !path.startsWith('/ler/');
-  return <>{page}{showTabs && <LojaTabBar path={path} />}{showInstall && <InstallBanner />}{showChat && <Chatbot bookId={chatBook ? Number(chatBook[1]) : null} autoOpen={path === '/' || Boolean(chatBook)} />}</>;
+  return <>{page}{showInstall && <InstallBanner />}{showChat && <Chatbot bookId={chatBook ? Number(chatBook[1]) : null} autoOpen={path === '/' || Boolean(chatBook)} />}</>;
 }
 
 

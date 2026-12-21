@@ -423,7 +423,7 @@ p{text-wrap:pretty}
   .bundle-card{padding:38px 18px 26px}
   .price-big{font-size:2.15rem}
   .whats-float{width:56px;height:56px;right:14px;bottom:14px}
-  .toast{bottom:82px;width:calc(100vw - 24px)}
+  .toast{bottom:26px;width:calc(100vw - 24px)}
   .form input,.form select,.search{font-size:16px} /* evita zoom automático no iOS */
 }
 @media(prefers-reduced-motion:reduce){
@@ -2967,7 +2967,7 @@ input[type="search"]:focus,.search-input:focus{border-color:var(--blue);
 .sinopse-link:hover{color:var(--orange);text-decoration:underline}
 .shelf-card .card-actions{margin-top:auto;display:grid;gap:8px}
 .shelf-card .card-actions .btn{min-height:46px;width:100%}
-body{padding-bottom:84px}
+body{padding-bottom:env(safe-area-inset-bottom)}
 @media(max-width:640px){
   .shelf{padding:22px 14px}
   .shelf-row{grid-template-columns:repeat(2,1fr);gap:12px}
@@ -3131,17 +3131,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Robot
 .btn-gold:hover{background:#083d94}
 h1{font-size:clamp(1.7rem,6vw,2.4rem);letter-spacing:-.02em}
 h2{letter-spacing:-.01em}
-.loja-tabbar{position:fixed;left:0;right:0;bottom:0;z-index:70;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(255,255,255,.82);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);border-top:1px solid var(--ios-borda);padding-bottom:env(safe-area-inset-bottom)}
-.loja-tab{min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ios-cinza);text-decoration:none;font-size:.74rem;font-weight:600}
-.loja-tab.active{color:var(--ios-azul)}
-.loja-tab-icon{position:relative;display:block}
-.loja-tab-icon svg{width:25px;height:25px;display:block}
-.loja-tab-badge{position:absolute;top:-5px;right:-10px;background:var(--ios-laranja);color:#fff;font-style:normal;font-size:.65rem;font-weight:800;border-radius:999px;min-width:17px;height:17px;display:flex;align-items:center;justify-content:center;padding:0 4px}
-body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+body{padding-bottom:env(safe-area-inset-bottom)}
 .modal-backdrop,.cart-drawer-backdrop{align-items:flex-end}
 .modal,.cart-drawer{border-radius:20px 20px 0 0;max-height:92vh}
-.chatbot-fab{bottom:calc(76px + env(safe-area-inset-bottom))!important}
-.social-proof{bottom:calc(76px + env(safe-area-inset-bottom))}
 .admin-page{--adm-bg:#F2F2F7;--adm-azul:#0A4DB8}
 .admin-bottom-nav{background:rgba(255,255,255,.85);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6)}
 .admin-card-flat,.admin-mais,.admin-periodo{border-radius:14px}
@@ -3151,17 +3143,15 @@ input,select,textarea{border-radius:12px;min-height:48px}
 .chip.active{background:var(--ios-azul);color:#fff;border-color:var(--ios-azul)}
 @media (prefers-color-scheme:dark){
   :root{--ios-fundo:#0b0f16;--ios-card:#161c28;--ios-borda:#2a3345;--ios-txt:#eef2f8;--ios-cinza:#9aa7ba}
-  .loja-tabbar{background:rgba(18,23,34,.85)}
-  .admin-bottom-nav{background:rgba(18,23,34,.88)}
+    .admin-bottom-nav{background:rgba(18,23,34,.88)}
   .card,.book-card,.shelf-card,.collection-card,.offer-card{background:var(--ios-card);color:var(--ios-txt)}
 }
 @media (prefers-reduced-motion:no-preference){
-  .loja-tab,.admin-bottom-btn,.btn{transition:transform .15s ease,background .15s ease}
-  .loja-tab:active,.admin-bottom-btn:active,.btn:active{transform:scale(.96)}
+  .admin-bottom-btn,.btn{transition:transform .15s ease,background .15s ease}
+  .admin-bottom-btn:active,.btn:active{transform:scale(.96)}
 }
-.chatbot-fab{bottom:calc(140px + env(safe-area-inset-bottom))!important}
-.chatbot{bottom:calc(84px + env(safe-area-inset-bottom))!important;z-index:1300!important}
-.chat-panel{max-height:calc(100dvh - 180px)}
+.chatbot{bottom:calc(18px + env(safe-area-inset-bottom))!important;z-index:1300!important}
+.chat-panel{max-height:calc(100dvh - 110px)}
 
 /* ===== Painel com identidade da loja (azul-marinho + laranja) ===== */
 .admin-page{--adm-bg:#fff9f2;--adm-azul:#0b4fd6}
@@ -3270,7 +3260,7 @@ input,select,textarea{border-radius:12px;min-height:48px}
 .card-actions .btn{width:100%;min-height:44px}
 
 /* Prova social discreta: pilula pequena, some sozinha */
-.social-proof{position:fixed;left:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:60;max-width:min(72vw,300px);display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);box-shadow:0 6px 20px rgba(7,26,77,.16);font-size:.72rem;line-height:1.25}
+.social-proof{position:fixed;left:12px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;max-width:min(72vw,300px);display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);box-shadow:0 6px 20px rgba(7,26,77,.16);font-size:.72rem;line-height:1.25}
 .social-proof p{margin:0}
 .social-proof small{display:block;opacity:.65;font-size:.65rem}
 .social-proof button{flex:none;width:22px;height:22px;border:0;background:transparent;opacity:.6}
