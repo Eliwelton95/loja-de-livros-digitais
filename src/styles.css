@@ -3319,3 +3319,95 @@ input.search#busca-catalogo::placeholder{font-size:.85rem}
   /* 4) Catalogo para abaixo do cabecalho fixo (2 linhas + beneficios) */
   #catalogo{scroll-margin-top:158px}
 }
+
+/* ===== REDESIGN 2026-12-24 — tela até o final, tudo organizado =====
+   Pedido do dono: sem faixas vazias laterais, topo alinhado, hero sem
+   corte nem espaço morto, instalar app discreto. Camada final sobre as
+   anteriores; nenhuma funcionalidade muda. */
+:root{--navy:#071a4d;--laranja:#ff7a1a;--quente:#fffaf2;--respiro:clamp(16px,4vw,64px)}
+html,body{overflow-x:clip}
+body{background:var(--quente)}
+.page{max-width:none!important;width:100%;margin:0;padding:0 0 0!important;background:var(--quente)}
+.page>*{margin-inline:auto}
+.shelf,.section,.book-page,.quiz-wrap,.upsell,.trust,.trail-wrap{margin-inline:var(--respiro)!important;max-width:none!important}
+.section{margin-top:28px;padding:clamp(24px,3.5vw,44px) clamp(18px,3vw,40px)}
+.section h2{text-align:left}
+.section-sub{text-align:left;margin-inline:0}
+.shelf{margin-top:28px;padding:clamp(20px,3vw,36px) clamp(16px,3vw,36px)}
+.shelf-row{grid-auto-columns:minmax(200px,232px);gap:18px;padding-bottom:18px}
+.grid-books{grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:20px}
+.grid-collections{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.book-card,.shelf-card{display:flex;flex-direction:column;height:100%}
+.book-card h3,.shelf-card h3{min-height:2.6em}
+.card-actions{margin-top:auto}
+/* Topo: uma linha limpa, ponta a ponta */
+.store-head-wrap{margin:0!important;max-width:none!important}
+.store-head{display:flex;align-items:center;gap:clamp(10px,2vw,26px);padding:12px var(--respiro);flex-wrap:nowrap}
+.store-brand img{height:52px;max-width:250px}
+.menu-btn{flex:0 0 auto}
+.deliver-box{flex:0 0 auto}
+.store-search-wrap{flex:1 1 auto;min-width:0}
+.store-search{width:100%;border-radius:14px}
+.store-search input{padding:13px 14px}
+.store-actions{flex:0 0 auto;gap:clamp(10px,1.6vw,22px)}
+.benefits{display:flex;justify-content:center;align-items:center;gap:clamp(14px,3vw,44px);flex-wrap:wrap;white-space:normal;
+  background:linear-gradient(90deg,var(--navy),#0b2f7a 55%,var(--navy));color:#fff;padding:10px var(--respiro);font-size:.92rem;border:0}
+.benefits .btn-share,.benefits button{background:var(--laranja);color:#fff;border:0;border-radius:999px;padding:7px 16px;font-weight:800;cursor:pointer}
+.benefits-placeholder{display:none}
+/* Hero: faixa azul-marinho ponta a ponta, texto à esquerda, livros à direita */
+.hero.store-hero.hero-v2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:clamp(20px,4vw,56px);
+  max-width:none!important;margin:0!important;padding:clamp(36px,5vw,72px) var(--respiro)!important;
+  background:radial-gradient(720px 420px at 88% 8%,rgba(255,122,26,.35),transparent 62%),radial-gradient(640px 420px at 4% 100%,rgba(11,79,214,.55),transparent 62%),linear-gradient(120deg,#041233,var(--navy) 55%,#0b2f7a)!important;
+  border-radius:0!important;overflow:hidden}
+.hero-copy{order:1;max-width:none!important;margin:0!important;text-align:left!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;color:#fff}
+.hero-copy h1{color:#fff;font-size:clamp(2rem,4.2vw,3.4rem);line-height:1.08;margin:14px 0}
+.hero-copy .gold{color:#ffb84d}
+.hero-copy .hero-sub{color:#dbe7ff;margin:0 0 20px;max-width:560px}
+.hero-copy .badge{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#ffe1b8}
+.hero-points{justify-content:flex-start!important;display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0 0 22px}
+.hero-points li{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:999px;padding:6px 13px;font-weight:700;font-size:.9rem}
+.hero-price{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;color:#dbe7ff;margin-bottom:20px}
+.hero-price strong{font-size:clamp(1.9rem,3.4vw,2.7rem);color:#fff}
+.hero-price em{color:#9fd8b4;font-style:normal;font-weight:750}
+.hero-ctas{justify-content:flex-start!important;display:flex;gap:12px;flex-wrap:wrap}
+.hero-ctas .btn-ghost{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.45);color:#fff}
+.hero-trust{color:#bcd3f5;margin-top:16px;font-size:.92rem}
+.hero-visual{order:2!important;max-width:none!important;margin:0!important;width:100%}
+.fan{display:flex;justify-content:center;align-items:flex-end;padding:10px 0 4px;overflow:visible}
+.fan-link{margin:0 -18px}
+.fan-cover.book3d{width:clamp(92px,11.5vw,168px)!important;border-radius:10px;box-shadow:0 26px 50px rgba(0,0,0,.45)}
+.hero-visual-caption{color:#bcd3f5!important;text-align:center;margin-top:14px}
+/* Rodapé ponta a ponta */
+.footer{margin:44px 0 0!important;padding:clamp(36px,4vw,56px) var(--respiro) 44px;background:linear-gradient(180deg,var(--navy),#041233)}
+/* Instalar app: discreto, não cobre a loja */
+.install-banner{left:auto;right:16px;bottom:calc(88px + env(safe-area-inset-bottom));width:min(340px,calc(100vw - 24px));
+  padding:10px 38px 10px 12px;gap:10px;border-radius:16px}
+.install-banner img{width:40px;height:40px;border-radius:10px}
+.install-banner-text strong{font-size:.92rem}
+.install-banner-text span{font-size:.8rem;line-height:1.35}
+.install-banner-cta{min-height:40px;padding:8px 14px;font-size:.88rem}
+/* Chatbot sem atrapalhar */
+.chatbot-fab,.chat-fab{width:54px!important;height:54px!important}
+/* Telas internas coerentes */
+.book-page{padding-top:22px}
+.topbar{margin-inline:var(--respiro)}
+@media(max-width:1020px){
+  .deliver-box,.offers-link{display:none!important}
+  .hero.store-hero.hero-v2{grid-template-columns:1fr;padding-top:32px!important}
+  .hero-visual{order:2!important}
+  .fan-cover.book3d{width:clamp(84px,17vw,140px)!important}
+}
+@media(max-width:640px){
+  .store-head{flex-wrap:wrap;padding:10px 14px;gap:10px}
+  .store-brand img{height:40px;max-width:170px}
+  .store-search-wrap{order:3;flex-basis:100%}
+  .store-actions{margin-left:auto}
+  .account-text{display:none!important}
+  .benefits{justify-content:flex-start;padding:9px 14px;font-size:.85rem}
+  .hero.store-hero.hero-v2{padding:28px 18px 34px!important}
+  .fan-link{margin:0 -16px}
+  .fan-cover.book3d{width:clamp(72px,21vw,112px)!important}
+  .shelf,.section{margin-inline:12px!important}
+  .grid-books{grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:14px}
+  .install-banner{right:10px;left:10px;width:auto;bottom:calc(80px + env(safe-area-inset-bottom))}
+}

@@ -33,3 +33,11 @@
 .ck-total{font-size:18px}
 .ck-foot{text-align:center;padding:18px;color:#475569}
 .ck-wait{font-weight:700}
+
+/* Coerência com o redesign 2026-12-24: tela até o final */
+.ck-top{padding:14px clamp(16px,4vw,64px)}
+.ck-grid{max-width:1240px;padding:26px clamp(14px,3vw,40px) 48px}
+.ck-card{border-radius:18px;box-shadow:0 10px 30px rgba(7,26,77,.08)}
+.ck-method.active{border-color:#ff7a1a;background:#fff4e8}
+.ck-badge{background:#ff7a1a}
+.ck-foot{background:#071a4d;color:#dbe7ff;padding:22px}
