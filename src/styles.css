@@ -3495,3 +3495,10 @@ body{background:var(--quente)}
   .benefits .share-store-btn{min-height:34px!important;padding:6px 14px!important;font-size:.84rem!important;box-shadow:0 4px 14px rgba(242,101,34,.35)}
   .hero.store-hero.hero-v2{margin-top:8px!important}
 }
+
+/* ===== COMPARTILHAR NO MENU LATERAL 2026-12-24 ===== */
+.menu-share{padding:10px 4px 2px}
+.menu-share .share-store{display:block}
+.menu-share .share-store-btn{width:100%;background:var(--laranja,#f26522);color:#fff;border:0;border-radius:14px;padding:14px;font-weight:800;font-size:1rem;cursor:pointer}
+.menu-share .share-menu{position:static;display:grid;gap:6px;margin-top:8px}
+@media(max-width:760px){.benefits{display:none!important}}
