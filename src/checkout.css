@@ -41,3 +41,24 @@
 .ck-method.active{border-color:#ff7a1a;background:#fff4e8}
 .ck-badge{background:#ff7a1a}
 .ck-foot{background:#071a4d;color:#dbe7ff;padding:22px}
+
+/* Correção 2026-12-24: logo inteira no topo + produto visível */
+.ck-brand img{height:52px;width:auto;max-width:min(300px,58vw);object-fit:contain;display:block;flex:0 0 auto}
+.ck-product{display:flex;gap:14px;align-items:flex-start;margin:10px 0 14px}
+.ck-cover{width:92px;aspect-ratio:2/3;object-fit:cover;border-radius:10px;box-shadow:0 14px 28px rgba(7,26,77,.28);flex:0 0 auto}
+.ck-covers{display:flex;flex:0 0 auto;padding-left:14px}
+.ck-covers img{width:52px;aspect-ratio:2/3;object-fit:cover;border-radius:7px;margin-left:-14px;box-shadow:0 10px 20px rgba(7,26,77,.30);border:2px solid #fff}
+.ck-product-info{display:grid;gap:5px;min-width:0}
+.ck-product-info>strong{font-size:1.12rem;line-height:1.25}
+.ck-product-info>span{color:#475569;font-size:.92rem;line-height:1.4}
+.ck-cart-items{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
+.ck-cart-items li{display:flex;align-items:center;gap:9px;font-size:.9rem}
+.ck-cart-items img{width:30px;aspect-ratio:2/3;object-fit:cover;border-radius:5px;flex:0 0 auto}
+.ck-cart-items span{flex:1;min-width:0}
+.ck-product-mobile{display:none}
+@media(max-width:859px){
+  .ck-product-mobile{display:block;background:#fff;border:1px solid #e7ddc9;border-radius:16px;padding:14px 16px;margin:12px 0;box-shadow:0 10px 30px rgba(7,26,77,.08)}
+  .ck-product-mobile .ck-product{margin:0}
+  .ck-brand img{height:42px;max-width:56vw}
+  .ck-secure{font-size:.9rem;white-space:nowrap}
+}
