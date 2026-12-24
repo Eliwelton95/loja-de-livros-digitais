@@ -25,11 +25,17 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
         window.__appfacilWaitingSW = worker;
         window.dispatchEvent(new Event('appfacil-pwa-update'));
       };
-      if (reg.waiting && navigator.serviceWorker.controller) announce(reg.waiting);
+      // Atualização forçada: procura versão nova ao abrir e ao voltar
+      // para a aba; havendo waiting, ativa na hora (recarrega 1 vez).
+      reg.update().catch(() => {});
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') reg.update().catch(() => {});
+      });
+      if (reg.waiting && navigator.serviceWorker.controller) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
       reg.addEventListener('updatefound', () => {
         const worker = reg.installing;
         worker?.addEventListener('statechange', () => {
-          if (worker.state === 'installed' && navigator.serviceWorker.controller) announce(worker);
+          if (worker.state === 'installed' && navigator.serviceWorker.controller) worker.postMessage({ type: 'SKIP_WAITING' });
         });
       });
       const hadController = Boolean(navigator.serviceWorker.controller);

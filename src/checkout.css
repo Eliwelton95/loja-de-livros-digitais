@@ -62,3 +62,9 @@
   .ck-brand img{height:42px;max-width:56vw}
   .ck-secure{font-size:.9rem;white-space:nowrap}
 }
+
+/* Produto bem visível + logo inteira (correção 2026-12-24) */
+.ck-cover{display:block!important;width:120px!important;max-width:38vw}
+.ck-covers img{width:64px!important}
+.ck-brand img{height:56px!important;object-fit:contain!important;overflow:visible!important}
+@media(max-width:640px){.ck-cover{width:96px!important}.ck-brand img{height:44px!important}}
