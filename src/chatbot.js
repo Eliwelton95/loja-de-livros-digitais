@@ -138,7 +138,7 @@ function answerChatBase(input, data, context = {}) {
       linhas.push(`• ${bundle.title}: ${fmtChatBRL(bundle.price)} — ${fmtChatBRL(porLivro)} por livro`);
     }
     return {
-      text: `Preços de hoje, sem pegadinha:\n${linhas.join('\n')}\nPagamento no Pix com 5% de desconto ou cartão em até 12x pela InfinitePay. Quer que eu indique por onde começar?`,
+      text: `Preços de hoje, sem pegadinha:\n${linhas.join('\n')}\nPagamento no Pix com 5% de desconto ou cartão em até 12x sem juros. Quer que eu indique por onde começar?`,
       books: [],
       actions: [{ label: '🏷️ Ver ofertas na loja', href: '/#ofertas', kind: 'link' }],
       chips: ['Quero vender mais', 'Livros de fé e família', 'Como recebo o livro?'],
@@ -148,7 +148,7 @@ function answerChatBase(input, data, context = {}) {
   // Pagamento.
   if (has(text, 'pix', 'cartao', 'parcela', 'parcelar', 'pagar', 'pagamento', 'boleto')) {
     return {
-      text: `O pagamento é pela InfinitePay: Pix com 5% de desconto${avulso ? ` (livro avulso sai por ${fmtChatBRL(Math.round(avulso.price * 95) / 100)} no Pix, contra ${fmtChatBRL(avulso.price)} no cartão)` : ''} ou cartão em até 12x. Você escolhe o livro, toca em Comprar, informa nome e e-mail e conclui no checkout seguro. Se preferir, também dá para concluir pelo WhatsApp humano.`,
+      text: `O pagamento é no checkout da loja via Asaas: Pix com 5% de desconto${avulso ? ` (livro avulso sai por ${fmtChatBRL(Math.round(avulso.price * 95) / 100)} no Pix, contra ${fmtChatBRL(avulso.price)} no cartão)` : ''} ou cartão em até 12x sem juros ou boleto. Você escolhe o livro, toca em Comprar, informa nome e e-mail e conclui no checkout seguro. Se preferir, também dá para concluir pelo WhatsApp humano.`,
       books: current ? [current] : [],
       actions: current ? bookActions(current) : [{ label: '📚 Ver o catálogo', href: '/#catalogo', kind: 'link' }, human],
       chips: ['Quanto custa?', 'Como recebo o livro?'],
@@ -222,7 +222,7 @@ function answerChatBase(input, data, context = {}) {
   // Autor / confiança.
   if (has(text, 'autor', 'quem escreveu', 'quem e voce', 'confiavel', 'seguro')) {
     return {
-      text: `Os livros são de ${data?.autor || 'Eliwelton Severino dos Santos'}, autor identificado na loja, com WhatsApp comercial para falar com humano. O pagamento é pela InfinitePay (Pix ou cartão em até 12x) e todo livro tem prévia gratuita para você conferir antes de pagar.`,
+      text: `Os livros são de ${data?.autor || 'Eliwelton Severino dos Santos'}, autor identificado na loja, com WhatsApp comercial para falar com humano. O pagamento é no checkout da loja via Asaas (Pix, cartão em até 12x sem juros ou boleto) e todo livro tem prévia gratuita para você conferir antes de pagar.`,
       books: [], actions: [human], chips: ['Quanto custa?', 'Quero vender mais'],
     };
   }
@@ -438,7 +438,7 @@ export function answerChat(input, data, context = {}, previousState = null) {
   }
   if (has(text, 'funciona mesmo', 'sera que funciona', 'resultado', 'garantia', 'vale a pena', 'confiavel', 'golpe', 'medo')) {
     return objection('confianca', {
-      text: 'Não vou prometer milagre: livro ajuda quando vira ação. Por isso todo título tem prévia gratuita, preço aberto, autor identificado e pagamento pela InfinitePay. Folheie antes, veja se a linguagem combina com você e só compre se fizer sentido. Para garantia/reembolso, um humano confirma a política vigente sem chute.',
+      text: 'Não vou prometer milagre: livro ajuda quando vira ação. Por isso todo título tem prévia gratuita, preço aberto, autor identificado e pagamento seguro no checkout da loja via Asaas. Folheie antes, veja se a linguagem combina com você e só compre se fizer sentido. Para garantia/reembolso, um humano confirma a política vigente sem chute.',
       books: selected() ? [selected()] : [], actions: [...(selected() ? bookActions(selected()) : []), human],
       chips: ['Ver prévia grátis', 'Falar com humano', 'Quanto custa?'],
     });

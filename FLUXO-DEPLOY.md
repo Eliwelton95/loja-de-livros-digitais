@@ -31,7 +31,7 @@ comum **não** gasta deploy da Vercel; só a branch `release` publica lá.
    (ou criar tag `vX.Y.Z` marcando a versão). Só aí a **Vercel publica** e a
    produção da Cloudflare acompanha a branch principal aprovada.
 5. **Conferir depois de publicar**: abrir os dois domínios novos no celular
-   e no PC, testar busca, carrinho, checkout até abrir a InfinitePay
+   e no PC, testar busca, carrinho, checkout Asaas até gerar Pix/cartão/boleto
    (sem pagar, salvo compra de teste aprovada) e login da biblioteca.
 
 ## Como voltar atrás (rollback)

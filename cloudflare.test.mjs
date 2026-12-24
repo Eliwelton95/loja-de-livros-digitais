@@ -3,10 +3,10 @@
 // Rodar: node cloudflare.test.mjs (também entra no npm test)
 import assert from 'node:assert/strict';
 import { b64urlToBytes, bytesToB64url, encryptPushPayload, vapidJwt } from './functions/_webpush.js';
-import { origin, precoPixCents, aplicarDescontoPix } from './api/infinitepay/_lib.js';
-import { onRequest as create } from './functions/api/infinitepay/create.js';
-import { onRequest as check } from './functions/api/infinitepay/check.js';
-import { onRequest as webhook } from './functions/api/infinitepay/webhook.js';
+import { origin, precoPixCents, aplicarDescontoPix } from './api/_loja-lib.js';
+import { onRequest as create } from './functions/api/asaas/create.js';
+import { onRequest as check } from './functions/api/asaas/status.js';
+import { onRequest as webhook } from './functions/api/public/asaas-webhook.js';
 import { onRequest as reminders } from './functions/api/reminders/run.js';
 import cronWorker from './worker/cron.js';
 
@@ -71,9 +71,9 @@ const concat = (...parts) => {
 // 3) Origem: SITE_URL manda; sem ela, pages.dev/vercel.app da requisição.
 {
   delete process.env.SITE_URL;
-  assert.equal(origin({ url: 'https://loja-de-livros-digitais.pages.dev/api/infinitepay/create' }), 'https://loja-de-livros-digitais.pages.dev');
+  assert.equal(origin({ url: 'https://loja-de-livros-digitais.pages.dev/api/asaas/create' }), 'https://loja-de-livros-digitais.pages.dev');
   assert.equal(origin({ url: 'https://loja-de-livros-digitais.vercel.app/api/x' }), 'https://loja-de-livros-digitais.vercel.app');
-  assert.equal(origin({ url: 'https://appfacil-livros.pages.dev/api/infinitepay/create' }), 'https://appfacil-livros.pages.dev');
+  assert.equal(origin({ url: 'https://appfacil-livros.pages.dev/api/asaas/create' }), 'https://appfacil-livros.pages.dev');
   assert.equal(origin({ url: 'https://serie-appfacil-funil.vercel.app/api/x' }), 'https://serie-appfacil-funil.vercel.app');
   assert.equal(origin({ url: 'https://site-malicioso.example/api/x' }), 'https://loja-de-livros-digitais.pages.dev');
   process.env.SITE_URL = 'https://livros.exemplo.com.br/';
@@ -84,25 +84,24 @@ const concat = (...parts) => {
 
 // 4) Rotas Pages Functions (sem rede: validações antes de qualquer chamada).
 {
-  const env = { SUPABASE_URL: '', SUPABASE_SERVICE_ROLE_KEY: '', VITE_SUPABASE_URL: '', SITE_URL: '' };
+  const env = { SUPABASE_URL: '', SUPABASE_SERVICE_ROLE_KEY: '', VITE_SUPABASE_URL: '', SITE_URL: '', ASAAS_API_KEY: 'chave-teste', ASAAS_WEBHOOK_TOKEN: '' };
   const call = (fn, path, body) => fn({
     env,
     request: new Request(`https://appfacil-livros.pages.dev${path}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
     }),
   });
-  let res = await call(create, '/api/infinitepay/create', { name: 'Teste', email: 'invalido' });
+  let res = await call(create, '/api/asaas/create', { name: 'Teste', email: 'invalido' });
   assert.equal(res.status, 400);
-  res = await call(check, '/api/infinitepay/check', {});
+  res = await call(check, '/api/asaas/status', {});
   assert.equal(res.status, 400);
-  res = await call(webhook, '/api/infinitepay/webhook', {});
-  assert.equal(res.status, 200);
-  assert.equal((await res.json()).received, true);
+  res = await call(webhook, '/api/public/asaas-webhook', {});
+  assert.equal(res.status, 503, 'sem ASAAS_WEBHOOK_TOKEN o webhook não finge receber');
   res = await call(reminders, '/api/reminders/run', {});
   assert.equal(res.status, 503, 'sem Supabase no servidor, lembrete não finge rodar');
   res = await cronWorker.fetch();
   assert.equal(res.status, 200);
-  console.log('rotas Cloudflare (create/check/webhook/reminders/cron): OK');
+  console.log('rotas Cloudflare (asaas create/status/webhook/reminders/cron): OK');
 }
 
 // 5) Pix com 5% off calculado no servidor.

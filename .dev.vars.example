@@ -5,8 +5,9 @@ VITE_SUPABASE_URL=https://SEU-PROJETO.supabase.co
 VITE_SUPABASE_ANON_KEY=cole-aqui-a-chave-anon-public
 SUPABASE_URL=https://SEU-PROJETO.supabase.co
 SUPABASE_SERVICE_ROLE_KEY=
-INFINITEPAY_HANDLE=pagamentos_sa-wuw
-INFINITEPAY_API_KEY=
+ASAAS_API_KEY=
+ASAAS_WEBHOOK_TOKEN=
+ASAAS_ENV=sandbox
 SITE_URL=http://localhost:8788
 CRON_SECRET=
 VITE_VAPID_PUBLIC_KEY=
@@ -19,7 +20,3 @@ WHATSAPP_CLOUD_TOKEN=
 WHATSAPP_PHONE_NUMBER_ID=
 WHATSAPP_REMINDER_TEMPLATE=lembrete_leitura
 
-# Opcional (recomendado): segredo do webhook InfinitePay. Se cadastrar,
-# cadastre o MESMO valor nos dois deploys; sem ele o webhook funciona
-# confirmando sempre via payment_check.
-WEBHOOK_SECRET=

@@ -30,3 +30,15 @@ export function validCnpj(v) {
   return dv(d, [5,4,3,2,9,8,7,6,5,4,3,2]) === Number(d[12]) && dv(d, [6,5,4,3,2,9,8,7,6,5,4,3,2]) === Number(d[13]);
 }
 export const validCpfCnpj = (v) => validCpf(v) || validCnpj(v);
+
+// Cartão parcelado sem juros p/ o cliente, até 12x, parcela mínima R$ 5,00
+// (mesma regra do servidor em api/asaas/_lib.js).
+export const MAX_INSTALLMENTS = 12;
+export const MIN_INSTALLMENT_CENTS = 500;
+export function maxInstallments(priceCents) {
+  return Math.max(1, Math.min(MAX_INSTALLMENTS, Math.floor(Number(priceCents || 0) / MIN_INSTALLMENT_CENTS)));
+}
+export function installmentOptions(priceCents) {
+  return Array.from({ length: maxInstallments(priceCents) }, (_, i) => i + 1)
+    .map((n) => ({ count: n, value_cents: Math.round(priceCents / n), total_cents: priceCents }));
+}

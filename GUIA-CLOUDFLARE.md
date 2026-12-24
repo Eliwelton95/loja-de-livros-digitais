@@ -2,7 +2,7 @@
 
 A loja está preparada para rodar na **Cloudflare Pages** (site + APIs) com um
 **Worker de cron** para os lembretes de leitura. A Vercel continua funcionando:
-é a mesma loja, o mesmo GitHub, o mesmo Supabase e a mesma InfinitePay.
+é a mesma loja, o mesmo GitHub, o mesmo Supabase e o mesmo Asaas.
 Publicação aprovada pelo dono em 18/12/2026 com nome e domínio novos:
 oficial **loja-de-livros-digitais.pages.dev** (Cloudflare) e
 **loja-de-livros-digitais.vercel.app** (Vercel), repo novo
@@ -19,7 +19,7 @@ a Vercel não tem mais cron.
 | Site (React/Vite) | deploy do `dist` | Pages, saída `dist` |
 | Rotas da loja (`/livro/4`, `/admin`) | rewrite no `vercel.json` | `public/_redirects` |
 | Cabeçalhos de segurança/cache | `vercel.json` | `public/_headers` |
-| API InfinitePay (create/check/webhook) | `api/infinitepay/*.js` | `functions/api/infinitepay/*.js` (mesma lógica) |
+| API Asaas (create/status/webhook) | `api/asaas/*.js` + `api/public/asaas-webhook.js` | `functions/api/asaas/*.js` + `functions/api/public/asaas-webhook.js` (mesma lógica) |
 | API de lembretes | `api/reminders/run.js` | `functions/api/reminders/run.js` (mesmo núcleo) |
 | Push de lembrete | biblioteca `web-push` (Node) | WebCrypto puro (`functions/_webpush.js`) |
 | Cron 9h Recife | sem cron (removido) | Worker `loja-de-livros-digitais-cron` (`worker/cron.js`) |
@@ -64,9 +64,8 @@ cadastre em **Production** (e Preview, se for testar branch):
 
 ### Do servidor (Functions)
 - `SUPABASE_URL` — mesma URL do Supabase
-- `SITE_URL` — `https://loja-de-livros-digitais.pages.dev` (ou domínio próprio);
-  é ela que monta o retorno e o webhook da InfinitePay
-- `INFINITEPAY_HANDLE` — já está no `wrangler.toml`
+- `SITE_URL` — `https://loja-de-livros-digitais.pages.dev` (ou domínio próprio)
+- `ASAAS_ENV` — `production` (ou `sandbox` para testar)
 - `VAPID_PUBLIC_KEY`, `VAPID_SUBJECT`, `REMINDER_FROM_EMAIL`,
   `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_REMINDER_TEMPLATE` — conforme usar
 
@@ -74,7 +73,7 @@ cadastre em **Production** (e Preview, se for testar branch):
 - `SUPABASE_SERVICE_ROLE_KEY`
 - `CRON_SECRET` (invente um valor longo; o mesmo vai no Worker de cron)
 - `VAPID_PRIVATE_KEY`
-- `INFINITEPAY_API_KEY` (se usar)
+- `ASAAS_API_KEY` e `ASAAS_WEBHOOK_TOKEN` (checkout Asaas)
 - `RESEND_API_KEY` (se usar e-mail)
 - `WHATSAPP_CLOUD_TOKEN` (se usar WhatsApp automático)
 
@@ -84,16 +83,17 @@ Pelo terminal, cada segredo entra assim (ele pede o valor, sem mostrar):
 ⚠️ **Nunca** cole segredo no chat, no GitHub ou em arquivo do projeto.
 `.dev.vars` (local) e `.wrangler/` já estão no `.gitignore`.
 
-## Passo 4 — Avisar Supabase e InfinitePay do endereço novo
+## Passo 4 — Avisar Supabase e Asaas do endereço novo
 
 1. **Supabase → Authentication → URL Configuration**: adicione o endereço
    novo em **Site URL** (quando virar o principal) e em **Redirect URLs**:
    - `https://loja-de-livros-digitais.pages.dev/minha-biblioteca`
    - `https://loja-de-livros-digitais.pages.dev/admin`
    (mantenha os da Vercel enquanto as duas estiverem no ar)
-2. **InfinitePay**: nada manual — retorno e webhook são montados pelo
-   `SITE_URL` a cada compra. Só confira que o checkout integrado continua
-   habilitado na conta.
+2. **Asaas**: no painel, cadastre o webhook apontando para
+   `https://loja-de-livros-digitais.pages.dev/api/public/asaas-webhook`
+   com o mesmo token de `ASAAS_WEBHOOK_TOKEN`. É o webhook que libera
+   o acesso na Minha Biblioteca após a confirmação do pagamento.
 
 ## Passo 5 — Worker de cron dos lembretes
 

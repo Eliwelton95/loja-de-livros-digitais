@@ -3,7 +3,7 @@
 // assinatura mensal: por isso a cobrança é POST /payments (não
 // /subscriptions) e a liberação é entitlement na Minha Biblioteca,
 // feita SOMENTE pelo webhook após confirmação.
-import { json, readBody, resolveOfferAsync, resolveCartAsync, aplicarDescontoPix, insertOrder, confirmPaidOrder } from '../infinitepay/_lib.js';
+import { json, readBody, resolveOfferAsync, resolveCartAsync, aplicarDescontoPix, insertOrder, confirmPaidOrder } from '../_loja-lib.js';
 export { json, readBody };
 
 export const APP_ID = 'loja-de-livros-digitais';
@@ -38,7 +38,21 @@ export function validCpfCnpj(v) {
   return false;
 }
 
-// Supabase service-role (mesmo padrão de api/infinitepay/_lib.js).
+// Cartão parcelado sem juros para o cliente (como anunciado "até 12x";
+// nenhuma taxa era cobrada do cliente no código anterior e nenhuma taxa
+// foi inventada: totalValue = preço da loja). Parcela mínima de R$ 5,00
+// limita as opções conforme o valor (livro de R$ 29,90 => até 5x).
+export const MAX_INSTALLMENTS = 12;
+export const MIN_INSTALLMENT_CENTS = 500;
+export function maxInstallments(priceCents) {
+  return Math.max(1, Math.min(MAX_INSTALLMENTS, Math.floor(Number(priceCents || 0) / MIN_INSTALLMENT_CENTS)));
+}
+export function installmentOptions(priceCents) {
+  return Array.from({ length: maxInstallments(priceCents) }, (_, i) => i + 1)
+    .map((n) => ({ count: n, value_cents: Math.round(priceCents / n), total_cents: priceCents }));
+}
+
+// Supabase service-role (mesmo padrão de api/_loja-lib.js).
 const supabaseUrl = () => (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').replace(/\/$/, '');
 const serviceKey = () => (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
 export async function supabaseReq(path, method, body, prefer = 'return=minimal') {
@@ -86,6 +100,8 @@ export async function createCheckout(body, deps = {}) {
   if (offer?.erro) return { status: 503, error: 'Preços em atualização agora. Tente de novo em instantes ou chame no WhatsApp.' };
   if (!offer) return { status: 400, error: 'Oferta ou livro inválido.' };
   if (method === 'pix') offer = aplicarDescontoPix(offer); // 5% off, regra atual da loja
+  const installments = method === 'card'
+    ? Math.min(maxInstallments(offer.price_cents), Math.max(1, Math.floor(Number(body.installments) || 1))) : 1;
 
   const customer = await ensureAsaasCustomer({ userRef: email, name, email, cpfCnpj, phone }, deps);
   if (customer.error) return { status: 502, error: customer.error };
@@ -95,17 +111,17 @@ export async function createCheckout(body, deps = {}) {
     id: orderId, customer_name: name, email, whatsapp: phone || null,
     offer_id: offer.id, book_id: offer.book_id, book_ids: offer.book_ids || null,
     amount: offer.price_cents / 100, status: 'aguardando_pagamento',
-    notes: `Asaas · ${method} · ${offer.description}`,
+    notes: `Asaas · ${method}${installments > 1 ? ` · ${installments}x sem juros` : ''} · ${offer.description}`,
     provider: 'asaas', provider_customer_id: customer.id, cpf_cnpj: cpfCnpj,
   });
-  // Sem pedido gravado não há liberação automática (mesma trava da InfinitePay).
+  // Sem pedido gravado não há liberação automática.
   // Colunas novas podem ainda não existir: tenta sem elas antes de desistir.
   if (!saved) {
     const retry = await (deps.insertOrder || insertOrder)({
       id: orderId, customer_name: name, email, whatsapp: phone || null,
       offer_id: offer.id, book_id: offer.book_id, book_ids: offer.book_ids || null,
       amount: offer.price_cents / 100, status: 'aguardando_pagamento',
-      notes: `Asaas · ${method} · ${offer.description}`,
+      notes: `Asaas · ${method}${installments > 1 ? ` · ${installments}x sem juros` : ''} · ${offer.description}`,
     });
     if (!retry) return { status: 503, error: 'Não foi possível registrar seu pedido agora. Tente de novo ou chame no WhatsApp.' };
   }
@@ -119,6 +135,13 @@ export async function createCheckout(body, deps = {}) {
     description: `LOJA DE LIVROS DIGITAIS — ${offer.title || offer.description}`,
     externalReference: `${APP_ID}:${offer.id}:${orderId}`,
   };
+  if (method === 'card' && installments > 1) {
+    // Parcelado: Asaas pede installmentCount + totalValue (sem juros:
+    // total = preço da loja). Sem o campo value nesse caso.
+    delete payload.value;
+    payload.installmentCount = installments;
+    payload.totalValue = offer.price_cents / 100;
+  }
   if (method === 'card') {
     const c = body.card || {};
     const [mm, yy] = String(c.expiry || '').split('/');
@@ -138,7 +161,8 @@ export async function createCheckout(body, deps = {}) {
   }
   const p = payment.data;
   await supabaseReq(`orders?id=eq.${encodeURIComponent(orderId)}`, 'PATCH', { provider_payment_id: p.id }).catch(() => {});
-  const out = { status: 200, order_id: orderId, payment_id: p.id, amount_cents: offer.price_cents, method, payment_status: p.status };
+  const out = { status: 200, order_id: orderId, payment_id: p.id, amount_cents: offer.price_cents, method, payment_status: p.status,
+    installments, installment_value_cents: Math.round(offer.price_cents / installments) };
   if (method === 'pix') {
     const qr = await api(`/payments/${p.id}/pixQrCode`);
     if (!qr.ok) return { status: 502, error: asaasError(qr, 'Não foi possível gerar o QR Code Pix.') };
@@ -179,7 +203,10 @@ export async function processWebhook(body, deps = {}) {
   if (!orderId) return { status: 200, received: true, ignored: true };
 
   if (['PAYMENT_CONFIRMED', 'PAYMENT_RECEIVED'].includes(event)) {
-    const cents = Math.round(Number(payment.value || 0) * 100);
+    // Cartão parcelado: cada parcela é uma cobrança; a 1ª confirmação
+    // libera o acesso e o valor conferido é o total da compra.
+    const n = Math.max(1, Math.floor(Number(payment.installmentCount) || 1));
+    const cents = Math.round(Number(payment.value || 0) * 100) * n;
     const result = await (deps.confirmPaidOrder || confirmPaidOrder)(orderId, { amount: cents, paid_amount: cents });
     return { status: 200, received: true, access_released: Boolean(result && (result.released > 0 || result.already > 0) && !result.reviewRequired) };
   }
@@ -194,4 +221,27 @@ export async function processWebhook(body, deps = {}) {
     return { status: 200, received: true };
   }
   return { status: 200, received: true, ignored: true };
+}
+
+// Reconciliação Asaas: confere pedidos recentes no Asaas e libera acesso
+// que o webhook possa ter perdido (idempotente via confirmPaidOrder).
+export async function reconcileAsaasOrders(deps = {}) {
+  const api = deps.asaas || asaas;
+  const { listOrdersForReconciliation } = await import('../_loja-lib.js');
+  const { orders, erro } = await (deps.listOrders || listOrdersForReconciliation)(200);
+  if (erro || !orders) return { status: 502, error: 'Não foi possível listar pedidos agora.' };
+  let conferidos = 0, liberados = 0, revisao = 0;
+  for (const order of orders) {
+    try {
+      const r = await api(`/payments/${encodeURIComponent(order.provider_payment_id)}`);
+      conferidos += 1;
+      if (!r.ok || !['CONFIRMED', 'RECEIVED'].includes(r.data?.status)) continue;
+      const n = Math.max(1, Math.floor(Number(r.data.installmentCount) || 1));
+      const cents = Math.round(Number(r.data.value || 0) * 100) * n;
+      const res = await (deps.confirmPaidOrder || confirmPaidOrder)(order.id, { amount: cents, paid_amount: cents });
+      if (res.reviewRequired) revisao += 1;
+      else if (res.released > 0) liberados += 1;
+    } catch { revisao += 1; }
+  }
+  return { status: 200, ok: true, conferidos, liberados, revisao };
 }

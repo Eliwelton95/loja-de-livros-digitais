@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import catalogo from './catalogo.json';
 import { fmtBRL, getCustomerSession, fetchMyEmail, track } from './lib.js';
-import { maskCpfCnpj, maskPhone, maskCard, maskExpiry, maskCep, validCpfCnpj, onlyDigits } from './checkout-utils.js';
+import { maskCpfCnpj, maskPhone, maskCard, maskExpiry, maskCep, validCpfCnpj, onlyDigits, installmentOptions } from './checkout-utils.js';
 import './checkout.css';
 
 const waLink = (t) => `https://wa.me/${String(catalogo.whatsapp).replace(/\D/g, '')}?text=${encodeURIComponent(t)}`;
@@ -30,12 +30,15 @@ export default function Checkout() {
   const [fone, setFone] = useState('');
   const [metodo, setMetodo] = useState('pix');
   const [card, setCard] = useState({ number: '', holder: '', expiry: '', ccv: '', cep: '', address_number: '' });
+  const [parcelas, setParcelas] = useState(1);
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [resultado, setResultado] = useState(null); // {method,pix?,boleto?,payment_id}
   const [pago, setPago] = useState(false);
   const timer = useRef(null);
   const total = metodo === 'pix' ? Math.round(offer.price * 95) / 100 : offer.price;
+  const opcoesParcelas = installmentOptions(Math.round(offer.price * 100));
+  const parcela = opcoesParcelas.find((o) => o.count === parcelas) || opcoesParcelas[0];
 
   useEffect(() => {
     document.title = 'Finalizar compra — LOJA DE LIVROS DIGITAIS';
@@ -71,7 +74,7 @@ export default function Checkout() {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ offer_id: offer.id, book_id: bookId, book_ids: cartIds.length ? cartIds : null,
           payment_method: metodo, name: nome.trim(), email: email.trim(), cpf_cnpj: doc, phone: fone,
-          card: metodo === 'card' ? card : undefined }),
+          installments: metodo === 'card' ? parcelas : 1, card: metodo === 'card' ? card : undefined }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Não foi possível gerar o pagamento agora.');
@@ -134,7 +137,7 @@ export default function Checkout() {
               <div className="ck-card">
                 <h2>Forma de pagamento</h2>
                 <div className="ck-methods" role="radiogroup" aria-label="Forma de pagamento">
-                  {[['pix', 'Pix', 'Ativa na hora · 5% off'], ['card', 'Cartão', 'Crédito'], ['boleto', 'Boleto', '1–2 dias úteis']].map(([id, label, selo]) => (
+                  {[['pix', 'Pix', 'Ativa na hora · 5% off'], ['card', 'Cartão', `Até ${opcoesParcelas.length}x sem juros`], ['boleto', 'Boleto', '1–2 dias úteis']].map(([id, label, selo]) => (
                     <button key={id} type="button" role="radio" aria-checked={metodo === id}
                       className={'ck-method' + (metodo === id ? ' active' : '')} onClick={() => setMetodo(id)}>
                       <strong>{label}</strong><span>{selo}</span>
@@ -154,11 +157,20 @@ export default function Checkout() {
                     <label>CEP<input value={card.cep} onChange={(e) => setCard({ ...card, cep: maskCep(e.target.value) })} inputMode="numeric" autoComplete="postal-code" required /></label>
                     <label>Número do endereço<input value={card.address_number} onChange={(e) => setCard({ ...card, address_number: e.target.value })} required /></label>
                   </div>
+                  <label>Parcelas (sem juros)
+                    <select value={parcelas} onChange={(e) => setParcelas(Number(e.target.value))} aria-label="Número de parcelas">
+                      {opcoesParcelas.map((o) => (
+                        <option key={o.count} value={o.count}>
+                          {o.count}x de {fmtBRL(o.value_cents / 100)}{o.count > 1 ? ' sem juros' : ' à vista'} — total {fmtBRL(o.total_cents / 100)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
                 </div>}
               </div>
               {erro && <p className="ck-erro" role="alert">⚠️ {erro}</p>}
               <button className="btn btn-gold btn-big ck-pay" disabled={enviando}>
-                {enviando ? 'Gerando pagamento…' : metodo === 'pix' ? `Gerar Pix de ${fmtBRL(total)}` : metodo === 'boleto' ? `Gerar boleto de ${fmtBRL(total)}` : `Pagar ${fmtBRL(total)} no cartão`}
+                {enviando ? 'Gerando pagamento…' : metodo === 'pix' ? `Gerar Pix de ${fmtBRL(total)}` : metodo === 'boleto' ? `Gerar boleto de ${fmtBRL(total)}` : parcelas > 1 ? `Pagar em ${parcelas}x de ${fmtBRL(parcela.value_cents / 100)}` : `Pagar ${fmtBRL(total)} no cartão`}
               </button>
               <p className="ck-fine">🛡️ Pagamento processado com segurança pelo Asaas. 7 dias de garantia: se não gostar, devolvemos seu dinheiro.</p>
             </form>
@@ -173,7 +185,8 @@ export default function Checkout() {
             <div className="ck-line"><span>Compra única</span><strong>{fmtBRL(offer.price)}</strong></div>
             {metodo === 'pix' && <div className="ck-line"><span>Desconto Pix</span><strong>−{fmtBRL(offer.price - total)}</strong></div>}
             <div className="ck-line"><span>Taxa de adesão</span><strong>Grátis</strong></div>
-            <div className="ck-line ck-total"><span>Hoje você paga</span><strong>{fmtBRL(total)}</strong></div>
+            {metodo === 'card' && parcelas > 1 && <div className="ck-line"><span>Cartão parcelado</span><strong>{parcelas}x de {fmtBRL(parcela.value_cents / 100)} sem juros</strong></div>}
+            <div className="ck-line ck-total"><span>{metodo === 'card' && parcelas > 1 ? 'Total da compra' : 'Hoje você paga'}</span><strong>{fmtBRL(total)}</strong></div>
             <p className="ck-note">Acesso liberado na Minha Biblioteca após a confirmação do pagamento. 7 dias de garantia: se não gostar, devolvemos seu dinheiro.</p>
             <a href={waLink('Olá! Tenho uma dúvida sobre a compra na LOJA DE LIVROS DIGITAIS.')} target="_blank" rel="noreferrer">Dúvidas? Fale no WhatsApp</a>
           </div>
