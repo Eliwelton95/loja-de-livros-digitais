@@ -68,3 +68,10 @@
 .ck-covers img{width:64px!important}
 .ck-brand img{height:56px!important;object-fit:contain!important;overflow:visible!important}
 @media(max-width:640px){.ck-cover{width:96px!important}.ck-brand img{height:44px!important}}
+
+/* Logo sem sobreposição (correção 2026-12-24): marca não encolhe,
+   largura explícita, selo de segurança ao lado sem texto por trás. */
+.ck-brand{flex:0 0 auto;min-width:max-content;line-height:0}
+.ck-brand img{display:block;width:clamp(190px,42vw,252px)!important;height:auto!important;object-fit:contain}
+.ck-secure{flex:0 0 auto;white-space:nowrap}
+@media(max-width:640px){.ck-brand{min-width:0}.ck-brand img{width:min(178px,52vw)!important}}
