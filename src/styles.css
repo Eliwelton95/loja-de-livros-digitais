@@ -3502,3 +3502,14 @@ body{background:var(--quente)}
 .menu-share .share-store-btn{width:100%;background:var(--laranja,#f26522);color:#fff;border:0;border-radius:14px;padding:14px;font-weight:800;font-size:1rem;cursor:pointer}
 .menu-share .share-menu{position:static;display:grid;gap:6px;margin-top:8px}
 @media(max-width:760px){.benefits{display:none!important}}
+
+/* ===== HERO PC 2026-12-24 — livros no meio, sem corte/sobreposição ===== */
+@media(min-width:1021px){
+  .hero.store-hero.hero-v2{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)!important;padding:48px clamp(28px,4vw,64px) 54px!important;overflow:hidden!important}
+  .hero-copy h1{font-size:clamp(2.4rem,3.6vw,3.6rem)!important}
+  .hero-visual{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;min-width:0!important}
+  .fan{justify-content:center!important;padding:18px 10px 8px!important;max-width:100%!important}
+  .fan-cover.book3d,.hero-v2 .fan-cover{width:clamp(96px,9.5vw,142px)!important}
+  .fan-link{margin:0 -14px!important}
+  .hero-visual-caption{position:static!important;margin-top:16px!important;max-width:520px}
+}
