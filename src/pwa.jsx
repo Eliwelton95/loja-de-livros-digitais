@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 const DISMISS_KEY = 'appfacil-install-dismissed-at';
 const INSTALLED_KEY = 'appfacil-app-installed';
-const DISMISS_DAYS = 7;
+const DISMISS_DAYS = 30;
 
 const isStandalone = () =>
   window.matchMedia?.('(display-mode: standalone)').matches ||
@@ -53,7 +53,7 @@ export function InstallBanner() {
     // no PC espera o navegador liberar a instalação (beforeinstallprompt).
     const t = setTimeout(() => {
       if (window.__appfacilInstallPrompt || isIOS() || isAndroid()) setVisible(true);
-    }, 900);
+    }, 12000);
     return () => {
       clearTimeout(t);
       window.removeEventListener('beforeinstallprompt', onPrompt);
@@ -112,7 +112,7 @@ export function InstallBanner() {
     <div className="install-banner" role="dialog" aria-label="Baixar o aplicativo LOJA DE LIVROS DIGITAIS">
       <img draggable={false} width="192" height="192" loading="lazy" decoding="async" src="/icons/icon-192.png" alt="" />
       <div className="install-banner-text">
-        <strong>Baixe o aplicativo LOJA DE LIVROS DIGITAIS</strong>
+        <strong>Instale a loja no seu aparelho</strong>
         {ios ? (
           <span>
             {isSafariIOS() ? 'No Safari: toque em ' : 'Abra no Safari e toque em '}
