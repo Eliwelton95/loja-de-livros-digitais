@@ -6,7 +6,7 @@
    - Capas/imagens: cache primeiro com atualização em segundo plano.
    Atualização: nova versão fica "waiting"; a página avisa e, ao confirmar,
    manda SKIP_WAITING e recarrega uma vez. */
-const VERSION = 'loja-livros-v20261224-livros-destaque';
+const VERSION = 'loja-livros-v20261224-sem-faixa-azul';
 const SHELL_CACHE = `${VERSION}-shell`;
 const ASSET_CACHE = `${VERSION}-assets`;
 const IMAGE_CACHE = `${VERSION}-images`;

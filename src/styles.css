@@ -3486,3 +3486,12 @@ body{background:var(--quente)}
   .fan{padding:10px 2px 6px!important}
   .hero-visual-caption{margin-top:8px!important;font-size:.92rem!important}
 }
+
+/* ===== SEM FAIXA AZUL NO CELULAR 2026-12-24 =====
+   Faixa de benefícios some; compartilhar vira botão discreto. */
+@media(max-width:760px){
+  .benefits{background:transparent!important;padding:6px 14px 0!important;justify-content:flex-end!important;box-shadow:none!important;border:0!important}
+  .benefits>span:not(.share-store){display:none!important}
+  .benefits .share-store-btn{min-height:34px!important;padding:6px 14px!important;font-size:.84rem!important;box-shadow:0 4px 14px rgba(242,101,34,.35)}
+  .hero.store-hero.hero-v2{margin-top:8px!important}
+}
