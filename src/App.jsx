@@ -976,31 +976,23 @@ function BookPage({ bookId }) {
   );
 }
 
-// ---------------- Retorno do pagamento (legado InfinitePay) ----------------
-// (/pagamento-concluido) ----------------
+// ---------------- Retorno do pagamento (/pagamento-concluido) ----------------
+// Rota legada mantida só como retorno genérico: o pagamento hoje é no
+// checkout da loja (Asaas) e a liberação sai no webhook. Quem cair aqui
+// (link antigo) é levado para a Minha Biblioteca, sem marca de provedor.
 function PagamentoConcluido() {
-  const [estado, setEstado] = useState('verificando');
   useEffect(() => {
-    const q = new URLSearchParams(window.location.search);
-    const payload = { order_nsu: q.get('order_nsu') || '', transaction_nsu: q.get('transaction_nsu') || undefined, slug: q.get('slug') || undefined };
-    let tries=0, timer;
-    const check=()=>{ tries++; fetch('/api/infinitepay/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-      .then((r) => r.json()).then((d) => { if(d.paid&&d.access_released){setEstado('pago');writeCart([]);} else if(d.paid&&d.review_required)setEstado('revisao'); else if(tries<6)timer=setTimeout(check,3000); else setEstado(d.paid?'revisao':'pendente'); })
-      .catch(() => { if(tries<6)timer=setTimeout(check,3000); else setEstado('pendente'); }); };
-    check(); return ()=>clearTimeout(timer);
+    const t = setTimeout(() => { window.location.replace('/minha-biblioteca'); }, 4000);
+    return () => clearTimeout(t);
   }, []);
   return (
     <div className="page"><section className="section"><div className="quiz-box">
       <img draggable={false} {...LOGO_SIZE} loading="eager" decoding="async" className="footer-logo footer-logo-light" src="/logo-appfacil-livros.png" alt="LOJA DE LIVROS DIGITAIS" />
-      {estado === 'verificando' && <><div className="spinner" aria-hidden="true" /><h2>Confirmando seu pagamento...</h2><p className="section-sub">Só um instante, estamos conferindo com a InfinitePay.</p><div className="loading-lines" aria-hidden="true"><div className="skeleton" /><div className="skeleton" /><div className="skeleton" /></div></>}
-      {estado === 'pago' && <><div className="success-icon">🎉</div><h2>Pagamento confirmado!</h2>
-        <p className="section-sub">Obrigado! Seu acesso será liberado na Minha Biblioteca no e-mail informado na compra. Se ainda não aparecer, chame no WhatsApp com o comprovante.</p></>}
-      {estado === 'revisao' && <><h2>Pagamento confirmado, liberação em conferência</h2><p className="section-sub">Recebemos seu pagamento e estamos conferindo a liberação. Se não aparecer na biblioteca em alguns minutos, chame no WhatsApp com o comprovante.</p></>}
-      {estado === 'pendente' && <><h2>Pagamento ainda não confirmado</h2>
-        <p className="section-sub">Se você acabou de pagar, aguarde alguns instantes e recarregue esta página. Se pagou e continua assim, envie o comprovante no WhatsApp que liberamos seu acesso.</p></>}
+      <div className="success-icon">🎉</div><h2>Pagamento recebido!</h2>
+      <p className="section-sub">Seu acesso é liberado na Minha Biblioteca no e-mail informado na compra, assim que o pagamento confirma. Estamos te levando para lá…</p>
       <div className="quiz-actions">
         <a className="btn btn-gold btn-big" href="/minha-biblioteca">📚 Ir para Minha Biblioteca</a>
-        <a className="btn btn-whats btn-big" href={waLink('Olá! Acabei de pagar pela InfinitePay e quero confirmar a liberação do meu acesso na LOJA DE LIVROS DIGITAIS.')} target="_blank" rel="noreferrer">💬 Confirmar no WhatsApp</a>
+        <a className="btn btn-whats btn-big" href={waLink('Olá! Acabei de pagar e quero confirmar a liberação do meu acesso na LOJA DE LIVROS DIGITAIS.')} target="_blank" rel="noreferrer">💬 Confirmar no WhatsApp</a>
         <a className="btn btn-ghost" href="/">← Voltar ao catálogo</a>
       </div>
     </div></section></div>

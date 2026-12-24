@@ -8,7 +8,7 @@ compatibility_flags = ["nodejs_compat"]
 
 # Variáveis NÃO secretas (valem para produção e preview neste arquivo).
 # Segredos (SUPABASE_SERVICE_ROLE_KEY, CRON_SECRET, VAPID_PRIVATE_KEY,
-# INFINITEPAY_API_KEY, RESEND_API_KEY, WHATSAPP_CLOUD_TOKEN) NUNCA vão aqui:
+# ASAAS_API_KEY, ASAAS_WEBHOOK_TOKEN, RESEND_API_KEY, WHATSAPP_CLOUD_TOKEN) NUNCA vão aqui:
 # cadastre como Secret no painel ou com `wrangler pages secret put NOME`.
 # VITE_* são de build (entram no site) e também ficam disponíveis nas
 # Functions; cadastre no painel em Production e Preview antes do build.
@@ -17,10 +17,10 @@ VITE_SUPABASE_URL = "https://ckrrumwmihpppyoogudf.supabase.co"
 VITE_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNrcnJ1bXdtaWhwcHB5b29ndWRmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0NjkxNTMsImV4cCI6MjExMzA0NTE1M30.7kWZ9R2fAZaYrXCdLnfJL1bRja1aOK0BRpTp_onhs9Q"
 SUPABASE_URL = "https://ckrrumwmihpppyoogudf.supabase.co"
 SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNrcnJ1bXdtaWhwcHB5b29ndWRmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0NjkxNTMsImV4cCI6MjExMzA0NTE1M30.7kWZ9R2fAZaYrXCdLnfJL1bRja1aOK0BRpTp_onhs9Q"
-INFINITEPAY_HANDLE = "pagamentos_sa-wuw"
+ASAAS_ENV = "production"
 WHATSAPP_REMINDER_TEMPLATE = "lembrete_leitura"
 # Depois de publicar, troque pelo endereço real (pages.dev ou domínio próprio)
-# e faça um novo deploy: é ele que monta retorno e webhook da InfinitePay.
+# e faça um novo deploy. Webhook do Asaas: /api/public/asaas-webhook neste domínio.
 SITE_URL = "https://loja-de-livros-digitais.pages.dev"
 VITE_VAPID_PUBLIC_KEY = "BPMkWCZixGzIN83PfScekBLAy_E15fUwfeCHOXdLKcu03pW2vWCwR_Ao624IWrAdvjT2bvoI5GR3jwbbtXc4OM4"
 

@@ -108,8 +108,8 @@ const categoriaPedido = (order, entitlements, offers, books, agora = Date.now())
 
 const origemAcesso = (source) => {
   const origem = String(source || '').toLowerCase();
-  if (origem.includes('automatico') || origem.includes('automático') || origem.includes('infinitepay')) {
-    return '🤖 Automática (InfinitePay)';
+  if (origem.includes('automatico') || origem.includes('automático') || origem.includes('asaas')) {
+    return '🤖 Automática (Asaas)';
   }
   if (origem === 'pedido' || origem.includes('manual')) return '✋ Manual (pedido)';
   if (origem === 'admin' || !origem) return '✋ Manual (admin)';
@@ -1604,7 +1604,7 @@ function Ofertas({ offers, modoLocal, dizer, salvar, criar, excluir }) {
   return (
     <>
       <div className="notice">
-        💡 O preço editado aqui muda na loja na hora. No checkout InfinitePay, o servidor lê o
+        💡 O preço editado aqui muda na loja na hora. No checkout Asaas, o servidor lê o
         preço do Supabase <strong>se</strong> a variável secreta <code>SUPABASE_SERVICE_ROLE_KEY</code> estiver
         cadastrada na Vercel; sem ela, o checkout cobra o preço do catálogo do código
         (avulso R$ 29,90 · coleções R$ 119,90–299,90 · catálogo R$ 697,00). Nunca coloque essa chave no site.
@@ -1915,7 +1915,7 @@ function Pedidos({ orders, offers = [], books = [], entitlements = [], visaoInic
             <h3 id="confirmar-status-titulo">{pendente.status === 'pago' ? '✅ Marcar pedido como pago?' : '🚫 Cancelar este pedido?'}</h3>
             <p><strong>{pendente.order.customer_name || pendente.order.email || 'Cliente'}</strong> · {ofertaTitulo(pendente.order)} · {fmtBRL(pendente.order.amount)}</p>
             <p>{pendente.status === 'pago'
-              ? 'Confira se o pagamento caiu de verdade. Pagamento confirmado pela InfinitePay libera automaticamente; aqui é o caminho manual de reserva.'
+              ? 'Confira se o pagamento caiu de verdade. Pagamento confirmado pelo Asaas libera automaticamente; aqui é o caminho manual de reserva.'
               : 'O pedido sai da fila de ação. Nenhum acesso é liberado com esse cancelamento.'}</p>
             <div className="admin-confirm-actions">
               <button type="button" className="btn btn-ghost" disabled={salvandoStatus} onClick={() => setPendente(null)}>Voltar</button>
@@ -2306,7 +2306,6 @@ function Configuracoes({ settings, fonte, modoLocal, dizer, salvar, adminEmail, 
     whatsapp_display: settings.whatsapp_display || catalogo.whatsapp_display,
     aviso_loja: settings.aviso_loja || '',
     hero_texto: settings.hero_texto || '',
-    infinitepay_handle: settings.infinitepay_handle || 'pagamentos_sa-wuw',
   });
   const [salvando, setSalvando] = useState(false);
   useEffect(() => { fetchStoreSettings().catch(() => {}); }, []);
@@ -2316,7 +2315,6 @@ function Configuracoes({ settings, fonte, modoLocal, dizer, salvar, adminEmail, 
       const onde = await salvar({
         ...form,
         whatsapp: String(form.whatsapp).replace(/\D/g, ''),
-        infinitepay_handle: String(form.infinitepay_handle).replace(/^\$/, '').trim(),
       });
       dizer(onde === 'supabase'
         ? '✅ Configurações salvas no Supabase: a loja já usa o novo WhatsApp/textos.'
@@ -2352,15 +2350,11 @@ function Configuracoes({ settings, fonte, modoLocal, dizer, salvar, adminEmail, 
                       placeholder="Deixe vazio para manter a copy atual de venda."
                       onChange={(e) => setForm({ ...form, hero_texto: e.target.value })} />
           </label>
-          <label>InfiniteTag InfinitePay (informativo)
-            <input value={form.infinitepay_handle}
-                   onChange={(e) => setForm({ ...form, infinitepay_handle: e.target.value })} />
-          </label>
         </div>
         <p className="fineprint">
-          A InfiniteTag aqui é só registro/visualização: quem manda no checkout é a variável
-          <code> INFINITEPAY_HANDLE</code> no servidor da Vercel (hoje: $pagamentos_sa-wuw).
-          Chave secreta da InfinitePay nunca entra neste painel nem no site.
+          Pagamento 100% Asaas no checkout da loja (Pix, cartão em até 12x sem juros e boleto):
+          as chaves <code>ASAAS_API_KEY</code> e <code>ASAAS_WEBHOOK_TOKEN</code> ficam só nas
+          variáveis do servidor (Vercel/Cloudflare), nunca neste painel nem no site.
           {modoLocal && ' Você está em modo local: salvar aqui não muda a loja pública.'}
         </p>
         <div className="admin-form-actions">
@@ -2373,8 +2367,8 @@ function Configuracoes({ settings, fonte, modoLocal, dizer, salvar, adminEmail, 
         <h3>🔐 Acesso e segurança</h3>
         <p className="fineprint">
           Login do painel: Supabase Auth + tabela <code>app_admins</code>. Cliente comum não entra aqui.
-          Pagamento: InfinitePay no servidor (Pix/cartão). Leitura: Minha Biblioteca com acesso
-          liberado por e-mail, sem entregar PDF. Segredos (service role, chave InfinitePay)
+          Pagamento: Asaas no servidor (Pix/cartão/boleto). Leitura: Minha Biblioteca com acesso
+          liberado por e-mail, sem entregar PDF. Segredos (service role, chave Asaas)
           ficam só nas variáveis da Vercel — nunca neste painel.
         </p>
       </div>

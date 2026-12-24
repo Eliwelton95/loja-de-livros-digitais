@@ -7,7 +7,7 @@
 @media(min-width:860px){.ck-grid{grid-template-columns:1.5fr 1fr}.ck-side{position:sticky;top:16px;align-self:start}}
 .ck-card{background:#fff;border:1px solid #e7ddc9;border-radius:16px;padding:18px;margin:14px 0}
 .ck-card label{display:block;font-weight:600;margin:12px 0}
-.ck-card input{width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px}
+.ck-card input,.ck-card select{width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px}
 .ck-methods{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .ck-method{padding:14px 8px;border:2px solid #cbd5e1;border-radius:12px;background:#fff;cursor:pointer;display:flex;flex-direction:column;gap:4px}
 .ck-method.active{border-color:#b8860b;background:#fff8e1}
