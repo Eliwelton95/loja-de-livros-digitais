@@ -1,0 +1,12 @@
+import assert from 'node:assert';
+import { maskCpfCnpj, maskPhone, maskCard, maskExpiry, maskCep, validCpf, validCnpj, validCpfCnpj } from './checkout-utils.js';
+assert.equal(maskCpfCnpj('52998224725'), '529.982.247-25');
+assert.equal(maskCpfCnpj('11222333000181'), '11.222.333/0001-81');
+assert.equal(maskPhone('81982680294'), '(81) 98268-0294');
+assert.equal(maskCard('4111111111111111'), '4111 1111 1111 1111');
+assert.equal(maskExpiry('1228'), '12/28');
+assert.equal(maskCep('50000000'), '50000-000');
+assert.ok(validCpf('529.982.247-25')); assert.ok(!validCpf('529.982.247-24')); assert.ok(!validCpf('111.111.111-11'));
+assert.ok(validCnpj('11.222.333/0001-81')); assert.ok(!validCnpj('11.222.333/0001-82'));
+assert.ok(validCpfCnpj('52998224725'));
+console.log('checkout-utils ok');
