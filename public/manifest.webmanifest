@@ -18,25 +18,25 @@
     {
       "purpose": "any",
       "sizes": "192x192",
-      "src": "/icons/icon-192.png?v=20261221-fullbleed",
+      "src": "/icons/icon-192.png?v=20261224-logo3d",
       "type": "image/png"
     },
     {
       "purpose": "any",
       "sizes": "512x512",
-      "src": "/icons/icon-512.png?v=20261221-fullbleed",
+      "src": "/icons/icon-512.png?v=20261224-logo3d",
       "type": "image/png"
     },
     {
       "purpose": "maskable",
       "sizes": "192x192",
-      "src": "/icons/maskable-192.png?v=20261221-fullbleed",
+      "src": "/icons/maskable-192.png?v=20261224-logo3d",
       "type": "image/png"
     },
     {
       "purpose": "maskable",
       "sizes": "512x512",
-      "src": "/icons/maskable-512.png?v=20261221-fullbleed",
+      "src": "/icons/maskable-512.png?v=20261224-logo3d",
       "type": "image/png"
     }
   ],
@@ -52,7 +52,7 @@
       "icons": [
         {
           "sizes": "96x96",
-          "src": "/icons/shortcut-biblioteca.png?v=20261221-fullbleed",
+          "src": "/icons/shortcut-biblioteca.png?v=20261224-logo3d",
           "type": "image/png"
         }
       ],
@@ -65,7 +65,7 @@
       "icons": [
         {
           "sizes": "96x96",
-          "src": "/icons/shortcut-catalogo.png?v=20261221-fullbleed",
+          "src": "/icons/shortcut-catalogo.png?v=20261224-logo3d",
           "type": "image/png"
         }
       ],
