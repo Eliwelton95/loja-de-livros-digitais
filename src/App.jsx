@@ -4,6 +4,7 @@ import catalogo from './catalogo.json';
 const Admin = lazy(() => import('./Admin.jsx'));
 const Biblioteca = lazy(() => import('./Library.jsx').then((m) => ({ default: m.Biblioteca })));
 const Leitor = lazy(() => import('./Library.jsx').then((m) => ({ default: m.Leitor })));
+const Checkout = lazy(() => import('./Checkout.jsx'));
 import { BookBackCover, BookBackThumb, BookCover, BookShowcase3D } from './BookCover.jsx';
 import { InstallBanner } from './pwa.jsx';
 import { Chatbot } from './Chatbot.jsx';
@@ -215,7 +216,7 @@ function CartDrawer({open,onClose,onCheckout}){
   <CartAdvice items={items} total={total} onClose={onClose} />
   <p className="checkout-total"><span>Subtotal ({items.length} {items.length===1?'livro':'livros'})</span><strong>{fmtBRL(total)}</strong></p>
   <p className="fineprint">Dica: coleções e catálogo completo têm desconto maior na área de ofertas.</p>
-  <button className="btn btn-gold btn-big" onClick={()=>onCheckout(items,total)}>Fechar pedido · InfinitePay</button></>}
+  <button className="btn btn-gold btn-big" onClick={()=>onCheckout(items,total)}>Fechar pedido</button></>}
  </aside></div>
 }
 const Shelf=memo(function Shelf({titulo,sub,books,onBuy,onCartAdd,compareIds=[],onCompare}){
@@ -296,6 +297,7 @@ export default function App() {
     </Suspense>
   );
   else if (path === '/minha-biblioteca') page = <Suspense fallback={<div className="page"><p>Abrindo sua biblioteca...</p></div>}><Biblioteca /></Suspense>;
+  else if (path === '/checkout') page = <Suspense fallback={<div className="page"><p>Abrindo checkout...</p></div>}><Checkout /></Suspense>;
   else if (path === '/pagamento-concluido') page = <PagamentoConcluido />;
   else if (path === '/privacidade') page = <LegalPage tipo="privacidade" />;
   else if (path === '/termos') page = <LegalPage tipo="termos" />;
@@ -378,7 +380,7 @@ function CartAdvice({items,total,onClose}){
 }
 function DeliverySteps({compact=false}){
   return <ol className={'delivery-steps'+(compact?' compact':'')} aria-label="Como funciona a entrega digital">
-    <li><b>1</b><span><strong>Você paga</strong><small>Pix ou cartão em até 12x na InfinitePay</small></span></li>
+    <li><b>1</b><span><strong>Você paga</strong><small>Pix, cartão ou boleto no checkout da loja</small></span></li>
     <li><b>2</b><span><strong>A confirmação chega</strong><small>O sistema confere o pagamento automaticamente</small></span></li>
     <li><b>3</b><span><strong>Você lê na hora</strong><small>Na Minha Biblioteca, no celular ou computador</small></span></li>
   </ol>;
@@ -484,7 +486,7 @@ function Funil() {
 
   const abrirPedido = (offer, book = null) => {
     track('offer_click', { offer_id: offer.id, book_id: book?.id ?? null, collection: offer.collection });
-    setPedido({ offer, book });
+    window.location.href = `/checkout?plan=${encodeURIComponent(offer.id)}${book ? `&book=${book.id}` : ''}`;
   };
 
   const fanBooks = [2, 6, 11, 3, 17, 23, 29].map((id) => books.find((b) => b.id === id)).filter(Boolean);
@@ -649,7 +651,7 @@ function Funil() {
           <button className="btn btn-ghost" onClick={() => irPara(catalogoRef)}>Escolher meu livro</button>
         </div>
         <OfferCompare offers={offers} books={books} onBuy={(oferta)=>abrirPedido(oferta)} />
-        <p className="fineprint">Pagamento pela InfinitePay (Pix ou cartão em até 12x) e leitura liberada aqui no site, na sua Minha Biblioteca — sem baixar arquivo. Preços em reais.</p>
+        <p className="fineprint">Pagamento no checkout da loja (Pix, cartão ou boleto via Asaas) e leitura liberada aqui no site, na sua Minha Biblioteca — sem baixar arquivo. Preços em reais.</p>
       </section>
       <TrustSection books={books} /><SocialProof />
 
@@ -669,18 +671,15 @@ function Funil() {
       <footer className="footer">
         <img draggable={false} {...LOGO_SIZE} loading="lazy" decoding="async" className="footer-logo" src="/logo-appfacil-livros-clara.png" alt="LOJA DE LIVROS DIGITAIS" /><p><strong>Loja especialista em livros</strong> · Série LOJA DE LIVROS DIGITAIS — Negócios Digitais na Prática</p>
         <p>Autor: {catalogo.autor} · WhatsApp comercial: {waDisplay()}</p>
-        <p className="fineprint">Livros digitais com leitura na Minha Biblioteca. Pagamento pela InfinitePay (Pix ou cartão em até 12x) ou combinado pelo WhatsApp. <a href="/admin">Área do autor</a></p>
+        <p className="fineprint">Livros digitais com leitura na Minha Biblioteca. Pagamento no checkout da loja (Pix, cartão ou boleto via Asaas) ou combinado pelo WhatsApp. <a href="/admin">Área do autor</a></p>
         <p className="fineprint"><a href="/privacidade">Política de Privacidade</a> · <a href="/termos">Termos de Uso</a></p><p className="fineprint copyright-note">© LOJA DE LIVROS DIGITAIS · Capas, logomarca e conteúdo protegidos por direitos autorais. Reprodução ou uso sem autorização é proibido.</p>
       </footer>
 
       {aviso && <div className="toast" role="status" aria-live="polite">{aviso}</div>}
 
-      {cartOpen&&<CartDrawer open onClose={()=>setCartOpen(false)} onCheckout={(items,total)=>{setCartOpen(false); if(items.length===1)abrirPedido({...avulso,price:Number(items[0].price)},items[0]); else setPedido({offer:{id:'carrinho',title:items.length+' livros da LOJA DE LIVROS DIGITAIS',price:total},book:null,books:items});}} />}
+      {cartOpen&&<CartDrawer open onClose={()=>setCartOpen(false)} onCheckout={(items,total)=>{setCartOpen(false); if(items.length===1)abrirPedido({...avulso,price:Number(items[0].price)},items[0]); else window.location.href='/checkout?plan=carrinho&books='+items.map((b)=>b.id).join(',');}} />}
       <CompareBar books={books} onOpen={()=>setCompareOpen(true)} />
       {compareOpen&&<CompareModal books={books} onClose={()=>setCompareOpen(false)} onBuy={(b)=>{setCompareOpen(false);abrirPedido({...avulso,price:Number(b.price)},b)}} />}
-      {pedido && (
-        <OrderModal pedido={pedido} onClose={() => setPedido(null)} mostrarAviso={mostrarAviso} />
-      )}
     </div>
   );
 }
@@ -739,7 +738,7 @@ function BookPage({ bookId }) {
 
   const comprar = () => {
     track('offer_click', { offer_id: avulso.id, book_id: book.id, collection: book.collection, source: 'pagina-livro' });
-    setPedido({ offer: { ...avulso, price: Number(book.price || avulso.price) }, book });
+    window.location.href = `/checkout?plan=avulso&book=${book.id}`;
   };
 
   // Atalhos do chatbot: ?comprar=1 abre o checkout e ?previa=1 abre a
@@ -801,7 +800,7 @@ function BookPage({ bookId }) {
           <p className="book-synopsis-lead">{book.description}</p>
           <div className="book-buy-box">
             <div><span className="book-price-label">Livro avulso</span><strong className="price-big">{fmtBRL(book.price)}</strong>
-            <span className="book-pay-note">Pix ou cartão em até 12x pela InfinitePay</span></div>
+            <span className="book-pay-note">Pix, cartão ou boleto via Asaas</span></div>
             {liberado ? (
               <a className="btn btn-gold btn-big" href={`/ler/${book.id}`}>📖 Ler agora na biblioteca</a>
             ) : (
@@ -832,7 +831,7 @@ function BookPage({ bookId }) {
             <h3>Coleção {book.collection_name}</h3>
             <p>{qtd} livros, incluindo este. Sai por <strong>{fmtBRL(colOffer.price/qtd)} por livro</strong> em vez de {fmtBRL(book.price)} avulso.</p>
             <p className="upsell-price">{fmtBRL(colOffer.price)} <span>ou {fmtBRL(Math.round(colOffer.price*95)/100)} no Pix</span></p>
-            <button className="btn btn-gold btn-big" onClick={()=>{track('upsell_click',{offer_id:colOffer.id,book_id:book.id,source:'pagina-livro'});setPedido({offer:colOffer,book:null})}}>Quero a coleção completa</button>
+            <button className="btn btn-gold btn-big" onClick={()=>{track('upsell_click',{offer_id:colOffer.id,book_id:book.id,source:'pagina-livro'});window.location.href='/checkout?plan='+encodeURIComponent(colOffer.id)}}>Quero a coleção completa</button>
             <ShareStore collection={colecao||{id:book.collection,nome:book.collection_name}} className="btn btn-share-collection" />
           </article>
           <article className="upsell-card upsell-best">
@@ -840,16 +839,16 @@ function BookPage({ bookId }) {
             <h3>Catálogo completo — 51 livros</h3>
             <p>Todas as 5 coleções. Sai por <strong>{fmtBRL(bundle.price/51)} por livro</strong>, o menor preço da loja.</p>
             <p className="upsell-price">{fmtBRL(bundle.price)} <span>ou {fmtBRL(Math.round(bundle.price*95)/100)} no Pix</span></p>
-            <button className="btn btn-gold btn-big" onClick={()=>{track('upsell_click',{offer_id:bundle.id,book_id:book.id,source:'pagina-livro'});setPedido({offer:bundle,book:null})}}>Quero os 51 livros</button>
+            <button className="btn btn-gold btn-big" onClick={()=>{track('upsell_click',{offer_id:bundle.id,book_id:book.id,source:'pagina-livro'});window.location.href='/checkout?plan=catalogo-completo'}}>Quero os 51 livros</button>
           </article>
         </div>
-        <p className="fineprint">Pix ou cartão em até 12x pela InfinitePay · leitura liberada na Minha Biblioteca após a confirmação.</p>
+        <p className="fineprint">Pix, cartão ou boleto via Asaas · leitura liberada na Minha Biblioteca após a confirmação.</p>
       </section> ); })()}
       <AvaliacoesLivro book={book} />
       <section className="card kindle-flow" aria-label="Como funciona: da compra à leitura">
         <h2>Da compra à leitura, sem sair da loja</h2>
         <ol className="kindle-steps">
-          <li><b>1</b><span><strong>Você compra</strong><small>Pix com 5% off ou cartão em até 12x, pela InfinitePay</small></span></li>
+          <li><b>1</b><span><strong>Você compra</strong><small>Pix com 5% off, cartão ou boleto, via Asaas</small></span></li>
           <li><b>2</b><span><strong>Confirmação automática</strong><small>O sistema confere o pagamento e libera seu acesso</small></span></li>
           <li><b>3</b><span><strong>Entra na Minha Biblioteca</strong><small>Com seu e-mail, no celular ou no computador</small></span></li>
           <li><b>4</b><span><strong>Lê no nosso leitor</strong><small>Estilo Kindle: fonte ajustável, tema claro/escuro e progresso salvo</small></span></li>
@@ -906,7 +905,7 @@ function BookPage({ bookId }) {
         {liberado
           ? <a className="btn btn-gold btn-big" href={`/ler/${book.id}`}>📖 Continuar lendo na biblioteca</a>
           : <button className="btn btn-gold btn-big" onClick={comprar}>🔓 Comprar para continuar lendo — {fmtBRL(book.price)}</button>}
-        <p className="fineprint">Pix ou cartão em até 12x pela InfinitePay · acesso digital após a confirmação.</p>
+        <p className="fineprint">Pix, cartão ou boleto via Asaas · acesso digital após a confirmação.</p>
       </section>
       )}
 
@@ -914,7 +913,7 @@ function BookPage({ bookId }) {
         <div><dt>Título</dt><dd>{book.title}</dd></div><div><dt>Autor</dt><dd>{catalogo.autor}</dd></div>
         <div><dt>Coleção</dt><dd>{book.collection_name}</dd></div><div><dt>Volume</dt><dd>{book.id} de 51</dd></div>
         <div><dt>Páginas</dt><dd>{book.pages}</dd></div><div><dt>Formato</dt><dd>Livro digital · leitura na Minha Biblioteca</dd></div>
-        <div><dt>Pagamento</dt><dd>InfinitePay · Pix ou cartão em até 12x</dd></div><div><dt>Entrega</dt><dd>Digital, após confirmação do pagamento</dd></div>
+        <div><dt>Pagamento</dt><dd>Asaas · Pix, cartão ou boleto</dd></div><div><dt>Entrega</dt><dd>Digital, após confirmação do pagamento</dd></div>
       </dl></section>
       {combine.length > 0 && (
         <section className="section">
@@ -966,89 +965,19 @@ function BookPage({ bookId }) {
       <footer className="footer">
         <img draggable={false} {...LOGO_SIZE} loading="lazy" decoding="async" className="footer-logo" src="/logo-appfacil-livros-clara.png" alt="LOJA DE LIVROS DIGITAIS" />
         <p><strong>Loja especialista em livros</strong> · Série LOJA DE LIVROS DIGITAIS — Negócios Digitais na Prática · Autor: {catalogo.autor}</p>
-        <p className="fineprint">Pagamento pela InfinitePay (Pix ou cartão em até 12x) e leitura na Minha Biblioteca.</p>
+        <p className="fineprint">Pagamento no checkout da loja (Pix, cartão ou boleto via Asaas) e leitura na Minha Biblioteca.</p>
         <p className="fineprint"><a href="/privacidade">Política de Privacidade</a> · <a href="/termos">Termos de Uso</a></p><p className="fineprint copyright-note">© LOJA DE LIVROS DIGITAIS · Capas, logomarca e conteúdo protegidos por direitos autorais. Reprodução ou uso sem autorização é proibido.</p>
       </footer>
       {aviso && <div className="toast" role="status" aria-live="polite">{aviso}</div>}
-      {cartOpen&&<CartDrawer open onClose={()=>setCartOpen(false)} onCheckout={(items,total)=>{setCartOpen(false); if(items.length===1)setPedido({offer:{...avulso,price:Number(items[0].price)},book:items[0]}); else setPedido({offer:{id:'carrinho',title:items.length+' livros da LOJA DE LIVROS DIGITAIS',price:total},book:null,books:items});}} />}
+      {cartOpen&&<CartDrawer open onClose={()=>setCartOpen(false)} onCheckout={(items,total)=>{setCartOpen(false); if(items.length===1)window.location.href='/checkout?plan=avulso&book='+items[0].id; else window.location.href='/checkout?plan=carrinho&books='+items.map((b)=>b.id).join(',');}} />}
       <CompareBar books={books} onOpen={()=>setCompareOpen(true)} />
-      {compareOpen&&<CompareModal books={books} onClose={()=>setCompareOpen(false)} onBuy={(b)=>{setCompareOpen(false);setPedido({offer:{...avulso,price:Number(b.price)},book:b})}} />}
-      {pedido && <OrderModal pedido={pedido} onClose={() => setPedido(null)} mostrarAviso={mostrarAviso} />}
+      {compareOpen&&<CompareModal books={books} onClose={()=>setCompareOpen(false)} onBuy={(b)=>{setCompareOpen(false);window.location.href='/checkout?plan=avulso&book='+b.id}} />}
     </div>
   );
 }
 
-// ---------------- Checkout InfinitePay: Pix ou cartão em até 12x ----------------
-function OrderModal({ pedido, onClose, mostrarAviso }) {
-  const { offer, book, books: cartBooks } = pedido;
-  const [nome, setNome] = useState('');
-  const [email, setEmail] = useState('');
-  const [whats, setWhats] = useState('');
-  const [enviando, setEnviando] = useState(false);
-  const [forma, setForma] = useState('pix');
-  const totalForma = forma === 'pix' ? Math.round(Number(offer.price) * 95) / 100 : Number(offer.price);
-  const [erro, setErro] = useState('');
-  const titulo = book ? `"${book.title}" (Vol. ${book.id})` : offer.title;
-  useEffect(()=>{const f=(e)=>e.key==='Escape'&&onClose();window.addEventListener('keydown',f);return()=>window.removeEventListener('keydown',f)},[onClose]);
-
-  const enviar = async (e) => {
-    e.preventDefault();
-    if (nome.trim().length < 2) return mostrarAviso('Escreva seu nome para continuar 🙂');
-    if (!email.includes('@')) return mostrarAviso('Informe o e-mail que vai receber o acesso à Minha Biblioteca 🙂');
-    setEnviando(true); setErro('');
-    try {
-      const res = await fetch('/api/infinitepay/create', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ offer_id: offer.id, book_id: book?.id ?? null, book_ids: cartBooks?.map(b=>b.id) || null, payment_method: forma, name: nome.trim(), email: email.trim(), whatsapp: whats.trim() || null }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.url) throw new Error(data.error || 'Não foi possível abrir o pagamento agora.');
-      if (data.amount_cents !== Math.round(totalForma*100)) throw new Error(`O valor atualizado é ${fmtBRL(data.amount_cents/100)}. Feche e abra a compra de novo para confirmar.`);
-      track('order_created', { offer_id: offer.id, book_id: book?.id ?? null, collection: offer.collection, source: 'infinitepay' });
-      window.location.href = data.url; // checkout InfinitePay: Pix ou cartão em até 12x
-    } catch (err) {
-      setEnviando(false);
-      setErro(err.message || 'Não foi possível abrir o pagamento agora. Chame no WhatsApp que a gente conclui com você.');
-    }
-  };
-  const mensagemWhats = `Olá! Sou ${nome.trim() || '...'}. Quero ${titulo} por ${fmtBRL(totalForma)} (${forma === 'pix' ? 'Pix com 5% off' : 'cartão'}). Meu e-mail de acesso: ${email.trim() || '...'}. Pode me ajudar a concluir o pagamento?`;
-
-  return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal checkout" role="dialog" aria-modal="true" aria-label="Checkout" onClick={(e) => e.stopPropagation()}>
-        <button className="modal-close" onClick={onClose} aria-label="Fechar">✕</button>
-        <p className="badge">Checkout seguro · InfinitePay</p>
-        <h3>{titulo}</h3>
-        <div className="pay-methods" role="radiogroup" aria-label="Forma de pagamento">
-          <button type="button" role="radio" aria-checked={forma === 'pix'} className={'pay-method' + (forma === 'pix' ? ' active' : '')} onClick={() => setForma('pix')}>
-            <strong>Pix — 5% off</strong><span>{fmtBRL(Math.round(Number(offer.price) * 95) / 100)}</span>
-          </button>
-          <button type="button" role="radio" aria-checked={forma === 'card'} className={'pay-method' + (forma === 'card' ? ' active' : '')} onClick={() => setForma('card')}>
-            <strong>Cartão em até 12x</strong><span>{fmtBRL(offer.price)}</span>
-          </button>
-        </div>
-        <p className="checkout-total"><span>Total</span><strong>{fmtBRL(totalForma)}</strong></p>
-        <p className="section-sub">Pagamento pela InfinitePay. Leitura liberada na Minha Biblioteca após a confirmação do pagamento — sem baixar arquivo.</p><DeliverySteps compact />
-        <form onSubmit={enviar} className="form">
-          <label>Seu nome *<input autoFocus value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex.: Maria Silva" required autoComplete="name" /></label>
-          <label>E-mail de acesso *<input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com" type="email" required autoComplete="email" /></label>
-          <label>Seu WhatsApp<input value={whats} onChange={(e) => setWhats(e.target.value)} placeholder="(81) 99999-9999" inputMode="tel" autoComplete="tel" /></label>
-          {erro && <p className="fineprint" role="alert">⚠️ {erro}</p>}
-          <button className="btn btn-gold btn-big checkout-pay" disabled={enviando}>
-            {enviando ? 'Abrindo pagamento...' : `${forma === 'pix' ? '⚡ Pagar no Pix' : '💳 Pagar no cartão'} — ${fmtBRL(totalForma)}`}
-          </button>
-          <a className="btn btn-whats btn-big" href={waLink(mensagemWhats)} target="_blank" rel="noreferrer"
-             onClick={() => track('whatsapp_click', { offer_id: offer.id, source: 'checkout-infinitepay' })}>
-            💬 Prefiro concluir pelo WhatsApp
-          </a>
-          <p className="fineprint">🔒 Não pedimos número de cartão aqui. O pagamento é feito com segurança na página da InfinitePay. Ao continuar, você concorda com os <a href="/termos">Termos de Uso</a> e a <a href="/privacidade">Política de Privacidade</a>.</p>
-        </form>
-      </div>
-    </div>
-  );
-}
-
-// ---------------- Retorno do pagamento (/pagamento-concluido) ----------------
+// ---------------- Retorno do pagamento (legado InfinitePay) ----------------
+// (/pagamento-concluido) ----------------
 function PagamentoConcluido() {
   const [estado, setEstado] = useState('verificando');
   useEffect(() => {
@@ -1107,7 +1036,7 @@ function LegalPage({ tipo }) {
             <li><strong>Uso da loja:</strong> cliques em livros/ofertas, para entender o que interessa e melhorar a loja.</li>
           </ul>
           <h3>Para que usamos</h3>
-          <p>Executar a compra e liberar o acesso, atender você, enviar lembretes consentidos, prevenir fraude e abuso, e melhorar a loja. Não vendemos seus dados. Pagamento é processado pela InfinitePay; não guardamos número de cartão. Infraestrutura: Supabase (banco/autenticação), Cloudflare e Vercel (hospedagem).</p>
+          <p>Executar a compra e liberar o acesso, atender você, enviar lembretes consentidos, prevenir fraude e abuso, e melhorar a loja. Não vendemos seus dados. Pagamento é processado pelo Asaas; não guardamos número de cartão. Infraestrutura: Supabase (banco/autenticação), Cloudflare e Vercel (hospedagem).</p>
           <h3>Retenção</h3>
           <p>Pedidos e acessos ficam enquanto durar sua biblioteca e pelos prazos legais/fiscais. Leads, respostas do quiz e conversas do chatbot são mantidos para atendimento e melhoria e podem ser apagados a seu pedido. Progresso de leitura fica enquanto sua conta existir.</p>
           <h3>Seus direitos (LGPD)</h3>
@@ -1118,7 +1047,7 @@ function LegalPage({ tipo }) {
           <h3>O produto</h3>
           <p>Livros digitais com leitura dentro do site, na Minha Biblioteca, no e-mail informado na compra. Não entregamos PDF nem arquivo para download; o acesso é pessoal e intransferível.</p>
           <h3>Preço e pagamento</h3>
-          <p>Preços exibidos na loja, validados no servidor no fechamento. Pix tem 5% de desconto sobre o preço exibido; cartão em até 12x conforme condições da InfinitePay. A liberação acontece após a confirmação do pagamento.</p>
+          <p>Preços exibidos na loja, validados no servidor no fechamento. Pix tem 5% de desconto sobre o preço exibido; cartão ou boleto conforme condições do Asaas. A liberação acontece após a confirmação do pagamento.</p>
           <h3>Acesso e uso</h3>
           <p>É proibido copiar, reproduzir, revender ou compartilhar o conteúdo dos livros, bem como tentar baixar o acervo ou burlar proteções. O acesso pode ser suspenso em caso de abuso, fraude ou chargeback.</p>
           <h3>Arrependimento e suporte</h3>

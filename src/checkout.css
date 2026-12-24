@@ -1,0 +1,35 @@
+.ck-page{min-height:100dvh;background:#fffaf2;color:#071a4d;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+.ck-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;background:#071a4d;color:#fff}
+.ck-brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}
+.ck-brand img{height:44px;width:auto}
+.ck-secure{font-weight:700}
+.ck-grid{display:grid;grid-template-columns:1fr;gap:18px;max-width:1080px;margin:0 auto;padding:20px 14px 40px}
+@media(min-width:860px){.ck-grid{grid-template-columns:1.5fr 1fr}.ck-side{position:sticky;top:16px;align-self:start}}
+.ck-card{background:#fff;border:1px solid #e7ddc9;border-radius:16px;padding:18px;margin:14px 0}
+.ck-card label{display:block;font-weight:600;margin:12px 0}
+.ck-card input{width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px}
+.ck-methods{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ck-method{padding:14px 8px;border:2px solid #cbd5e1;border-radius:12px;background:#fff;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.ck-method.active{border-color:#b8860b;background:#fff8e1}
+.ck-method span{font-size:12px;color:#475569}
+.ck-ok{background:#e8f7ee;border:1px solid #9fd8b4;padding:12px;border-radius:10px}
+.ck-note{background:#eef4ff;border:1px solid #bcd2f5;padding:12px;border-radius:10px}
+.ck-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ck-pay{width:100%}
+.ck-fine,.ck-sub{color:#475569}
+.ck-erro{color:#b91c1c;font-weight:600}
+.ck-center{text-align:center}
+.ck-qr{width:min(280px,80vw);height:auto}
+.ck-copy{display:flex;gap:8px;margin:14px 0}
+.ck-copy input{flex:1}
+.ck-link{background:none;border:0;color:#071a4d;text-decoration:underline;cursor:pointer;margin-top:14px}
+.ck-success{font-size:52px}
+.ck-badge{background:#b8860b;color:#fff;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.ck-price{font-size:34px;font-weight:800}
+.ck-price small{font-size:14px;color:#15803d}
+.ck-summary ul{list-style:none;padding:0}
+.ck-summary li{margin:8px 0;color:#166534}
+.ck-line{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid #eee}
+.ck-total{font-size:18px}
+.ck-foot{text-align:center;padding:18px;color:#475569}
+.ck-wait{font-weight:700}
