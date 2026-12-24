@@ -3513,3 +3513,13 @@ body{background:var(--quente)}
   .fan-link{margin:0 -14px!important}
   .hero-visual-caption{position:static!important;margin-top:16px!important;max-width:520px}
 }
+
+/* ===== REVISÃO GERAL HERO 2026-12-24 — nada sobreposto ===== */
+.hero-visual{display:flex!important;flex-direction:column!important;align-items:center!important}
+.fan{position:relative!important;z-index:1!important;padding-bottom:34px!important}
+.hero-visual-caption{position:relative!important;z-index:2!important;margin-top:6px!important;padding:0 16px!important;line-height:1.55!important;background:transparent!important}
+@media(max-width:760px){
+  .fan{padding:16px 2px 40px!important}
+  .hero-visual-caption{margin-top:2px!important;font-size:.9rem!important}
+  .hero-copy{margin-top:6px!important}
+}
