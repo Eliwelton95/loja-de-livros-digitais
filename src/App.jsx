@@ -176,7 +176,7 @@ function StoreHeader({busca,setBusca,onCategoria,cartCount,onCart,settings,books
     <a className="offers-link" href="/#ofertas"><span>Entrega digital</span><strong>e Ofertas</strong></a>
     <button className="cart-btn" onClick={onCart} aria-label={`Abrir carrinho, ${cartCount} ${cartCount===1?'item':'itens'}`}>🛒<b>{cartCount}</b><span>Carrinho</span></button>
   </nav></header>
-  <div className="benefits" aria-label="Benefícios da loja"><ShareStore /><span>⚡ Entrega digital após a confirmação</span><span>👀 Prévia gratuita em todos os livros</span><span>💳 Pix ou cartão em até 12x</span>{loja?.aviso_loja ? <span>📣 {loja.aviso_loja}</span> : <span className="benefits-placeholder" aria-hidden="true">📣</span>}</div>
+  <div className="benefits" aria-label="Benefícios da loja"><span>⚡ Entrega digital após a confirmação</span><span>👀 Prévia gratuita em todos os livros</span><span>💳 Pix ou cartão em até 12x</span>{loja?.aviso_loja ? <span>📣 {loja.aviso_loja}</span> : <span className="benefits-placeholder" aria-hidden="true">📣</span>}</div>
   {menuOpen&&createPortal(<div className="menu-backdrop" onClick={closeMenu}>
    <aside id="menu-lateral" ref={drawerRef} className="menu-drawer" onClick={e=>e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Menu de seções e categorias">
     <div className="menu-drawer-head">
@@ -199,6 +199,7 @@ function StoreHeader({busca,setBusca,onCategoria,cartCount,onCart,settings,books
       <button type="button" onClick={installApp}><span>📲 Instalar aplicativo</span><span aria-hidden="true">›</span></button>
       {installHint&&<p className="menu-install-hint" role="status">{installHint}</p>}
       <a href={waLink('Olá! Vim pela LOJA DE LIVROS DIGITAIS e quero saber mais sobre os livros.')} target="_blank" rel="noreferrer"><span>💬 WhatsApp</span><span aria-hidden="true">›</span></a>
+      <div className="menu-share"><ShareStore /></div>
     </nav>
     <p className="menu-admin"><a href="/admin">Área do autor</a></p>
    </aside>
