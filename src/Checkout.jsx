@@ -16,11 +16,14 @@ export default function Checkout() {
   const offer = useMemo(() => {
     if (planId === 'carrinho' && cartIds.length) {
       const items = catalogo.books.filter((b) => cartIds.includes(b.id));
-      return { id: 'carrinho', title: `${items.length} livros da LOJA DE LIVROS DIGITAIS`, price: items.reduce((a, b) => a + Number(b.price), 0), benefits: items.map((b) => b.title) };
+      return { id: 'carrinho', title: `${items.length} livros da LOJA DE LIVROS DIGITAIS`, price: items.reduce((a, b) => a + Number(b.price), 0),
+        items, benefits: ['Leitura na Minha Biblioteca, sem baixar arquivo', 'Acesso no e-mail informado na compra', 'Prévia gratuita antes de comprar'] };
     }
     const o = catalogo.offers.find((x) => x.id === planId) || catalogo.offers.find((x) => x.id === 'catalogo-completo');
     const book = bookId ? catalogo.books.find((b) => b.id === bookId) : null;
-    return { ...o, title: book ? `"${book.title}" (Vol. ${book.id})` : o.title, price: book ? Number(book.price) : Number(o.price),
+    const items = book ? [book] : o.collection ? catalogo.books.filter((b) => b.collection === o.collection && b.active !== false)
+      : catalogo.books.filter((b) => b.active !== false);
+    return { ...o, items, book, title: book ? `"${book.title}" (Vol. ${book.id})` : o.title, price: book ? Number(book.price) : Number(o.price),
       benefits: ['Leitura na Minha Biblioteca, sem baixar arquivo', 'Acesso no e-mail informado na compra', 'Prévia gratuita antes de comprar'] };
   }, []);
   const [email, setEmail] = useState('');
@@ -87,10 +90,34 @@ export default function Checkout() {
 
   const copiar = async (texto) => { try { await navigator.clipboard.writeText(texto); } catch { /* manual */ } };
 
+  const produto = (
+    <div className="ck-product">
+      {offer.items?.length === 1 ? (
+        <img className="ck-cover" src={offer.items[0].cover} alt={`Capa de ${offer.items[0].title}`} />
+      ) : (
+        <div className="ck-covers" aria-hidden="true">
+          {(offer.items || []).slice(0, 5).map((b) => <img key={b.id} src={b.cover} alt="" loading="lazy" />)}
+        </div>
+      )}
+      <div className="ck-product-info">
+        <strong>{offer.title}</strong>
+        {offer.book?.description && <span>{offer.book.description}</span>}
+        {!offer.book && offer.items?.length > 1 && <span>{offer.items.length} livros incluídos · leitura na Minha Biblioteca</span>}
+        {offer.id === 'carrinho' && (
+          <ul className="ck-cart-items">
+            {offer.items.map((b) => (
+              <li key={b.id}><img src={b.cover} alt="" loading="lazy" /><span>{b.title} (Vol. {b.id})</span><strong>1 × {fmtBRL(Number(b.price))}</strong></li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+
   return (
     <div className="ck-page">
       <header className="ck-top">
-        <a className="ck-brand" href="/"><img src="/logo-appfacil-livros.png" alt="LOJA DE LIVROS DIGITAIS" /><strong>LOJA DE LIVROS DIGITAIS</strong></a>
+        <a className="ck-brand" href="/"><img src="/logo-appfacil-livros-clara.png" alt="LOJA DE LIVROS DIGITAIS" width="1000" height="320" /></a>
         <span className="ck-secure">🔒 Pagamento seguro</span>
       </header>
       <main className="ck-grid">
@@ -126,6 +153,7 @@ export default function Checkout() {
           ) : (
             <form onSubmit={pagar}>
               <h1>Finalizar compra</h1>
+              <div className="ck-product-mobile">{produto}</div>
               <p className="ck-sub">{logado ? <>Você está comprando como <strong>{email}</strong></> : 'O acesso é liberado no e-mail informado abaixo. Já tem conta? Use o mesmo e-mail da Minha Biblioteca.'}</p>
               <div className="ck-card">
                 <h2>Seus dados</h2>
@@ -179,7 +207,7 @@ export default function Checkout() {
         <aside className="ck-side">
           <div className="ck-card ck-summary">
             {offer.id === 'catalogo-completo' && <span className="ck-badge">Sem limites</span>}
-            <h2>{offer.title}</h2>
+            {produto}
             <p className="ck-price">{fmtBRL(total)}{metodo === 'pix' && <small> no Pix (5% off)</small>}</p>
             <ul>{offer.benefits.map((b) => <li key={b}>✓ {b}</li>)}</ul>
             <div className="ck-line"><span>Compra única</span><strong>{fmtBRL(offer.price)}</strong></div>
