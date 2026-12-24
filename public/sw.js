@@ -1,12 +1,12 @@
 /* LOJA DE LIVROS DIGITAIS — service worker do PWA.
    Estratégia segura:
-   - Nunca cacheia /api/, Supabase, InfinitePay nem requisições que não sejam GET.
+   - Nunca cacheia /api/, Supabase nem requisições que não sejam GET.
    - Navegação: rede primeiro (site sempre atual), cache como reserva offline.
    - JS/CSS com hash do Vite: cache primeiro (são imutáveis).
    - Capas/imagens: cache primeiro com atualização em segundo plano.
    Atualização: nova versão fica "waiting"; a página avisa e, ao confirmar,
    manda SKIP_WAITING e recarrega uma vez. */
-const VERSION = 'loja-livros-v20261221-sem-barra-inferior';
+const VERSION = 'loja-livros-v20261224-hero-livre-checkout-produto';
 const SHELL_CACHE = `${VERSION}-shell`;
 const ASSET_CACHE = `${VERSION}-assets`;
 const IMAGE_CACHE = `${VERSION}-images`;
@@ -42,8 +42,7 @@ self.addEventListener('message', (event) => {
 
 const isPrivateOrApi = (url) =>
   url.pathname.startsWith('/api/') ||
-  url.hostname.endsWith('.supabase.co') ||
-  url.hostname.includes('infinitepay');
+  url.hostname.endsWith('.supabase.co');
 
 async function networkFirst(request) {
   const cache = await caches.open(SHELL_CACHE);
