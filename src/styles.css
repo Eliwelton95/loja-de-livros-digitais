@@ -3476,3 +3476,13 @@ body{background:var(--quente)}
   .section{padding-inline:18px!important}
   body{padding-bottom:0}
 }
+
+/* ===== LIVROS EM DESTAQUE NO CELULAR 2026-12-24 =====
+   No mobile os livros (leque) vêm primeiro; os textos depois. */
+@media(max-width:760px){
+  .hero.store-hero.hero-v2{display:flex!important;flex-direction:column!important;padding-top:22px!important}
+  .hero-visual{order:1!important;width:100%!important}
+  .hero-copy{order:2!important;width:100%!important}
+  .fan{padding:10px 2px 6px!important}
+  .hero-visual-caption{margin-top:8px!important;font-size:.92rem!important}
+}
