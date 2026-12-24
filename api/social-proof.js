@@ -1,8 +1,8 @@
 // GET /api/social-proof — prova social REAL: só pedidos pagos de verdade.
 // Devolve apenas primeiro nome + o que comprou + há quanto tempo.
 // Sem compra real, devolve lista vazia (nada inventado).
-import { json, supabaseServerConfigured } from './infinitepay/_lib.js';
-import { BOOKS, OFFERS } from './infinitepay/_catalog.js';
+import { json, supabaseServerConfigured } from './_loja-lib.js';
+import { BOOKS, OFFERS } from './_catalog.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') return json(res, 405, { error: 'Método não permitido.' });
