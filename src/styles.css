@@ -3539,3 +3539,10 @@ body{background:var(--quente)}
 .install-banner-text strong{font-size:.88rem!important}
 .install-banner-text span{font-size:.76rem!important;line-height:1.35!important}
 .install-banner-cta{min-height:36px!important;padding:7px 12px!important;font-size:.84rem!important}
+
+/* ===== COLEÇÕES PADRÃO 2026-12-27 — banners mesmo tamanho ===== */
+.grid-collections{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))!important;gap:18px!important;align-items:stretch!important}
+.collection-card{display:flex!important;flex-direction:column!important;height:100%!important}
+.collection-img{width:100%!important;aspect-ratio:1200/571!important;height:auto!important;object-fit:cover!important;display:block!important}
+.collection-card .btn-ghost{margin-top:auto!important}
+@media(max-width:640px){.grid-collections{grid-template-columns:1fr 1fr!important;gap:12px!important}}
