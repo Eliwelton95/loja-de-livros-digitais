@@ -3523,3 +3523,11 @@ body{background:var(--quente)}
   .hero-visual-caption{margin-top:2px!important;font-size:.9rem!important}
   .hero-copy{margin-top:6px!important}
 }
+
+/* ===== BANNER INSTALAR 2026-12-27 — texto legível, sem cobrir livros ===== */
+.install-banner{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:10px 12px!important;width:min(380px,calc(100vw - 24px))!important;padding:16px 44px 16px 16px!important}
+.install-banner img{flex:0 0 auto!important}
+.install-banner-text{flex:1 1 180px!important;min-width:180px!important}
+.install-banner-text strong{display:block!important;font-size:1rem!important;line-height:1.3!important}
+.install-banner-text span{display:block!important;font-size:.86rem!important;line-height:1.45!important}
+.install-banner-cta{flex:1 1 100%!important;width:100%!important}
