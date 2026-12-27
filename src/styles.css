@@ -3556,3 +3556,9 @@ body{background:var(--quente)}
   .collection-card .btn{font-size:.84rem!important;padding:9px 10px!important}
 }
 @media(min-width:700px) and (max-width:1099px){.grid-collections{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+
+/* ===== AUDITORIA 2026-12-27 — coleções linha reta de verdade ===== */
+.grid-collections>*{grid-column:auto!important}
+.collection-img,.offer-card .collection-img{margin:0!important;border-radius:12px!important}
+.collection-card,.offer-card{padding:14px!important;overflow:hidden!important}
+@media(max-width:640px){.install-banner{left:auto!important;right:10px!important}}
