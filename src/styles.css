@@ -3568,3 +3568,7 @@ body{background:var(--quente)}
 .book3d img,.book-cover img{object-fit:contain!important;width:100%!important;height:100%!important}
 .shelf-card,.book-card{text-align:left}
 @media(max-width:640px){.shelf-card .book3d-shelf,.book-card .book3d{width:84%!important;max-height:220px!important}}
+
+/* ===== CAPAS SEM FAIXA BRANCA 2026-12-27 ===== */
+.shelf-card .book3d-shelf,.book-card .book3d{width:72%!important;aspect-ratio:2/3!important;max-height:250px!important;overflow:hidden!important;border-radius:10px!important}
+.book3d img,.book-cover img{object-fit:cover!important;object-position:center top!important}
