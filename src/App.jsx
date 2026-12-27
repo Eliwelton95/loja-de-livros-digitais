@@ -539,30 +539,6 @@ function Funil() {
       </section>
 <Shelf titulo={recomendados.titulo} sub={recomendados.sub} books={recomendados.books} compareIds={compareIds} onCompare={(b)=>toggleCompare(b,mostrarAviso)} onBuy={(b)=>abrirPedido({...avulso,price:Number(b.price)},b)} onCartAdd={(b)=>{addToCart(b.id);mostrarAviso('🛒 '+b.title+' entrou no carrinho')}} />
 {catalogo.collections.map(c=><Shelf key={c.id} titulo={c.nome} sub={c.desc} books={livrosDaColecao(c.id)} compareIds={compareIds} onCompare={(b)=>toggleCompare(b,mostrarAviso)} onBuy={(b)=>abrirPedido({...avulso,price:Number(b.price)},b)} onCartAdd={(b)=>{addToCart(b.id);mostrarAviso('🛒 '+b.title+' entrou no carrinho')}} />)}
-      {/* ---------- COLEÇÕES ---------- */}
-      <section className="section">
-        <h2>As 5 coleções</h2>
-        <p className="section-sub">Negócio, fé, família e vida pessoal: comece pela coleção que mais fala com você hoje. Comece pela que mais dói hoje.</p>
-        <div className="grid grid-collections">
-          {catalogo.collections.map((c) => {
-            const oferta = offerById('colecao-' + c.id);
-            const qtd = livrosDaColecao(c.id).length;
-            return (
-              <article key={c.id} className="card collection-card">
-                <img draggable={false} width="1200" height="571" loading="lazy" decoding="async" className="collection-img" src={c.imagem} alt={c.nome} />
-                <h3>{c.nome}</h3>
-                <p>{c.desc}</p>
-                <p className="collection-meta">{qtd} livros{oferta ? <> · coleção por <strong className="gold">{fmtBRL(oferta.price)}</strong></> : null}</p>
-                <button className="btn btn-ghost" onClick={() => { setFiltro(c.id); irPara(catalogoRef); track('collection_click', { collection: c.id }); }}>
-                  Ver os livros
-                </button>
-                <ShareStore collection={c} className="btn btn-share-collection" />
-              </article>
-            );
-          })}
-        </div>
-      </section>
-
       {/* ---------- CATÁLOGO ---------- */}
       <section className="section" id="catalogo" ref={catalogoRef}>
         <h2>Catálogo completo</h2>
