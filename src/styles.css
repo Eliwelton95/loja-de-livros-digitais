@@ -3562,3 +3562,9 @@ body{background:var(--quente)}
 .collection-img,.offer-card .collection-img{margin:0!important;border-radius:12px!important}
 .collection-card,.offer-card{padding:14px!important;overflow:hidden!important}
 @media(max-width:640px){.install-banner{left:auto!important;right:10px!important}}
+
+/* ===== CAPAS MENORES CAPA INTEIRA 2026-12-27 ===== */
+.shelf-card .book3d-shelf,.book-card .book3d{width:78%!important;margin:0 auto!important;aspect-ratio:27/40!important;max-height:260px!important}
+.book3d img,.book-cover img{object-fit:contain!important;width:100%!important;height:100%!important}
+.shelf-card,.book-card{text-align:left}
+@media(max-width:640px){.shelf-card .book3d-shelf,.book-card .book3d{width:84%!important;max-height:220px!important}}
