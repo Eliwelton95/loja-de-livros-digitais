@@ -3572,3 +3572,7 @@ body{background:var(--quente)}
 /* ===== CAPAS SEM FAIXA BRANCA 2026-12-27 ===== */
 .shelf-card .book3d-shelf,.book-card .book3d{width:72%!important;aspect-ratio:2/3!important;max-height:250px!important;overflow:hidden!important;border-radius:10px!important}
 .book3d img,.book-cover img{object-fit:cover!important;object-position:center top!important}
+
+/* ===== BOTÕES CARD SEM CORTE 2026-12-27 ===== */
+.book-card,.shelf-card{overflow:visible!important;height:auto!important;padding-bottom:18px!important}
+.book-card .btn,.shelf-card .btn{margin-bottom:4px!important}
