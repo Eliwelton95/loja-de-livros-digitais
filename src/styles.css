@@ -3576,3 +3576,8 @@ body{background:var(--quente)}
 /* ===== BOTÕES CARD SEM CORTE 2026-12-27 ===== */
 .book-card,.shelf-card{overflow:visible!important;height:auto!important;padding-bottom:18px!important}
 .book-card .btn,.shelf-card .btn{margin-bottom:4px!important}
+
+/* ===== BUNDLE SEM CORTE 2026-12-27 ===== */
+.bundle-card{overflow:visible!important;margin-top:26px!important;color:#fff!important}
+.bundle-card h3,.bundle-card p{color:#fff!important}
+.bundle-card .badge,.bundle-badge{top:-16px!important;z-index:3!important}
