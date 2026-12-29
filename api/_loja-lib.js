@@ -20,7 +20,8 @@ export async function readBody(req) {
 }
 
 const ORIGENS_PERMITIDAS = [
-  'https://loja-de-livros-digitais.pages.dev', // domínio oficial novo (Cloudflare)
+  'https://livros-digitais.setacorp.com.br', // domínio definitivo do dono
+  'https://loja-de-livros-digitais.pages.dev', // Cloudflare (teste/publicação)
   'https://loja-de-livros-digitais.vercel.app', // domínio novo (Vercel)
   'https://appfacil-livros.pages.dev', // antigo, reserva durante a transição
   'https://serie-appfacil-funil.vercel.app', // antigo, reserva durante a transição
@@ -138,8 +139,11 @@ export function entitlementSpecsForOrder(order, offer) {
   return { specs: [], reason: 'oferta_desconhecida' };
 }
 
-// amount/paid_amount em centavos. Menor que o pedido nunca libera;
-// no cartão parcelado o webhook informa o total da compra.
+// amount/paid_amount em centavos. Valor realmente menor nunca libera.
+// Única tolerância: cartão parcelado, em que o total conferido é
+// parcela x nº de parcelas e cada parcela pode vir arredondada para
+// baixo em menos de 1 centavo — faltam no máximo (parcelas - 1)
+// centavos (teto de 11 em 12x). Pix/boleto/à vista: tolerância zero.
 export function paymentAmountMatches(order, paymentData) {
   const expected = Math.round(Number(order?.amount || 0) * 100);
   if (!(expected > 0)) return { matches: false, checked: false, reason: 'valor_pedido_invalido' };
@@ -148,9 +152,11 @@ export function paymentAmountMatches(order, paymentData) {
   const hasAmount = Number.isFinite(amount) && amount > 0;
   const hasPaidAmount = Number.isFinite(paidAmount) && paidAmount > 0;
   if (!hasAmount && !hasPaidAmount) return { matches: false, checked: false, reason: 'valor_nao_confirmado' };
-  const matches = (!hasAmount || Math.round(amount) === expected)
-    && (!hasPaidAmount || Math.round(paidAmount) >= expected);
-  return { matches, checked: true, reason: matches ? null : 'valor_divergente' };
+  const installments = Math.max(1, Math.floor(Number(paymentData?.installments) || 1));
+  const tolerance = installments > 1 ? Math.min(installments - 1, 11) : 0;
+  const matches = (!hasAmount || Math.abs(Math.round(amount) - expected) <= tolerance)
+    && (!hasPaidAmount || Math.round(paidAmount) >= expected - tolerance);
+  return { matches, checked: true, tolerance_cents: tolerance, reason: matches ? null : 'valor_divergente' };
 }
 
 async function patchOrder(order, fields) {
@@ -171,14 +177,15 @@ async function flagManualReview(order, reason) {
 }
 
 async function fetchOrder(orderNsu) {
-  const rows = await supabaseSelect(`orders?select=*&id=eq.${encodeURIComponent(orderNsu)}&limit=1`);
-  return rows?.[0] || null;
+  const sel = await supabaseSelect(`orders?select=*&id=eq.${encodeURIComponent(orderNsu)}&limit=1`);
+  if (sel.erro) return { order: null, erro: sel.erro };
+  return { order: sel.rows?.[0] || null, erro: null };
 }
 
 async function fetchOfferForOrder(order) {
   if (order.offer_id === 'carrinho') return { id: 'carrinho', kind: 'bundle', collection: null };
-  const rows = await supabaseSelect(`offers?select=id,kind,collection&id=eq.${encodeURIComponent(order.offer_id)}&limit=1`);
-  if (rows?.[0]) return rows[0];
+  const sel = await supabaseSelect(`offers?select=id,kind,collection&id=eq.${encodeURIComponent(order.offer_id)}&limit=1`);
+  if (sel.rows?.[0]) return sel.rows[0];
   const fallback = OFFERS[order.offer_id];
   return fallback ? { id: order.offer_id, kind: fallback.kind, collection: fallback.collection } : null;
 }
@@ -186,8 +193,9 @@ async function fetchOfferForOrder(order) {
 async function booksExist(specs) {
   const ids = specs.filter((s) => s.scope === 'book').map((s) => s.book_id);
   if (!ids.length) return true;
-  const rows = await supabaseSelect(`books?select=id&id=in.(${ids.join(',')})`);
-  return Boolean(rows && new Set(rows.map((b) => Number(b.id))).size === ids.length);
+  const sel = await supabaseSelect(`books?select=id&id=in.(${ids.join(',')})`);
+  if (sel.erro) return 'erro';
+  return Boolean(sel.rows && new Set(sel.rows.map((b) => Number(b.id))).size === ids.length);
 }
 
 // Insere um acesso por vez. O índice único parcial de acesso ativo transforma
@@ -199,7 +207,12 @@ export async function insertEntitlements(order, offer) {
     await flagManualReview(order, reason);
     return { released: 0, already: 0, reviewRequired: true, reason };
   }
-  if (!(await booksExist(specs))) {
+  const exist = await booksExist(specs);
+  if (exist === 'erro') {
+    await flagManualReview(order, 'falha_liberacao_automatica');
+    return { released: 0, already: 0, reviewRequired: true, reason: 'falha_liberacao_automatica' };
+  }
+  if (!exist) {
     await flagManualReview(order, 'livro_nao_encontrado');
     return { released: 0, already: 0, reviewRequired: true, reason: 'livro_nao_encontrado' };
   }
@@ -226,13 +239,43 @@ export async function insertEntitlements(order, offer) {
   return { released, already, reviewRequired: false, reason: null };
 }
 
+// Aviso pós-liberação reaproveitando o provedor dos lembretes (Resend),
+// sem segredo novo: sem RESEND_API_KEY/REMINDER_FROM_EMAIL configurados,
+// simplesmente não envia — a tela de sucesso e a biblioteca orientam o
+// cliente a pedir o link com o e-mail da compra.
+export async function notifyAccessReleased(order) {
+  const key = (process.env.RESEND_API_KEY || '').trim();
+  const from = (process.env.REMINDER_FROM_EMAIL || '').trim();
+  const email = String(order?.email || '').trim().toLowerCase();
+  if (!key || !from || !validEmail(email)) return { sent: false, reason: 'email_sem_provedor_configurado' };
+  const url = 'https://livros-digitais.setacorp.com.br/minha-biblioteca';
+  const text = 'Seu pagamento foi confirmado e seu acesso já está liberado na Minha Biblioteca da LOJA DE LIVROS DIGITAIS.\n\n'
+    + `Para ler: abra ${url} e entre com este mesmo e-mail (${email}). Enviamos um link de acesso — sem senha.\n`
+    + 'Se o link não chegar, confira a caixa de spam/lixo eletrônico.';
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from, to: [email], subject: '📚 Seu livro chegou — Minha Biblioteca',
+      text,
+      html: `<p>Seu pagamento foi confirmado e seu acesso já está liberado na <strong>Minha Biblioteca</strong> da LOJA DE LIVROS DIGITAIS.</p>`
+        + `<p><a href="${url}">📚 Abrir Minha Biblioteca</a></p>`
+        + `<p>Entre com este mesmo e-mail (${email}): enviamos um link de acesso, sem senha. `
+        + 'Se o link não chegar, confira a caixa de spam/lixo eletrônico.</p>',
+    }),
+    signal: AbortSignal.timeout(8000),
+  }).catch(() => null);
+  return { sent: Boolean(res?.ok), reason: res?.ok ? 'resend' : `resend_${res?.status || 'rede'}` };
+}
+
 // Só chamar depois de o Asaas confirmar o pagamento (webhook/reconciliação). Marca pago,
 // confere o valor e libera. Divergência/desconhecido fica para revisão manual.
 export async function confirmPaidOrder(orderNsu, paymentData = null) {
   const empty = { markedPaid: false, released: 0, already: 0, reviewRequired: false, reason: null };
   if (!supabaseServerConfigured() || !orderNsu) return { ...empty, reviewRequired: true, reason: 'servidor_sem_service_role' };
   try {
-    const order = await fetchOrder(orderNsu);
+    const { order, erro } = await fetchOrder(orderNsu);
+    if (erro) return { ...empty, reviewRequired: true, reason: 'falha_confirmacao' };
     if (!order) return { ...empty, reviewRequired: true, reason: 'pedido_nao_encontrado' };
     if (order.status === 'cancelado') {
       await flagManualReview(order, 'pagamento_em_pedido_cancelado');
@@ -253,6 +296,10 @@ export async function confirmPaidOrder(orderNsu, paymentData = null) {
 
     const offer = await fetchOfferForOrder(order);
     const result = await insertEntitlements({ ...order, status: 'pago' }, offer);
+    // Aviso "seu livro chegou" só quando algo foi liberado AGORA (reenvio
+    // duplicado cai em already e não manda de novo). Melhor esforço: se o
+    // provedor de e-mail não estiver configurado, não bloqueia nada.
+    if (result.released > 0) await notifyAccessReleased(order).catch(() => {});
     return { markedPaid: true, ...result };
   } catch {
     return { ...empty, reviewRequired: true, reason: 'falha_confirmacao' };

@@ -137,7 +137,7 @@ export function Biblioteca() {
     const em = input.trim().toLowerCase();
     if (!em.includes('@')) return setMsg('Digite um e-mail válido 🙂');
     if (supabaseConfigured) {
-      try { await sendMagicLink(em); setMsg(`✅ Enviamos um link de acesso para ${em}. Abra seu e-mail e toque no link para entrar — sem senha.`); }
+      try { await sendMagicLink(em); setMsg(`✅ Enviamos um link de acesso para ${em}. Abra seu e-mail e toque no link para entrar — sem senha. Não chegou? Confira a caixa de spam/lixo eletrônico.`); }
       catch (err) { setMsg('⚠️ ' + err.message); }
     } else {
       setMsg('⚠️ Biblioteca indisponível neste endereço: falta configurar o Supabase (VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY). Nenhum acesso é liberado sem essa configuração.');
@@ -157,7 +157,7 @@ export function Biblioteca() {
         <h2>📚 Minha Biblioteca</h2>
         {!logado ? (
           <div className="quiz-box">
-            <p className="section-sub">Entre com o e-mail usado na compra. Enviamos um link de acesso — sem senha e sem baixar arquivo: você lê aqui dentro, no celular ou computador.</p>
+            <p className="section-sub">Entre com <strong>o mesmo e-mail usado na compra</strong>. Enviamos um link de acesso — sem senha e sem baixar arquivo: você lê aqui dentro, no celular ou computador. Se o link não chegar, confira a caixa de spam/lixo eletrônico.</p>
             <form onSubmit={entrar} className="form">
               <label>Seu e-mail
                 <input type="email" value={input} onChange={(e) => setInput(e.target.value)} placeholder="voce@email.com" required />
@@ -176,7 +176,7 @@ export function Biblioteca() {
             {meus.length === 0 ? (
               <div className="quiz-box">
                 <h3>Nenhum livro liberado ainda</h3>
-                <p className="section-sub">Se você já comprou, confira se entrou com o mesmo e-mail da compra. Se ainda não comprou, escolha no catálogo ou chame no WhatsApp.</p>
+                <p className="section-sub">Se você já comprou, confira se entrou com o mesmo e-mail da compra. Pagou no boleto? O acesso libera só após a compensação do banco, em 1 a 2 dias úteis. Se ainda não comprou, escolha no catálogo ou chame no WhatsApp.</p>
                 <a className="btn btn-gold" href={waLink('Olá! Quero comprar um livro na LOJA DE LIVROS DIGITAIS e ler na Minha Biblioteca.')} target="_blank" rel="noreferrer">💬 Falar no WhatsApp</a>
               </div>
             ) : (

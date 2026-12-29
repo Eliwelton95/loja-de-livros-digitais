@@ -195,32 +195,45 @@ export async function processWebhook(body, deps = {}) {
     const r = await supabaseReq('payment_events', 'POST', { id: key, provider: 'asaas', event, payment_id: paymentId, payload: body });
     return r.ok ? 'new' : r.status === 409 ? 'duplicate' : 'error';
   }))(`asaas:${event}:${paymentId}`);
-  if (reg === 'duplicate') return { status: 200, received: true, duplicate: true };
   if (reg === 'error') return { status: 502, received: false }; // Asaas reenvia
+  // Evento repetido NÃO é beco sem saída: se a 1ª tentativa registrou o
+  // evento mas falhou antes de liberar, o reenvio precisa completar a
+  // liberação. confirmPaidOrder/insertEntitlements são idempotentes
+  // (acesso já liberado vira "already", nunca duplica).
+  const duplicate = reg === 'duplicate';
 
   const ref = String(payment.externalReference || '');
   const orderId = ref.startsWith(`${APP_ID}:`) ? ref.split(':').slice(2).join(':') : '';
-  if (!orderId) return { status: 200, received: true, ignored: true };
+  if (!orderId) return { status: 200, received: true, ignored: true, duplicate };
 
   if (['PAYMENT_CONFIRMED', 'PAYMENT_RECEIVED'].includes(event)) {
     // Cartão parcelado: cada parcela é uma cobrança; a 1ª confirmação
     // libera o acesso e o valor conferido é o total da compra.
     const n = Math.max(1, Math.floor(Number(payment.installmentCount) || 1));
     const cents = Math.round(Number(payment.value || 0) * 100) * n;
-    const result = await (deps.confirmPaidOrder || confirmPaidOrder)(orderId, { amount: cents, paid_amount: cents });
-    return { status: 200, received: true, access_released: Boolean(result && (result.released > 0 || result.already > 0) && !result.reviewRequired) };
+    const result = await (deps.confirmPaidOrder || confirmPaidOrder)(orderId, { amount: cents, paid_amount: cents, installments: n });
+    // Falha passageira (banco fora, liberação interrompida): pede reenvio
+    // ao Asaas com 502. Divergência real fica em revisão manual com 200,
+    // para não entrar em loop de reenvio.
+    const transient = ['falha_confirmacao', 'falha_liberacao_automatica', 'falha_marcar_pago', 'servidor_sem_service_role', 'pedido_nao_encontrado'];
+    if (result?.reviewRequired && transient.includes(result.reason)) {
+      return { status: 502, received: false, duplicate, reason: result.reason };
+    }
+    return { status: 200, received: true, duplicate, access_released: Boolean(result && (result.released > 0 || result.already > 0) && !result.reviewRequired) };
   }
   if (event === 'PAYMENT_OVERDUE') {
-    await supabaseReq(`orders?id=eq.${encodeURIComponent(orderId)}`, 'PATCH', { status: 'aguardando_pagamento' }).catch(() => {});
-    return { status: 200, received: true };
+    const r = await supabaseReq(`orders?id=eq.${encodeURIComponent(orderId)}`, 'PATCH', { status: 'aguardando_pagamento' }).catch(() => null);
+    if (!r?.ok) return { status: 502, received: false, duplicate };
+    return { status: 200, received: true, duplicate };
   }
   if (['PAYMENT_REFUNDED', 'PAYMENT_CHARGEBACK_REQUESTED', 'PAYMENT_DELETED'].includes(event)) {
     // Compra única: estorno/chargeback cancela pedido e desativa acessos dele.
-    await supabaseReq(`orders?id=eq.${encodeURIComponent(orderId)}`, 'PATCH', { status: 'cancelado' }).catch(() => {});
-    await supabaseReq(`entitlements?order_id=eq.${encodeURIComponent(orderId)}`, 'PATCH', { active: false }).catch(() => {});
-    return { status: 200, received: true };
+    const r1 = await supabaseReq(`orders?id=eq.${encodeURIComponent(orderId)}`, 'PATCH', { status: 'cancelado' }).catch(() => null);
+    const r2 = await supabaseReq(`entitlements?order_id=eq.${encodeURIComponent(orderId)}`, 'PATCH', { active: false }).catch(() => null);
+    if (!r1?.ok || !r2?.ok) return { status: 502, received: false, duplicate }; // reenvio completa
+    return { status: 200, received: true, duplicate };
   }
-  return { status: 200, received: true, ignored: true };
+  return { status: 200, received: true, ignored: true, duplicate };
 }
 
 // Reconciliação Asaas: confere pedidos recentes no Asaas e libera acesso
@@ -238,7 +251,7 @@ export async function reconcileAsaasOrders(deps = {}) {
       if (!r.ok || !['CONFIRMED', 'RECEIVED'].includes(r.data?.status)) continue;
       const n = Math.max(1, Math.floor(Number(r.data.installmentCount) || 1));
       const cents = Math.round(Number(r.data.value || 0) * 100) * n;
-      const res = await (deps.confirmPaidOrder || confirmPaidOrder)(order.id, { amount: cents, paid_amount: cents });
+      const res = await (deps.confirmPaidOrder || confirmPaidOrder)(order.id, { amount: cents, paid_amount: cents, installments: n });
       if (res.reviewRequired) revisao += 1;
       else if (res.released > 0) liberados += 1;
     } catch { revisao += 1; }

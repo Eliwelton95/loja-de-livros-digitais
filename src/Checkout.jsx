@@ -127,6 +127,7 @@ export default function Checkout() {
               <div className="ck-success">🎉</div>
               <h1>Pagamento confirmado!</h1>
               <p>Seu acesso já está sendo liberado na Minha Biblioteca no e-mail <strong>{email}</strong>.</p>
+              <p className="ck-note">Para ler agora ou depois: toque no botão abaixo, digite <strong>o mesmo e-mail da compra</strong> e receba um link de acesso — <strong>sem senha</strong>. Se o link não chegar em alguns minutos, confira a caixa de <strong>spam/lixo eletrônico</strong>.</p>
               <a className="btn btn-gold btn-big" href="/minha-biblioteca">📚 Ir para Minha Biblioteca</a>
             </div>
           ) : resultado ? (
@@ -139,7 +140,8 @@ export default function Checkout() {
               </>}
               {resultado.method === 'boleto' && <>
                 <h1>Boleto gerado — {fmtBRL(resultado.amount_cents / 100)}</h1>
-                <p>Geramos o boleto na hora; o acesso libera quando o banco confirmar (1 a 2 dias úteis).</p>
+                <p>Geramos o boleto na hora; o acesso libera quando o banco confirmar (<strong>1 a 2 dias úteis</strong> após o pagamento).</p>
+                <p className="ck-note">Quando liberar, entre em <strong>Minha Biblioteca</strong> com o e-mail <strong>{email}</strong> e peça o link de acesso — sem senha. Confira também a caixa de spam/lixo eletrônico.</p>
                 <p className="ck-wait">⏳ Aguardando a confirmação do boleto…</p>
                 <div className="ck-copy"><input readOnly value={resultado.boleto?.identificationField || ''} /><button type="button" className="btn btn-gold" onClick={() => copiar(resultado.boleto?.identificationField)}>Copiar</button></div>
                 {resultado.boleto?.bankSlipUrl && <a className="btn btn-gold btn-big" href={resultado.boleto.bankSlipUrl} target="_blank" rel="noreferrer">Abrir boleto em PDF</a>}
@@ -159,6 +161,7 @@ export default function Checkout() {
                 <h2>Seus dados</h2>
                 <label>Nome completo<input value={nome} onChange={(e) => setNome(e.target.value)} autoComplete="name" required /></label>
                 <label>E-mail de acesso<input value={email} onChange={(e) => setEmail(e.target.value)} type="email" autoComplete="email" required /></label>
+                <p className="ck-note">É neste e-mail que seu acesso nasce: confira letra por letra. Depois da compra, você entra em Minha Biblioteca com ele e recebe um link de acesso, sem senha.</p>
                 <label>CPF ou CNPJ<input value={doc} onChange={(e) => setDoc(maskCpfCnpj(e.target.value))} inputMode="numeric" required /></label>
                 <label>Telefone/WhatsApp<input value={fone} onChange={(e) => setFone(maskPhone(e.target.value))} inputMode="tel" autoComplete="tel" /></label>
               </div>

@@ -30,10 +30,12 @@ const wdeps = { registerEvent: async (k) => seen.has(k) ? 'duplicate' : (seen.ad
   confirmPaidOrder: async () => { released++; return { released: 1, already: 0, reviewRequired: false }; } };
 const evt = { event: 'PAYMENT_CONFIRMED', payment: { id: 'pay_1', value: 662.15, externalReference: 'loja-de-livros-digitais:catalogo-completo:order-1' } };
 assert.equal((await processWebhook(evt, wdeps)).access_released, true);
-assert.equal((await processWebhook(evt, wdeps)).duplicate, true);
-assert.equal(released, 1);
+const dup = await processWebhook(evt, wdeps);
+assert.equal(dup.duplicate, true);
+assert.equal(dup.access_released, true); // reenvio completa, não trava
+assert.equal(released, 2); // confirmPaidOrder idempotente: acesso não duplica no banco
 const pend = await processWebhook({ event: 'PAYMENT_CREATED', payment: { id: 'pay_2', externalReference: evt.payment.externalReference } }, wdeps);
-assert.equal(pend.ignored, true); assert.equal(released, 1);
+assert.equal(pend.ignored, true); assert.equal(released, 2);
 // Cartão parcelado sem juros: 12x no catálogo, limitado pela parcela mínima
 assert.equal(maxInstallments(69700), 12);
 assert.equal(maxInstallments(2990), 5); // livro R$ 29,90, parcela mínima R$ 5
@@ -63,3 +65,76 @@ const evtParcela = { event: 'PAYMENT_CONFIRMED', payment: { id: 'pay_9', value: 
 assert.equal((await processWebhook(evtParcela, w2)).access_released, true);
 assert.equal(totalConferido, 5808 * 12);
 console.log('asaas ok');
+
+// ---- Tolerância de centavos só no parcelado (arredondamento da parcela) ----
+const { paymentAmountMatches, confirmPaidOrder } = await import('../_loja-lib.js');
+const pedido697 = { amount: 697.00 };
+// 12x de R$ 58,08 = R$ 696,96 (4 centavos abaixo): libera
+assert.equal(paymentAmountMatches(pedido697, { amount: 69696, paid_amount: 69696, installments: 12 }).matches, true);
+// 20 centavos abaixo em 12x: divergência real, não libera
+assert.equal(paymentAmountMatches(pedido697, { amount: 69680, paid_amount: 69680, installments: 12 }).matches, false);
+// Pix/à vista sem tolerância: 1 centavo abaixo não libera
+assert.equal(paymentAmountMatches(pedido697, { amount: 69699, paid_amount: 69699, installments: 1 }).matches, false);
+assert.equal(paymentAmountMatches({ amount: 28.41 }, { amount: 2841, paid_amount: 2841 }).matches, true);
+
+// ---- Webhook: falha depois do registro, reenvio completa sem duplicar ----
+{
+  const seen2 = new Set(); const acessos = new Set(); let tentativa = 0;
+  const deps2 = {
+    registerEvent: async (k) => seen2.has(k) ? 'duplicate' : (seen2.add(k), 'new'),
+    confirmPaidOrder: async () => {
+      tentativa++;
+      if (tentativa === 1) return { released: 0, already: 0, reviewRequired: true, reason: 'falha_liberacao_automatica' };
+      if (acessos.has('order-9')) return { released: 0, already: 1, reviewRequired: false };
+      acessos.add('order-9');
+      return { released: 1, already: 0, reviewRequired: false };
+    },
+  };
+  const evt9 = { event: 'PAYMENT_RECEIVED', payment: { id: 'pay_9x', value: 28.41, externalReference: 'loja-de-livros-digitais:livro-avulso:order-9' } };
+  const r1 = await processWebhook(evt9, deps2);
+  assert.equal(r1.status, 502); // pede reenvio ao Asaas
+  const r2 = await processWebhook(evt9, deps2);
+  assert.equal(r2.duplicate, true); assert.equal(r2.access_released, true);
+  const r3 = await processWebhook(evt9, deps2);
+  assert.equal(r3.access_released, true); assert.equal(acessos.size, 1); // nunca duplica
+  // Divergência real não pede reenvio (revisão manual)
+  const deps3 = { registerEvent: async () => 'new',
+    confirmPaidOrder: async () => ({ released: 0, already: 0, reviewRequired: true, reason: 'valor_divergente' }) };
+  assert.equal((await processWebhook(evt9, deps3)).status, 200);
+}
+
+// ---- confirmPaidOrder de verdade (fetch falso): pedido lido, pago e liberado ----
+// Regressão: fetchOrder precisa ler sel.rows (supabaseSelect devolve objeto).
+{
+  process.env.SUPABASE_URL = 'https://fake.supabase.co';
+  process.env.SUPABASE_SERVICE_ROLE_KEY = 'fake-service';
+  delete process.env.RESEND_API_KEY; delete process.env.REMINDER_FROM_EMAIL;
+  const order = { id: 'order-1', status: 'aguardando_pagamento', amount: 28.41,
+    email: 'maria@email.com', offer_id: 'livro-avulso', book_id: 1, notes: '' };
+  const inserts = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, opts = {}) => {
+    const u = String(url);
+    const ok = (data, status = 200) => ({ ok: status < 300, status, json: async () => data });
+    if (u.includes('/rest/v1/orders?select=*')) return ok([order]);
+    if (u.includes('/rest/v1/orders?id=eq.')) return ok(null, 204);
+    if (u.includes('/rest/v1/offers?')) return ok([{ id: 'livro-avulso', kind: 'book', collection: null }]);
+    if (u.includes('/rest/v1/books?')) return ok([{ id: 1 }]);
+    if (u.includes('/rest/v1/entitlements')) {
+      const body = JSON.parse(opts.body);
+      if (inserts.some((i) => i.book_id === body.book_id)) return ok({ code: '23505' }, 409);
+      inserts.push(body); return ok(null, 201);
+    }
+    throw new Error('fetch inesperado: ' + u);
+  };
+  try {
+    const r = await confirmPaidOrder('order-1', { amount: 2841, paid_amount: 2841 });
+    assert.equal(r.markedPaid, true); assert.equal(r.released, 1); assert.equal(r.reviewRequired, false);
+    const r2 = await confirmPaidOrder('order-1', { amount: 2841, paid_amount: 2841 });
+    assert.equal(r2.already, 1); assert.equal(inserts.length, 1); // idempotente
+    // Valor divergente não libera
+    const r3 = await confirmPaidOrder('order-1', { amount: 1000, paid_amount: 1000 });
+    assert.equal(r3.reviewRequired, true); assert.equal(r3.reason, 'valor_divergente');
+  } finally { globalThis.fetch = realFetch; }
+}
+console.log('entrega-asaas ok');
