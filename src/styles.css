@@ -3795,3 +3795,126 @@ body{background:var(--quente)}
   .book-buy-box .btn{padding-inline:52px!important}
 }
 .book-hero-info .book-collection{display:block;text-align:center}
+
+/* ===== BOLINHA SEM TOCAR NOS BOTÕES 2026-12-29 (3) =====
+   Pedido do dono após a centralização: a bolinha fechada encostava
+   na pontinha direita do botão azul do hero e passava sobre a
+   extremidade dos botões ao rolar. Correção na raiz, mantendo tudo
+   centralizado: bolinha menor (52px -> 46px, toque confortável),
+   sem o deslocamento antigo para a esquerda, e coluna central um
+   tiquinho mais estreita com margens simétricas suficientes para a
+   bolinha caber só no fundo vazio da margem direita.
+   Conta no celular (390px): bolinha 46px a 10px da borda ocupa até
+   x=334; a coluna central tem no máximo 390-128=262px, centrada,
+   borda direita em x=326 -> folga de 8px, centro delta 0. */
+:root{
+  --chat-fab-size:46px;
+  --chat-safe:calc(var(--chat-fab-size) + 18px);
+  --safe-col:calc(100vw - 136px);
+  --center-safe:min(560px,var(--safe-col));
+  --center-safe-btn:min(420px,var(--safe-col));
+  --center-safe-wide:min(980px,var(--safe-col));
+}
+.chatbot{right:max(14px,env(safe-area-inset-right))!important}
+.chat-fab,.chatbot-fab{width:var(--chat-fab-size)!important;height:var(--chat-fab-size)!important;min-height:var(--chat-fab-size)!important;right:auto!important}
+.chat-fab span{font-size:1.15rem}
+
+/* Coluna central segura: botões, cards e textos curtos centrados
+   com margem simétrica maior que o espaço da bolinha. */
+.hero-ctas{width:var(--center-safe-btn)!important;margin-inline:auto!important}
+.hero-trust{width:var(--center-safe)!important;margin-inline:auto!important}
+.bundle-card,.avulso-card{width:min(760px,var(--safe-col));margin-inline:auto!important}
+.bundle-card .btn,.avulso-card .btn{width:100%!important}
+.delivery-steps{width:var(--center-safe-wide)!important;margin-inline:auto!important}
+.delivery-steps.compact{width:var(--center-safe)!important}
+.quiz-box{width:min(760px,var(--safe-col));margin-inline:auto!important}
+.catalog-tools .search{width:min(720px,var(--safe-col))!important;margin-inline:auto!important}
+.catalog-tools>.btn{width:var(--center-safe-btn)!important;margin-inline:auto!important}
+.section>.fineprint{width:min(760px,var(--safe-col));margin-inline:auto!important}
+.footer p{width:min(760px,var(--safe-col));margin-inline:auto!important}
+.book-buy-box{width:var(--center-safe)!important;margin-inline:auto!important}
+.upsell-grid{width:var(--center-safe-wide);margin-inline:auto}
+.kindle-steps{width:var(--center-safe-wide)!important;margin-inline:auto!important}
+.kindle-ctas{width:var(--center-safe-wide);margin-inline:auto;justify-content:center}
+.review,.review-form{width:min(760px,var(--safe-col));margin-inline:auto!important}
+.preview-section .btn,.book-section .btn,.review-form .btn,.quiz-box .form .btn{width:var(--center-safe-btn)!important;margin-inline:auto!important}
+.preview-grid{width:var(--center-safe-wide);margin-inline:auto}
+.product-details dl{width:min(760px,var(--safe-col));margin-inline:auto!important}
+.social-proof{max-width:min(300px,var(--safe-col))!important}
+.compare-bar,.toast{max-width:var(--safe-col)!important}
+.install-banner{right:calc(var(--chat-safe) + 6px)!important}
+
+@media(max-width:760px){
+  :root{--safe-col:calc(100vw - 128px)}
+  .chatbot{right:max(10px,env(safe-area-inset-right))!important}
+  /* Hero e livro: a coluna inteira entra na largura segura,
+     centrada, para a bolinha nunca passar sobre texto nem botão. */
+  .hero-copy{width:var(--center-safe);margin-inline:auto!important}
+  .hero-visual{width:var(--center-safe);margin-inline:auto!important}
+  .fan-cover.book3d,.hero-v2 .fan-cover{width:clamp(62px,17vw,80px)!important}
+  .fan-link{margin:0 -12px}
+  .book-hero-info{width:var(--center-safe);margin-inline:auto!important}
+  .book-cover-wrap,.gallery-main{width:var(--center-safe);margin-inline:auto!important}
+  .book-section p,.book-section .learn-list{width:var(--center-safe);margin-inline:auto}
+  .flipbook>p{width:var(--center-safe);margin-inline:auto!important}
+  /* Sem o respiro interno antigo: o botão já não fica sob a bolinha. */
+  .hero-ctas .btn,.book-buy-box .btn{padding-inline:18px!important}
+  .book-buy-box{padding:20px 16px!important}
+  .install-banner{left:10px!important;right:calc(var(--chat-safe) + 6px)!important}
+}
+
+/* Bolinha sem tocar — ajustes finos pós-medição 2026-12-29
+   Botões internos ocupam 100% do card seguro (não a largura do
+   card de novo), preço do hero dentro da coluna e bolinha mais
+   encostada na borda para a folga fechar em 8px no celular. */
+.chatbot{right:max(10px,env(safe-area-inset-right))!important}
+.book-buy-box .btn,.book-buy-box .share-store{width:100%!important;box-sizing:border-box}
+.delivery-steps.compact{width:100%!important}
+.quiz-box .form .btn{width:100%!important;box-sizing:border-box}
+.bundle-card .btn,.avulso-card .btn{width:min(420px,100%)!important;margin-inline:auto!important}
+@media(max-width:760px){
+  .chatbot{right:max(6px,env(safe-area-inset-right))!important}
+  .hero-price,.hero-copy h1,.hero-copy .hero-sub,.hero-points,.hero-copy .badge{width:100%!important;max-width:100%!important;box-sizing:border-box}
+}
+@media(max-width:760px){
+  :root{--safe-col:calc(100vw - 136px)}
+  .hero-copy,.hero-visual,.book-hero-info,.book-cover-wrap,.gallery-main{width:var(--center-safe)!important}
+}
+
+/* Bolinha sem tocar — hero compacto e cards do catálogo 2026-12-29
+   A coluna segura deixou os chips um por linha e empurrou o CTA
+   para baixo da primeira tela; chips em 2 colunas centradas e
+   respiros menores trazem preço e botão de volta à vista. */
+.book-card .card-actions{width:var(--center-safe-btn);margin-inline:auto}
+.book-card .card-actions .btn{width:100%!important;box-sizing:border-box}
+@media(max-width:760px){
+  .hero.store-hero.hero-v2{gap:12px!important;padding:18px 18px 24px!important}
+  .hero-copy .badge{font-size:.62rem;padding:6px 10px;letter-spacing:.04em}
+  .hero-copy h1{font-size:1.95rem!important;line-height:1.14;margin:4px auto 6px!important}
+  .hero-copy .hero-sub{font-size:.92rem;line-height:1.45;margin-bottom:10px!important}
+  .hero-points{display:grid!important;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px!important}
+  .hero-points li{padding:7px 6px;font-size:.8rem;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hero-points li:last-child{grid-column:1/-1;width:calc(50% - 3px);margin-inline:auto}
+  .hero-price{margin-bottom:12px!important}
+  .hero-price strong{font-size:1.8rem!important}
+}
+@media(max-width:760px){
+  .hero-points li{font-size:.72rem;padding:7px 4px;letter-spacing:-.01em}
+}
+
+/* Bolinha sem tocar — combinação final 2026-12-29
+   Bolinha 44px (toque mínimo confortável) encostada na borda e
+   coluna central de 270px no celular de 390px: margem simétrica
+   de 60px, borda direita em x=330, bolinha a partir de x=338,
+   folga de 8px sem encolher os botões além do necessário. */
+:root{--chat-fab-size:44px;--chat-safe:calc(var(--chat-fab-size) + 18px)}
+.chatbot{right:max(2px,env(safe-area-inset-right))!important}
+@media(max-width:760px){
+  :root{--safe-col:calc(100vw - 120px)}
+  .chatbot{right:max(-2px,env(safe-area-inset-right))!important}
+  .hero-points li{font-size:.78rem!important;padding:7px 6px!important}
+}
+.chatbot{max-width:none!important;right:max(14px,env(safe-area-inset-right))!important}
+@media(max-width:760px){
+  .chatbot{left:auto!important;right:max(6px,env(safe-area-inset-right))!important}
+}
