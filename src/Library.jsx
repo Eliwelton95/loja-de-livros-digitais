@@ -8,6 +8,7 @@ import {
   fetchReminderPrefs, saveReminderPrefs, enablePushReminders, disablePushReminders, pushSupported,
 } from './lib.js';
 import { normalizeWhatsapp } from './reminders.js';
+import { InternalShell } from './InternalShell.jsx';
 
 const waLink = (t) => `https://wa.me/${catalogo.whatsapp}?text=${encodeURIComponent(t)}`;
 
@@ -96,6 +97,13 @@ function ReminderCard({ email, token }) {
   );
 }
 
+const BIBLIOTECA_SECOES = {
+  inicio: { title: 'Início', subtitle: 'Continue de onde parou' },
+  'meus-livros': { title: 'Meus livros', subtitle: 'Só os livros liberados para você, por coleção' },
+  catalogo: { title: 'Catálogo da loja', subtitle: 'Conheça os próximos livros da sua trilha' },
+  ajuda: { title: 'Ajuda e acesso', subtitle: 'Como seu livro chega e como entrar' },
+};
+
 export function Biblioteca() {
   const { session, setSession, email, setEmail } = useCustomer();
   const [input, setInput] = useState('');
@@ -103,8 +111,10 @@ export function Biblioteca() {
   const [entitlements, setEntitlements] = useState([]);
   const [progress, setProgress] = useState([]);
   const [erro, setErro] = useState('');
-  const [buscaBib,setBuscaBib]=useState('');
-  const [ordemBib,setOrdemBib]=useState('continuar');
+  const [buscaBib, setBuscaBib] = useState('');
+  const [ordemBib, setOrdemBib] = useState('continuar');
+  const hashInicial = typeof window !== 'undefined' ? window.location.hash.replace('#', '') : '';
+  const [secao, setSecao] = useState(BIBLIOTECA_SECOES[hashInicial] ? hashInicial : 'inicio');
 
   const logado = Boolean(email);
   useEffect(() => {
@@ -113,10 +123,7 @@ export function Biblioteca() {
     fetchMyProgress(email, session?.access_token).then(setProgress);
   }, [logado, email]); // eslint-disable-line
 
-  const ids = useMemo(() => {
-    const s = entitledBookIds(entitlements, catalogo.books);
-    return s;
-  }, [entitlements, logado]);
+  const ids = useMemo(() => entitledBookIds(entitlements, catalogo.books), [entitlements, logado]); // eslint-disable-line
   const meus = catalogo.books.filter((b) => ids.has(b.id));
   const prog = (id) => progress.find((p) => p.book_id === id);
   const continuar = [...meus].filter((b)=>(prog(b.id)?.percent||0)>0&&(prog(b.id)?.percent||0)<100)
@@ -129,6 +136,14 @@ export function Biblioteca() {
     if(ordemBib==='colecao')return [...lista].sort((a,b)=>a.collection_name.localeCompare(b.collection_name,'pt-BR')||a.id-b.id);
     return lista;
   },[meus,buscaBib,ordemBib,progress]); // eslint-disable-line
+  const gruposMeus = useMemo(() => {
+    const grupos = new Map();
+    meusFiltrados.forEach((b) => {
+      if (!grupos.has(b.collection_name)) grupos.set(b.collection_name, []);
+      grupos.get(b.collection_name).push(b);
+    });
+    return [...grupos.entries()];
+  }, [meusFiltrados]);
   const faltam = recommendBooks(catalogo.books,meus.map((b)=>b.id),{limit:4,excludeIds:meus.map((b)=>b.id)});
   const paginasMeus = meus.reduce((a,b)=>a+Number(b.pages||0),0);
 
@@ -144,19 +159,64 @@ export function Biblioteca() {
     }
   };
   const sair = () => { clearCustomerSession(); setSession(null); setEmail(''); setEntitlements([]); };
+  const irPara = (id) => {
+    setSecao(id);
+    try { window.history.replaceState(null, '', `#${id}`); } catch { /* sem hash, sem problema */ }
+    window.scrollTo({ top: 0 });
+  };
+
+  const grupos = [{
+    label: 'Minha Biblioteca',
+    items: [
+      { id: 'inicio', label: 'Início', icon: '🏠' },
+      { id: 'meus-livros', label: 'Meus livros', icon: '📚', badge: logado ? meus.length : 0 },
+      { id: 'catalogo', label: 'Catálogo da loja', icon: '🛍️' },
+      { id: 'ajuda', label: 'Ajuda e acesso', icon: '❓' },
+    ],
+  }];
+  const atual = BIBLIOTECA_SECOES[secao];
+
+  const cartaoLivro = (b) => (
+    <article key={b.id} className="card book-card internal-book-card">
+      <BookCover book={b} className="book3d-card" alt={`Capa de ${b.title}`} />
+      <div className="book-info">
+        <span className="book-collection">{b.collection_name}</span>
+        <h3>{b.title}</h3>
+        <p className="book-meta">Vol. {b.id} · {b.pages} páginas</p>
+        {prog(b.id) && <div className="quiz-progress"><div style={{ width: `${prog(b.id).percent || 0}%` }} /></div>}
+        <a className="btn btn-gold" href={`/ler/${b.id}`}>{prog(b.id) ? `Continuar lendo (${prog(b.id).percent || 0}%)` : '📖 Ler agora'}</a>
+      </div>
+    </article>
+  );
+
+  const vazio = (
+    <div className="internal-empty">
+      <span className="internal-empty-icon" aria-hidden="true">📚</span>
+      <h3>Nenhum livro liberado ainda</h3>
+      <p>Assim que o pagamento confirma, o livro comprado aparece aqui sozinho, no e-mail da compra — sem baixar arquivo, você lê dentro do app.</p>
+      <ol className="internal-steps">
+        <li><b>1.</b> Escolha e pague na loja (Pix, cartão ou boleto).</li>
+        <li><b>2.</b> A confirmação libera o acesso no seu e-mail. Boleto: 1 a 2 dias úteis.</li>
+        <li><b>3.</b> Entre aqui com o mesmo e-mail e toque em “Ler agora”.</li>
+      </ol>
+      <p>Já comprou e não apareceu? Confira se entrou com o mesmo e-mail da compra.</p>
+      <div className="internal-empty-actions">
+        <button type="button" className="btn btn-gold" onClick={() => irPara('catalogo')}>Ver o catálogo</button>
+        <a className="btn btn-whats" href={waLink('Olá! Comprei um livro na LOJA DE LIVROS DIGITAIS e quero ajuda para acessar minha biblioteca.')} target="_blank" rel="noreferrer">💬 Falar no WhatsApp</a>
+      </div>
+    </div>
+  );
 
   return (
-    <div className="page">
-      <header className="topbar">
-        <a className="brand" href="/"><img draggable={false} width="1000" height="320" loading="eager" decoding="async" src="/logo-appfacil-livros.png" alt="LOJA DE LIVROS DIGITAIS" /></a>
-        <nav><a className="btn btn-ghost btn-small" href="/">Ver catálogo</a>
-          {logado && <button className="btn btn-ghost btn-small" onClick={sair}>Sair</button>}</nav>
-      </header>
-      <section className="section">
-        <p className="badge">Área do cliente</p>
-        <h2>📚 Minha Biblioteca</h2>
-        {!logado ? (
-          <div className="quiz-box">
+    <InternalShell area="Área do cliente" title={logado ? atual.title : 'Minha Biblioteca'}
+      subtitle={logado ? atual.subtitle : 'Entre com o e-mail da compra'}
+      email={logado ? email : ''} groups={grupos} active={secao}
+      onNavigate={irPara} onSignOut={logado ? sair : null}>
+      {!logado ? (
+        <div className="internal-login">
+          <div className="quiz-box internal-login-box">
+            <p className="badge">Área do cliente</p>
+            <h2>📚 Minha Biblioteca</h2>
             <p className="section-sub">Entre com <strong>o mesmo e-mail usado na compra</strong>. Enviamos um link de acesso — sem senha e sem baixar arquivo: você lê aqui dentro, no celular ou computador. Se o link não chegar, confira a caixa de spam/lixo eletrônico.</p>
             <form onSubmit={entrar} className="form">
               <label>Seu e-mail
@@ -167,66 +227,121 @@ export function Biblioteca() {
             {msg && <p className="notice">{msg}</p>}
             {!supabaseConfigured && <p className="fineprint">⚠️ O Supabase ainda não foi conectado neste endereço, então a biblioteca fica fechada por segurança. Configure as variáveis e publique de novo.</p>}
           </div>
-        ) : (
-          <>
-            <p className="section-sub">Olá, <strong>{email}</strong> — estes são os livros liberados para você. Toque em “Ler agora” e continue de onde parou.</p>
-            {msg && <p className="notice">{msg}</p>}
-            {erro && <div className="notice notice-erro"><p>{erro}</p><button className="btn btn-gold" onClick={sair}>Entrar de novo com meu e-mail</button></div>}
-            <ReminderCard email={email} token={session?.access_token} />
-            {meus.length === 0 ? (
-              <div className="quiz-box">
-                <h3>Nenhum livro liberado ainda</h3>
-                <p className="section-sub">Se você já comprou, confira se entrou com o mesmo e-mail da compra. Pagou no boleto? O acesso libera só após a compensação do banco, em 1 a 2 dias úteis. Se ainda não comprou, escolha no catálogo ou chame no WhatsApp.</p>
-                <a className="btn btn-gold" href={waLink('Olá! Quero comprar um livro na LOJA DE LIVROS DIGITAIS e ler na Minha Biblioteca.')} target="_blank" rel="noreferrer">💬 Falar no WhatsApp</a>
-              </div>
-            ) : (
+          <div className="internal-login-help">
+            <h3>Como seu livro chega</h3>
+            <ol className="internal-steps">
+              <li><b>1.</b> Você compra na loja com seu e-mail.</li>
+              <li><b>2.</b> O pagamento confirmado libera o livro neste e-mail.</li>
+              <li><b>3.</b> Você pede o link acima, toca nele e lê aqui dentro.</li>
+            </ol>
+          </div>
+        </div>
+      ) : (
+        <>
+          {msg && <p className="notice">{msg}</p>}
+          {erro && <div className="notice notice-erro"><p>{erro}</p><button className="btn btn-gold" onClick={sair}>Entrar de novo com meu e-mail</button></div>}
+
+          {secao === 'inicio' && (
+            <>
+              <p className="internal-greeting">Olá, <strong>{email}</strong> — estes são os livros liberados para você.</p>
+              {meus.length === 0 ? vazio : (
+                <>
+                  <div className="library-dashboard">
+                    <article><strong>{meus.length}</strong><span>{meus.length===1?'livro liberado':'livros liberados'}</span></article>
+                    <article><strong>{paginasMeus.toLocaleString('pt-BR')}</strong><span>páginas na sua biblioteca</span></article>
+                    <article><strong>{progress.filter((x)=>(x.percent||0)>=100).length}</strong><span>leituras concluídas</span></article>
+                    {continuar&&<a className="library-continue" href={'/ler/'+continuar.id}>
+                      <BookCover book={continuar} className="book3d-library-continue" alt="" />
+                      <span><small>{prog(continuar.id)?'Continue de onde parou':'Comece por aqui'}</small><strong>{continuar.title}</strong>
+                      <em>{prog(continuar.id)?(prog(continuar.id).percent||0)+'% lido · ':''}{readingEstimate(continuar.pages)}</em></span>
+                      <b>Ler →</b></a>}
+                  </div>
+                  <div className="internal-section-head">
+                    <h2>Seus livros</h2>
+                    <button type="button" className="btn btn-ghost btn-small" onClick={() => irPara('meus-livros')}>Ver todos por coleção →</button>
+                  </div>
+                  <div className="grid grid-books">{meus.slice(0, 4).map(cartaoLivro)}</div>
+                </>
+              )}
+              <ReminderCard email={email} token={session?.access_token} />
+            </>
+          )}
+
+          {secao === 'meus-livros' && (
+            meus.length === 0 ? vazio : (
               <>
-              <div className="library-dashboard">
-                <article><strong>{meus.length}</strong><span>{meus.length===1?'livro liberado':'livros liberados'}</span></article>
-                <article><strong>{paginasMeus.toLocaleString('pt-BR')}</strong><span>páginas na sua biblioteca</span></article>
-                <article><strong>{progress.filter((x)=>(x.percent||0)>=100).length}</strong><span>leituras concluídas</span></article>
-                {continuar&&<a className="library-continue" href={'/ler/'+continuar.id}>
-                  <BookCover book={continuar} className="book3d-library-continue" alt="" />
-                  <span><small>{prog(continuar.id)?'Continue de onde parou':'Comece por aqui'}</small><strong>{continuar.title}</strong>
-                  <em>{prog(continuar.id)?(prog(continuar.id).percent||0)+'% lido · ':''}{readingEstimate(continuar.pages)}</em></span>
-                  <b>Ler →</b></a>}
-              </div>
-              <div className="library-tools">
-                <input type="search" value={buscaBib} onChange={(e)=>setBuscaBib(e.target.value)} placeholder="🔎 Buscar na minha biblioteca..." aria-label="Buscar na minha biblioteca" />
-                <label>Ordenar <select value={ordemBib} onChange={(e)=>setOrdemBib(e.target.value)} aria-label="Ordenar minha biblioteca">
-                  <option value="continuar">Ordem da série</option><option value="progresso">Mais avançados</option>
-                  <option value="titulo">Título A–Z</option><option value="colecao">Coleção</option></select></label>
-              </div>
-              {meusFiltrados.length===0&&<p className="notice">Nenhum livro da sua biblioteca combina com essa busca.</p>}
-              <div className="grid grid-books">
-                {meusFiltrados.map((b) => (
-                  <article key={b.id} className="card book-card">
-                    <BookCover book={b} className="book3d-card" alt={`Capa de ${b.title}`} />
-                    <div className="book-info">
-                      <span className="book-collection">{b.collection_name}</span>
-                      <h3>{b.title}</h3>
-                      <p className="book-meta">Vol. {b.id} · {b.pages} páginas</p>
-                      {prog(b.id) && <div className="quiz-progress"><div style={{ width: `${prog(b.id).percent || 0}%` }} /></div>}
-                      <a className="btn btn-gold" href={`/ler/${b.id}`}>{prog(b.id) ? `Continuar lendo (${prog(b.id).percent || 0}%)` : '📖 Ler agora'}</a>
-                    </div>
-                  </article>
+                <div className="library-tools">
+                  <input type="search" value={buscaBib} onChange={(e)=>setBuscaBib(e.target.value)} placeholder="🔎 Buscar na minha biblioteca..." aria-label="Buscar na minha biblioteca" />
+                  <label>Ordenar <select value={ordemBib} onChange={(e)=>setOrdemBib(e.target.value)} aria-label="Ordenar minha biblioteca">
+                    <option value="continuar">Ordem da série</option><option value="progresso">Mais avançados</option>
+                    <option value="titulo">Título A–Z</option><option value="colecao">Coleção</option></select></label>
+                </div>
+                {meusFiltrados.length===0&&<p className="notice">Nenhum livro da sua biblioteca combina com essa busca.</p>}
+                {gruposMeus.map(([colecao, livros]) => (
+                  <section key={colecao} className="internal-collection">
+                    <div className="internal-section-head"><h2>{colecao}</h2><span>{livros.length} {livros.length===1?'livro':'livros'}</span></div>
+                    <div className="grid grid-books">{livros.map(cartaoLivro)}</div>
+                  </section>
                 ))}
+              </>
+            )
+          )}
+
+          {secao === 'catalogo' && (
+            <>
+              <p className="internal-greeting">São <strong>{catalogo.books.length} livros</strong> em {catalogo.collections.length} coleções, com prévia gratuita antes de comprar. O que você comprar entra direto em “Meus livros”.</p>
+              <div className="internal-collections">
+                {catalogo.collections.map((c) => (
+                  <a key={c.id} className="internal-collection-card" href={`/?cat=${c.id}#catalogo`}>
+                    <span aria-hidden="true">{c.icone}</span>
+                    <strong>{c.nome}</strong>
+                    <small>{catalogo.books.filter((b)=>b.collection===c.id).length} livros · ver na loja →</small>
+                  </a>
+                ))}
+                <a className="internal-collection-card destaque" href="/#catalogo">
+                  <span aria-hidden="true">📚</span>
+                  <strong>Catálogo completo</strong>
+                  <small>Todos os {catalogo.books.length} livros · ver na loja →</small>
+                </a>
               </div>
               {faltam.length>0&&meus.length<catalogo.books.length&&<section className="library-next">
                 <h3>Complete sua trilha</h3>
                 <p className="section-sub">Livros que conversam com os que você já tem — com prévia gratuita antes de comprar.</p>
-                <div className="grid grid-books">{faltam.map((b)=><article key={b.id} className="card book-card">
+                <div className="grid grid-books">{faltam.map((b)=><article key={b.id} className="card book-card internal-book-card">
                   <a className="book-card-link" href={'/livro/'+b.id}><BookCover book={b} className="book3d-card" alt={'Capa de '+b.title} />
                   <div className="book-info"><span className="book-collection">{b.collection_name}</span><h3>{b.title}</h3>
                   <p className="book-meta">Vol. {b.id} · {b.pages} páginas</p><p className="book-price">R$ {Number(b.price).toFixed(2).replace('.',',')}</p>
                   <span className="honest-badge">👀 Prévia gratuita</span></div></a></article>)}</div>
               </section>}
-              </>
-            )}
-          </>
-        )}
-      </section>
-    </div>
+            </>
+          )}
+
+          {secao === 'ajuda' && (
+            <div className="internal-help">
+              <article className="card">
+                <h3>🔑 Como o acesso é liberado</h3>
+                <ol className="internal-steps">
+                  <li><b>1.</b> Você compra informando seu e-mail no checkout.</li>
+                  <li><b>2.</b> Pix e cartão liberam assim que o pagamento confirma; boleto, após a compensação do banco (1 a 2 dias úteis).</li>
+                  <li><b>3.</b> O livro aparece em “Meus livros”, neste mesmo e-mail: <strong>{email}</strong>.</li>
+                  <li><b>4.</b> Para entrar, peça o link de acesso — sem senha. Confira a caixa de spam se não chegar.</li>
+                </ol>
+              </article>
+              <article className="card">
+                <h3>📖 Como ler</h3>
+                <p>Toque em “Ler agora” no livro. A leitura fica dentro do app, no celular ou computador, e o progresso é salvo sozinho — você continua de onde parou. Nenhum arquivo é enviado: é assim que seu acesso fica protegido e sempre atualizado.</p>
+              </article>
+              <article className="card">
+                <h3>❓ Comprou e não apareceu?</h3>
+                <p>Confira se entrou com o mesmo e-mail da compra e se o boleto já compensou. Se ainda assim não aparecer, chame no WhatsApp com o e-mail da compra que a gente libera para você.</p>
+                <a className="btn btn-whats" href={waLink(`Olá! Comprei um livro e quero ajuda para acessar minha biblioteca. Meu e-mail: ${email}`)} target="_blank" rel="noreferrer">💬 Pedir ajuda no WhatsApp</a>
+              </article>
+              <ReminderCard email={email} token={session?.access_token} />
+            </div>
+          )}
+        </>
+      )}
+    </InternalShell>
   );
 }
 

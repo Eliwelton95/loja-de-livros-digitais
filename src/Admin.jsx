@@ -8,6 +8,7 @@ import {
   adminSelect, adminCount, adminPatch, adminInsert, adminDelete, uuid, downloadCSV,
   getCachedStoreSettings, fetchStoreSettings, saveStoreSettings,
 } from './lib.js';
+import { InternalShell } from './InternalShell.jsx';
 
 // Painel completo de gestão LOJA DE LIVROS DIGITAIS (/admin).
 // Com Supabase conectado + usuário em app_admins: tudo salva no banco e a loja
@@ -585,29 +586,60 @@ export default function Admin() {
     );
   }
 
-  const MAIS = [
-    ['pdfs', 'Livros em PDF'], ['ofertas', 'Ofertas/Preços'], ['leads', 'Leads/Chat'],
-    ['lembretes', 'Lembretes'], ['bi', 'BI Executivo'], ['relatorios', 'Relatórios'],
-    ['auditoria', 'Auditoria'], ['avaliacoes', 'Avaliações'], ['config', 'Configurações'],
+  const pagosSemAcesso = dados
+    ? dados.orders.filter((o) => categoriaPedido(o, dados.entitlements || [], dados.offers, dados.books) === 'pago_sem_acesso')
+    : [];
+  const SECOES_ADMIN = {
+    dashboard: ['Visão geral', 'Como a loja está hoje'],
+    pedidos: ['Pedidos', 'Quem comprou, quem falta pagar e quem falta liberar'],
+    liberacoes: ['Liberações e acessos', 'Livro de quem pagou, liberado no e-mail certo'],
+    clientes: ['Clientes', 'Quem já passou pela loja'],
+    livros: ['Livros e produtos', 'Os 51 livros, com capas, por coleção'],
+    pdfs: ['Livros em PDF', 'PDF interno do autor, por coleção'],
+    ofertas: ['Ofertas e preços', 'Preço de livro, coleção e catálogo'],
+    leads: ['Leads, quiz e chat', 'Quem demonstrou interesse e conversou'],
+    avaliacoes: ['Avaliações', 'Só avaliação aprovada aparece na loja'],
+    lembretes: ['Lembretes de leitura', 'Empurrãozinho para o cliente voltar a ler'],
+    bi: ['BI Executivo', 'Números reais da loja, sem invenção'],
+    relatorios: ['Relatórios', 'Exportar e conferir os números'],
+    auditoria: ['Auditoria', 'Histórico de ações no banco'],
+    config: ['Configurações', 'WhatsApp, textos e acesso do autor'],
+  };
+  const gruposAdmin = [
+    { label: 'Operação', items: [
+      { id: 'dashboard', label: 'Visão geral', icon: '🏠' },
+      { id: 'pedidos', label: 'Pedidos', icon: '🛒' },
+      { id: 'liberacoes', label: 'Liberações e acessos', icon: '🔑', badge: pagosSemAcesso.length },
+      { id: 'clientes', label: 'Clientes', icon: '🧑' },
+    ] },
+    { label: 'Catálogo', items: [
+      { id: 'livros', label: 'Livros e produtos', icon: '📚' },
+      { id: 'pdfs', label: 'Livros em PDF', icon: '📄' },
+      { id: 'ofertas', label: 'Ofertas e preços', icon: '🏷️' },
+    ] },
+    { label: 'Relacionamento', items: [
+      { id: 'leads', label: 'Leads, quiz e chat', icon: '💬' },
+      { id: 'avaliacoes', label: 'Avaliações', icon: '⭐' },
+      { id: 'lembretes', label: 'Lembretes de leitura', icon: '🔔' },
+    ] },
+    { label: 'Gestão', items: [
+      { id: 'bi', label: 'BI Executivo', icon: '📊' },
+      { id: 'relatorios', label: 'Relatórios', icon: '🧾' },
+      { id: 'auditoria', label: 'Auditoria', icon: '🛡️' },
+      { id: 'config', label: 'Configurações', icon: '⚙️' },
+    ] },
   ];
-  const NAV = [['dashboard', 'Início'], ['pedidos', 'Pedidos'], ['livros', 'Livros'], ['clientes', 'Clientes'], ['mais', 'Mais']];
-  const emMais = MAIS.some(([id]) => id === aba);
+  const [tituloSecao, subtituloSecao] = SECOES_ADMIN[aba] || SECOES_ADMIN.dashboard;
   const hoje = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const irParaSecao = (id) => { setAba(id); window.scrollTo({ top: 0 }); };
 
   return (
-    <div className="page admin-page admin-shell">
-      <header className="admin-head">
-        <div className="admin-head-txt">
-          <strong>Loja de Livros Digitais</strong>
-          <span>{hoje}{modoLocal ? ' · modo local' : ''}</span>
-        </div>
-        <div className="admin-head-actions">
-          <button className="admin-head-btn" onClick={atualizar} aria-label="Atualizar dados">Atualizar</button>
-          <a className="admin-head-btn" href="/">Ver loja</a>
-        </div>
-      </header>
-
-      <section className="section admin-section">
+    <InternalShell area="Ambiente do autor" title={tituloSecao}
+      subtitle={`${subtituloSecao} · ${hoje}${modoLocal ? ' · modo local' : ''}`}
+      email={session?.user?.email || ''} groups={gruposAdmin} active={aba}
+      onNavigate={irParaSecao} onSignOut={sair}
+      topExtra={<button type="button" className="internal-top-link" onClick={atualizar} aria-label="Atualizar dados">↻ Atualizar</button>}>
+      <div className="admin-page admin-shell-content">
         {modoLocal && (
           <div className="notice">
             ⚠️ <strong>Modo local:</strong> o Supabase não está conectado neste ambiente. Você pode
@@ -621,79 +653,61 @@ export default function Admin() {
         {aviso && <div className="toast" role="status">{aviso}</div>}
 
         {dados && (
-          <div className="admin-layout">
-            <nav className="admin-bottom-nav" aria-label="Navegação do painel">
-              {NAV.map(([id, label]) => {
-                const ativo = id === 'mais' ? emMais : aba === id;
-                return (
-                  <button key={id} className={ativo ? 'admin-bottom-btn active' : 'admin-bottom-btn'}
-                          onClick={() => setAba(id)} aria-current={ativo ? 'page' : undefined}>
-                    <span className="admin-bottom-icon" aria-hidden="true">{ICONES_NAV[id]}</span>{label}
-                  </button>
-                );
-              })}
-            </nav>
-            <div className="admin-content">
-              {aba === 'mais' && (
-                <div className="admin-mais">
-                  {MAIS.map(([id, label]) => (
-                    <button key={id} className="admin-mais-item" onClick={() => setAba(id)}>{label}<span aria-hidden="true">›</span></button>
-                  ))}
-                  {!modoLocal && <button className="admin-mais-item admin-mais-sair" onClick={sair}>Sair</button>}
-                </div>
-              )}
-              {aba === 'dashboard' && <Dashboard dados={dados} clientes={clientes} irPara={setAba} irParaPedidos={irParaPedidos} liberarDoPedido={liberarDoPedido} />}
-              {aba === 'bi' && <BiExecutivo dados={dados} modoLocal={modoLocal} />}
-              {aba === 'livros' && (
-                <Livros books={dados.books} modoLocal={modoLocal} dizer={dizer}
-                        salvar={(id, patch) => salvarRegistro('books', id, patch, 'books')}
-                        criar={(row) => criarRegistro('books', row, 'books')}
-                        excluir={(id) => excluirRegistro('books', id, 'books')}
-                        verificarExclusao={verificarExclusaoLivro} />
-              )}
-              {aba === 'pdfs' && <LivrosPdf books={dados.books} session={session} modoLocal={modoLocal} dizer={dizer} />}
-              {aba === 'ofertas' && (
-                <Ofertas offers={dados.offers} modoLocal={modoLocal} dizer={dizer}
-                         salvar={(id, patch) => salvarRegistro('offers', id, patch, 'offers')}
-                         criar={(row) => criarRegistro('offers', row, 'offers')}
-                         excluir={(id) => excluirRegistro('offers', id, 'offers')} />
-              )}
-              {aba === 'pedidos' && (
-                <Pedidos key={pedidosVisao.nonce} orders={dados.orders} offers={dados.offers} books={dados.books}
-                                 entitlements={dados.entitlements || []} visaoInicial={pedidosVisao.visao}
-                                 mudarStatus={mudarStatus} liberarDoPedido={liberarDoPedido} />
-              )}
-              {aba === 'clientes' && (
-                <ClientesAcessos clientes={clientes} books={dados.books}
-                                 entitlements={dados.entitlements || []}
-                                 onLiberar={liberarAcesso} onAlternar={alternarAcesso} />
-              )}
-              {aba === 'leads' && <LeadsQuiz leads={dados.leads} quiz={dados.quiz} chat={dados.chat || []} />}
-              {aba === 'lembretes' && <Lembretes dados={dados} modoLocal={modoLocal} dizer={dizer}
-                                 adminToken={modoLocal ? null : session?.access_token}
-                                 criar={(row) => criarRegistro('reading_reminder_campaigns', row, 'reminderCampaigns')}
-                                 salvar={(id, patch) => salvarRegistro('reading_reminder_campaigns', id, patch, 'reminderCampaigns')} />}
-              {aba === 'relatorios' && <Relatorios dados={dados} clientes={clientes} />}
-              {aba === 'auditoria' && <Auditoria audit={dados.audit || []} fonte={dados.auditFonte} />}
-              {aba === 'avaliacoes' && <AvaliacoesAdmin session={session} dizer={dizer} />}
-              {aba === 'config' && (
-                <Configuracoes settings={dados.settings || {}} fonte={dados.settingsFonte}
-                               modoLocal={modoLocal} dizer={dizer}
-                               adminEmail={session?.user?.email || ''} adminToken={modoLocal ? null : session?.access_token}
-                               salvar={async (settings) => {
-                                 const onde = await saveStoreSettings(settings, modoLocal ? null : session.access_token);
-                                 setDados((d) => ({ ...d, settings, settingsFonte: onde === 'supabase' ? 'supabase' : d.settingsFonte }));
-                                 return onde;
-                               }} />
-              )}
-            </div>
+          <div className="admin-content">
+            {aba === 'dashboard' && <Dashboard dados={dados} clientes={clientes} irPara={irParaSecao} irParaPedidos={irParaPedidos} liberarDoPedido={liberarDoPedido} />}
+            {aba === 'bi' && <BiExecutivo dados={dados} modoLocal={modoLocal} />}
+            {aba === 'livros' && (
+              <Livros books={dados.books} modoLocal={modoLocal} dizer={dizer}
+                      salvar={(id, patch) => salvarRegistro('books', id, patch, 'books')}
+                      criar={(row) => criarRegistro('books', row, 'books')}
+                      excluir={(id) => excluirRegistro('books', id, 'books')}
+                      verificarExclusao={verificarExclusaoLivro} />
+            )}
+            {aba === 'pdfs' && <LivrosPdf books={dados.books} session={session} modoLocal={modoLocal} dizer={dizer} />}
+            {aba === 'ofertas' && (
+              <Ofertas offers={dados.offers} modoLocal={modoLocal} dizer={dizer}
+                       salvar={(id, patch) => salvarRegistro('offers', id, patch, 'offers')}
+                       criar={(row) => criarRegistro('offers', row, 'offers')}
+                       excluir={(id) => excluirRegistro('offers', id, 'offers')} />
+            )}
+            {aba === 'pedidos' && (
+              <Pedidos key={pedidosVisao.nonce} orders={dados.orders} offers={dados.offers} books={dados.books}
+                               entitlements={dados.entitlements || []} visaoInicial={pedidosVisao.visao}
+                               mudarStatus={mudarStatus} liberarDoPedido={liberarDoPedido} />
+            )}
+            {aba === 'liberacoes' && (
+              <Liberacoes orders={dados.orders} offers={dados.offers} books={dados.books}
+                          entitlements={dados.entitlements || []}
+                          liberarDoPedido={liberarDoPedido}
+                          onLiberar={liberarAcesso} onAlternar={alternarAcesso} />
+            )}
+            {aba === 'clientes' && (
+              <Clientes clientes={clientes} entitlements={dados.entitlements || []} />
+            )}
+            {aba === 'leads' && <LeadsQuiz leads={dados.leads} quiz={dados.quiz} chat={dados.chat || []} />}
+            {aba === 'lembretes' && <Lembretes dados={dados} modoLocal={modoLocal} dizer={dizer}
+                               adminToken={modoLocal ? null : session?.access_token}
+                               criar={(row) => criarRegistro('reading_reminder_campaigns', row, 'reminderCampaigns')}
+                               salvar={(id, patch) => salvarRegistro('reading_reminder_campaigns', id, patch, 'reminderCampaigns')} />}
+            {aba === 'relatorios' && <Relatorios dados={dados} clientes={clientes} />}
+            {aba === 'auditoria' && <Auditoria audit={dados.audit || []} fonte={dados.auditFonte} />}
+            {aba === 'avaliacoes' && <AvaliacoesAdmin session={session} dizer={dizer} />}
+            {aba === 'config' && (
+              <Configuracoes settings={dados.settings || {}} fonte={dados.settingsFonte}
+                             modoLocal={modoLocal} dizer={dizer}
+                             adminEmail={session?.user?.email || ''} adminToken={modoLocal ? null : session?.access_token}
+                             salvar={async (settings) => {
+                               const onde = await saveStoreSettings(settings, modoLocal ? null : session.access_token);
+                               setDados((d) => ({ ...d, settings, settingsFonte: onde === 'supabase' ? 'supabase' : d.settingsFonte }));
+                               return onde;
+                             }} />
+            )}
           </div>
         )}
-      </section>
-    </div>
+      </div>
+    </InternalShell>
   );
 }
-
 
 
 function AvaliacoesAdmin({ session, dizer }) {
@@ -722,14 +736,6 @@ function AvaliacoesAdmin({ session, dizer }) {
 }
 
 // ================= Auditoria =================
-
-const ICONES_NAV = {
-  dashboard: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>),
-  pedidos: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 7H6"/></svg>),
-  livros: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>),
-  clientes: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>),
-  mais: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>),
-};
 
 function Auditoria({ audit, fonte }) {
   const [tabela, setTabela] = useState('todas');
@@ -872,7 +878,7 @@ function Dashboard({ dados, clientes, irPara, irParaPedidos, liberarDoPedido }) 
         <ul className="admin-lista-simples">
           <li><button onClick={() => irPara('livros')}>Livros ativos<strong>{livrosAtivos}/{dados.books.length}</strong></button></li>
           <li><button onClick={() => irPara('clientes')}>Clientes<strong>{clientes.length}</strong></button></li>
-          <li><button onClick={() => irPara('clientes')}>Acessos ativos<strong>{acessosAtivos}</strong></button></li>
+          <li><button onClick={() => irPara('liberacoes')}>Acessos ativos<strong>{acessosAtivos}</strong></button></li>
           <li><button onClick={() => irPara('leads')}>Leads<strong>{dados.leads.length}</strong></button></li>
           <li><button onClick={() => irPara('leads')}>Quiz e chat<strong>{dados.quiz.length} · {new Set((dados.chat || []).map((m) => m.session_id)).size}</strong></button></li>
         </ul>
@@ -1931,11 +1937,15 @@ function Pedidos({ orders, offers = [], books = [], entitlements = [], visaoInic
   );
 }
 
-// ================= Clientes / Acessos =================
-function ClientesAcessos({ clientes, books, entitlements, onLiberar, onAlternar }) {
+// ================= Liberações / Acessos =================
+// Seção de primeira classe: quem pagou e ainda não tem o livro fica no topo,
+// com liberação em 1 clique. Abaixo, liberar na mão (livro/coleção/catálogo)
+// e a lista de acessos com busca por e-mail, selo automático/manual e revogar.
+function Liberacoes({ orders = [], offers = [], books, entitlements, liberarDoPedido, onLiberar, onAlternar }) {
   const [email, setEmail] = useState('');
   const [confirmando, setConfirmando] = useState(null);
   const [liberando, setLiberando] = useState(false);
+  const [liberandoPedido, setLiberandoPedido] = useState(null);
   const [scope, setScope] = useState('book');
   const [bookId, setBookId] = useState(books[0]?.id || 1);
   const [collection, setCollection] = useState(catalogo.collections[0].id);
@@ -1943,13 +1953,74 @@ function ClientesAcessos({ clientes, books, entitlements, onLiberar, onAlternar 
   const rotulo = (e) => e.scope === 'catalog' ? 'Catálogo completo'
     : e.scope === 'collection' ? 'Coleção: ' + colecaoNome(e.collection)
     : 'Livro: ' + (books.find((b) => b.id === e.book_id)?.title || ('Vol. ' + e.book_id));
-  const clientesFiltrados = clientes.filter((c) =>
-    (c.nome + ' ' + c.email).toLowerCase().includes(busca.trim().toLowerCase()));
+  const livroSel = books.find((b) => Number(b.id) === Number(bookId)) || catalogo.books.find((b) => Number(b.id) === Number(bookId));
+  const capasColecao = catalogo.books.filter((b) => b.collection === collection).slice(0, 5);
+  const termo = busca.trim().toLowerCase();
+  const fila = orders.filter((o) => categoriaPedido(o, entitlements, offers, books) === 'pago_sem_acesso')
+    .filter((o) => !termo || `${o.customer_name || ''} ${o.email || ''}`.toLowerCase().includes(termo));
+  const acessosFiltrados = entitlements.filter((e) => !termo
+    || `${e.user_email || ''} ${rotulo(e)}`.toLowerCase().includes(termo));
+  const ofertaTitulo = (order) => {
+    const offer = offers.find((o) => o.id === order.offer_id)
+      || catalogo.offers.find((o) => o.id === order.offer_id);
+    if (order.offer_id === 'carrinho') return 'Carrinho de livros';
+    const base = offer?.title || order.offer_id || 'Pedido';
+    if (!order.book_id) return base;
+    const livro = books.find((b) => Number(b.id) === Number(order.book_id))
+      || catalogo.books.find((b) => Number(b.id) === Number(order.book_id));
+    return livro ? `${base} · Vol. ${livro.id} — ${livro.title}` : `${base} (vol. ${order.book_id})`;
+  };
+  const capaDoPedido = (order) => (order.book_id
+    ? books.find((b) => Number(b.id) === Number(order.book_id))
+      || catalogo.books.find((b) => Number(b.id) === Number(order.book_id))
+    : null);
+
   return (
     <>
+      <section className={`card internal-release-queue ${fila.length ? 'tem-fila' : ''}`} aria-label="Pagos sem acesso">
+        <div className="internal-section-head">
+          <h3>🔑 Pagos sem acesso {fila.length > 0 && <span className="internal-nav-badge">{fila.length}</span>}</h3>
+          <span>prioridade máxima</span>
+        </div>
+        <p className="fineprint">Quem pagou e o livro ainda não entrou na biblioteca. Normalmente o Asaas libera sozinho; se alguém cair aqui, um clique resolve — o acesso nasce no e-mail da compra.</p>
+        {fila.length === 0 ? (
+          <p className="internal-release-ok">✅ Ninguém esperando: todo pedido pago está com o acesso liberado.</p>
+        ) : (
+          <div className="admin-order-cards">
+            {fila.map((o) => {
+              const capa = capaDoPedido(o);
+              const revisao = revisaoManualPedido(o);
+              return (
+                <article key={o.id} className="card admin-order-card internal-release-card">
+                  {capa && <BookCover book={capa} className="internal-release-cover" alt={`Capa de ${capa.title}`} />}
+                  <div className="internal-release-info">
+                    <strong>{o.customer_name || 'Cliente sem nome'}</strong>
+                    <span>✉️ {o.email || 'sem e-mail no pedido'}</span>
+                    <span>{ofertaTitulo(o)} · <b>{fmtBRL(o.amount)}</b></span>
+                    <span>🗓️ {dataFmt(o.created_at)}</span>
+                    {revisao && <span className="status-pill st-aguardando_pagamento">⚠️ Revisão manual: {revisao}</span>}
+                  </div>
+                  <button type="button" className="btn btn-gold" disabled={liberandoPedido === o.id}
+                          onClick={async () => { setLiberandoPedido(o.id); await liberarDoPedido(o); setLiberandoPedido(null); }}>
+                    {liberandoPedido === o.id ? 'Liberando...' : '🔑 Liberar agora'}
+                  </button>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      <div className="admin-toolbar internal-release-search">
+        <input className="search admin-search" type="search" placeholder="🔎 Buscar comprador pelo nome ou e-mail..."
+               value={busca} onChange={(e) => setBusca(e.target.value)}
+               aria-label="Buscar comprador pelo nome ou e-mail" />
+        <button className="btn btn-ghost btn-small" onClick={() => downloadCSV('acessos-appfacil-livros.csv', entitlements)}>⬇️ CSV acessos</button>
+      </div>
+
       <div className="card admin-form">
-        <h3>🔑 Liberar acesso à Minha Biblioteca</h3>
-        <p className="fineprint">Use o mesmo e-mail que o cliente vai usar para entrar. Ele lê dentro do app — nenhum PDF é enviado.</p>
+        <h3>✋ Liberar na mão</h3>
+        <p className="fineprint">Para cortesia, troca de e-mail ou compra fora da loja. Use o mesmo e-mail que o cliente vai usar para entrar — ele lê dentro do app, nenhum PDF é enviado.</p>
         <form className="form form-grid" onSubmit={(ev) => {
           ev.preventDefault();
           const em = email.trim().toLowerCase();
@@ -1979,6 +2050,18 @@ function ClientesAcessos({ clientes, books, entitlements, onLiberar, onAlternar 
               </select>
             </label>
           )}
+          <div className="internal-release-preview" aria-live="polite">
+            {scope === 'book' && livroSel && <>
+              <BookCover book={livroSel} className="internal-release-cover" alt={`Capa de ${livroSel.title}`} />
+              <span><strong>Vol. {livroSel.id} — {livroSel.title}</strong><small>{livroSel.collection_name}</small></span>
+            </>}
+            {scope === 'collection' && <>
+              <span className="internal-release-covers">{capasColecao.map((b) => (
+                <BookCover key={b.id} book={b} className="internal-release-cover mini" alt="" />))}</span>
+              <span><strong>{colecaoNome(collection)}</strong><small>{catalogo.books.filter((b) => b.collection === collection).length} livros liberados de uma vez</small></span>
+            </>}
+            {scope === 'catalog' && <span><strong>📚 Catálogo completo</strong><small>Todos os {catalogo.books.length} livros liberados</small></span>}
+          </div>
           <button className="btn btn-gold">Liberar acesso</button>
         </form>
       </div>
@@ -1988,6 +2071,9 @@ function ClientesAcessos({ clientes, books, entitlements, onLiberar, onAlternar 
           <div className="modal admin-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirmar-acesso-titulo"
                onClick={(e) => e.stopPropagation()}>
             <h3 id="confirmar-acesso-titulo">🔑 Liberar este acesso?</h3>
+            {confirmando.scope === 'book' && livroSel && (
+              <BookCover book={livroSel} className="internal-release-cover confirm" alt={`Capa de ${livroSel.title}`} />
+            )}
             <p>Cliente: <strong>{confirmando.email}</strong></p>
             <p>Acesso: <strong>{confirmando.scope === 'catalog' ? 'Catálogo completo'
               : confirmando.scope === 'collection' ? 'Coleção: ' + colecaoNome(confirmando.collection)
@@ -2006,38 +2092,77 @@ function ClientesAcessos({ clientes, books, entitlements, onLiberar, onAlternar 
         </div>
       )}
 
-      <h3 className="admin-subtitle">🧑 Clientes ({clientes.length})</h3>
-      <div className="admin-toolbar">
-        <input className="search admin-search" type="search" placeholder="🔎 Buscar cliente ou e-mail..."
-               value={busca} onChange={(e) => setBusca(e.target.value)} />
-        <button className="btn btn-ghost btn-small" onClick={() => downloadCSV('clientes-appfacil-livros.csv', clientes)}>⬇️ CSV clientes</button>
-        <button className="btn btn-ghost btn-small" onClick={() => downloadCSV('acessos-appfacil-livros.csv', entitlements)}>⬇️ CSV acessos</button>
-      </div>
-      <Tabela cols={['Nome', 'E-mail', 'WhatsApp', 'Pedidos', 'Pago', 'Acessos ativos']}
-              linhas={clientesFiltrados.map((c) => [c.nome || '—', c.email, c.whatsapp || '—', c.pedidos, fmtBRL(c.pago), c.acessos])}
-              vazio="Nenhum cliente ainda." />
-
-      <h3 className="admin-subtitle">🔑 Acessos liberados ({entitlements.length})</h3>
-      <div className="table-wrap">
-        <table className="table">
-          <thead><tr><th>Cliente</th><th>Acesso</th><th>Status</th><th>Origem</th><th>Desde</th><th></th></tr></thead>
-          <tbody>
-            {entitlements.map((e) => (
-              <tr key={e.id}>
-                <td>{e.user_email}</td><td>{rotulo(e)}</td>
-                <td>{e.active === false ? '🚫 revogado' : '✅ ativo'}</td>
-                <td>{origemAcesso(e.source)}</td><td>{dataFmt(e.created_at)}</td>
-                <td><button className="btn btn-ghost btn-small" onClick={() => onAlternar(e)}>
-                  {e.active === false ? 'Reativar' : 'Revogar'}</button></td>
-              </tr>
-            ))}
-            {entitlements.length === 0 && <tr><td colSpan="6">Nenhum acesso liberado ainda. Libere o primeiro acima 👆</td></tr>}
-          </tbody>
-        </table>
+      <h3 className="admin-subtitle">🔑 Acessos liberados ({acessosFiltrados.length}{termo ? ` de ${entitlements.length}` : ''})</h3>
+      <div className="admin-order-cards" aria-label="Acessos liberados">
+        {acessosFiltrados.map((e) => {
+          const livro = e.scope === 'book'
+            ? books.find((b) => Number(b.id) === Number(e.book_id))
+              || catalogo.books.find((b) => Number(b.id) === Number(e.book_id))
+            : null;
+          return (
+            <article key={e.id} className="card admin-order-card internal-access-card">
+              {livro
+                ? <BookCover book={livro} className="internal-release-cover" alt={`Capa de ${livro.title}`} />
+                : <span className="internal-access-icon" aria-hidden="true">{e.scope === 'catalog' ? '📚' : '🗂️'}</span>}
+              <div className="internal-release-info">
+                <strong>{e.user_email}</strong>
+                <span>{rotulo(e)}</span>
+                <span>
+                  <span className={`status-pill ${e.active === false ? 'st-cancelado' : 'st-pago'}`}>{e.active === false ? '🚫 revogado' : '✅ ativo'}</span>{' '}
+                  <span className="status-pill st-novo">{origemAcesso(e.source)}</span>
+                </span>
+                <span>🗓️ desde {dataFmt(e.created_at)}</span>
+              </div>
+              <button type="button" className="btn btn-ghost btn-small" onClick={() => onAlternar(e)}>
+                {e.active === false ? 'Reativar' : 'Revogar'}
+              </button>
+            </article>
+          );
+        })}
+        {acessosFiltrados.length === 0 && (
+          <p className="card admin-empty">{entitlements.length === 0
+            ? 'Nenhum acesso liberado ainda. Libere o primeiro acima 👆'
+            : 'Nenhum acesso combina com essa busca.'}</p>
+        )}
       </div>
     </>
   );
 }
+
+// ================= Clientes =================
+function Clientes({ clientes, entitlements }) {
+  const [busca, setBusca] = useState('');
+  const clientesFiltrados = clientes.filter((c) =>
+    (c.nome + ' ' + c.email).toLowerCase().includes(busca.trim().toLowerCase()));
+  return (
+    <>
+      <div className="admin-toolbar">
+        <input className="search admin-search" type="search" placeholder="🔎 Buscar cliente ou e-mail..."
+               value={busca} onChange={(e) => setBusca(e.target.value)} aria-label="Buscar cliente ou e-mail" />
+        <button className="btn btn-ghost btn-small" onClick={() => downloadCSV('clientes-appfacil-livros.csv', clientes)}>⬇️ CSV clientes</button>
+        <button className="btn btn-ghost btn-small" onClick={() => downloadCSV('acessos-appfacil-livros.csv', entitlements)}>⬇️ CSV acessos</button>
+      </div>
+      <p className="fineprint admin-result-count" role="status">
+        {clientesFiltrados.length} de {clientes.length} cliente(s). Para liberar ou revogar livro, use o menu “Liberações e acessos”.
+      </p>
+      <div className="admin-order-cards" aria-label="Clientes">
+        {clientesFiltrados.map((c) => (
+          <article key={c.email} className="card admin-order-card internal-client-card">
+            <span className="internal-access-icon" aria-hidden="true">🧑</span>
+            <div className="internal-release-info">
+              <strong>{c.nome || 'Cliente sem nome'}</strong>
+              <span>✉️ {c.email}</span>
+              {c.whatsapp && <span>📱 {c.whatsapp}</span>}
+              <span>🛒 {c.pedidos} pedido(s) · 💰 {fmtBRL(c.pago)} pagos · 🔑 {c.acessos} acesso(s) ativo(s)</span>
+            </div>
+          </article>
+        ))}
+        {clientesFiltrados.length === 0 && <p className="card admin-empty">Nenhum cliente encontrado.</p>}
+      </div>
+    </>
+  );
+}
+
 
 // ================= Leads / Quiz =================
 function LeadsQuiz({ leads, quiz, chat = [] }) {

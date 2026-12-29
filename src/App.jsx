@@ -308,7 +308,8 @@ export default function App() {
     if (ler) page = <Suspense fallback={<div className="page"><p>Abrindo seu livro...</p></div>}><Leitor bookId={ler[1]} /></Suspense>;
     else if (livro) page = <BookPage bookId={Number(livro[1])} />;
   }
-  const showInstall = path !== '/admin' && window.location.hash !== '#/admin';
+  const interno = path === '/admin' || window.location.hash === '#/admin' || path === '/minha-biblioteca';
+  const showInstall = !interno;
   const chatBook = path.match(/^\/livro\/(\d+)\/?$/);
   const showChat = showInstall && !path.startsWith('/ler/');
   return <>{page}{showInstall && <InstallBanner />}{showChat && <Chatbot bookId={chatBook ? Number(chatBook[1]) : null} autoOpen={path === '/' || Boolean(chatBook)} />}</>;
