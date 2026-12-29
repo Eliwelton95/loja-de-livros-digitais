@@ -309,15 +309,15 @@ export async function sendMagicLink(email, redirectPath = '/minha-biblioteca', {
     let wait = retryAfter || (segundos ? Number(segundos) : null);
     if (res.status === 429 || /rate limit|too many|only request this after/i.test(raw)) {
       wait = wait || MAGIC_COOLDOWN_SECONDS;
-      msg = `⏳ Calma: por segurança, o Supabase só deixa pedir outro link depois de ${wait} segundo(s). `
+      msg = `⏳ Calma: por segurança, só dá para pedir outro link depois de ${wait} segundos. `
         + 'Use o link do e-mail que já chegou (confira também spam/lixo eletrônico) ou aguarde a contagem e peça de novo.';
       try { localStorage.setItem(MAGIC_LAST_SENT_KEY, String(Date.now() - (MAGIC_COOLDOWN_SECONDS - wait) * 1000)); } catch { /* ignora */ }
     } else if (/user not found|signups? not allowed|not found/i.test(raw)) {
       msg = 'Este e-mail ainda não tem usuário criado. Confira se digitou o e-mail de administrador certinho.';
     } else if (/redirect/i.test(raw)) {
-      msg = 'O endereço de retorno do link não está liberado no Supabase. Avise o suporte para liberar /admin nas Redirect URLs.';
+      msg = 'Não foi possível enviar o link para este endereço agora. Avise o suporte pelo WhatsApp da loja.';
     } else {
-      msg = `Não foi possível enviar o link agora${raw ? ` (${raw})` : ''}. Confira o e-mail e tente de novo.`;
+      msg = 'Não foi possível enviar o link agora. Confira o e-mail e tente de novo.';
     }
     const err = new Error(msg);
     err.retryAfterSeconds = wait;

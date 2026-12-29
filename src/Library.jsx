@@ -157,7 +157,7 @@ export function Biblioteca() {
       try { await sendMagicLink(em); setMsg(`✅ Enviamos um link de acesso para ${em}. Abra seu e-mail e toque no link para entrar — sem senha. Não chegou? Confira a caixa de spam/lixo eletrônico.`); }
       catch (err) { setMsg('⚠️ ' + err.message); }
     } else {
-      setMsg('⚠️ Biblioteca indisponível neste endereço: falta configurar o Supabase (VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY). Nenhum acesso é liberado sem essa configuração.');
+      setMsg('⚠️ Biblioteca indisponível neste endereço no momento. Por segurança, nenhum acesso é liberado assim. Avise o suporte pelo WhatsApp da loja.');
     }
   };
   const sair = () => { clearCustomerSession(); setSession(null); setEmail(''); setEntitlements([]); };
@@ -227,7 +227,7 @@ export function Biblioteca() {
               <button className="btn btn-gold btn-big">Receber link de acesso</button>
             </form>
             {msg && <p className="notice">{msg}</p>}
-            {!supabaseConfigured && <p className="fineprint">⚠️ O Supabase ainda não foi conectado neste endereço, então a biblioteca fica fechada por segurança. Configure as variáveis e publique de novo.</p>}
+            {!supabaseConfigured && <p className="fineprint">⚠️ A biblioteca está fechada neste endereço por segurança. Avise o suporte pelo WhatsApp da loja.</p>}
           </div>
           <div className="internal-login-help">
             <h3>Como seu livro chega</h3>

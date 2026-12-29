@@ -1187,7 +1187,7 @@ function LeadForm({ interesse, setInteresse, mostrarAviso }) {
           {enviando ? 'Enviando...' : 'Quero receber as novidades'}
         </button>
       </form>
-      {!supabaseConfigured && <p className="fineprint">Modo local ativo: os cadastros ficam salvos neste navegador até o Supabase ser conectado.</p>}
+      {!supabaseConfigured && <p className="fineprint">Os cadastros ficam salvos neste navegador por enquanto.</p>}
     </div>
   );
 }
