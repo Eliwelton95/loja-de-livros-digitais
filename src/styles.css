@@ -3642,3 +3642,156 @@ body{background:var(--quente)}
   .book-page{margin-inline:0!important}
   .book-page .store-head-wrap,.book-page .footer{width:auto;max-width:100%;margin-inline:0}
 }
+
+/* ===== CENTRALIZAÇÃO 2026-12-29 (2) — tudo no meio da página =====
+   Pedido do dono com prints do celular: o espaço seguro da bolinha
+   só à direita empurrava CTAs, caixa de compra, botões e passos
+   para a esquerda (centro ~38px fora do meio no mobile).
+   Correção na raiz: margens simétricas + margin-inline:auto em
+   todos os contêineres; a bolinha fica sobre o fundo na borda e o
+   respiro dela passa a ser embaixo (rodapé/scroll-margin), sem
+   deslocar o conteúdo. Texto longo segue à esquerda DENTRO do
+   card centralizado; títulos, preços, botões e frases curtas
+   ficam centralizados. */
+.shelf,.section{width:min(1240px,calc(100% - 32px));margin-inline:auto!important;box-sizing:border-box}
+.section{text-align:center}
+.section>h2,.section>.section-sub{margin-inline:auto;text-align:center}
+.section>.badge{margin-inline:auto}
+.section>.fineprint{max-width:760px;margin-inline:auto;text-align:center}
+.shelf-head{flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.shelf-title{text-align:center}
+.shelf-head h2,.shelf-head p{text-align:center;margin-inline:auto}
+.shelf-nav{justify-content:center;margin-inline:auto}
+.shelf-row{padding-inline:2px!important;scroll-padding-inline:2px}
+.shelf-card,.book-card{text-align:center;align-items:center}
+.shelf-card>a,.book-card-link{width:100%}
+.book-info{align-items:center;text-align:center;width:100%;box-sizing:border-box}
+.shelf-card .honest-badge,.book-info .honest-badge{margin-inline:auto}
+.shelf-card .card-actions{width:100%}
+.catalog-tools{align-items:center;justify-items:center;text-align:center}
+.catalog-tools .search{width:min(720px,100%);margin-inline:auto}
+.catalog-tools>.btn{width:min(420px,100%);margin-inline:auto}
+.sort-box{justify-content:center;margin-inline:auto}
+.chips{justify-content:center;flex-wrap:wrap;overflow:visible;mask-image:none}
+.results-count{text-align:center!important}
+.bundle-card,.avulso-card{text-align:center;margin-inline:auto}
+.bundle-card .btn{width:min(420px,100%);margin-inline:auto;display:flex;align-items:center;justify-content:center}
+.bundle-badge{margin-inline:auto}
+.avulso-card{display:flex;flex-direction:column;align-items:center}
+.avulso-card .btn{width:min(420px,100%)}
+.offer-compare article{text-align:center;justify-items:center}
+.offer-compare-badge{left:50%;transform:translateX(-50%);white-space:nowrap}
+.offer-compare .btn{width:100%}
+.trust-grid article{text-align:center;justify-items:center}
+.delivery-steps{width:min(980px,100%);margin-inline:auto}
+.delivery-steps li{text-align:left}
+.quiz-box{margin-inline:auto;text-align:center}
+.quiz-box .section-sub{margin-inline:auto;text-align:center}
+.quiz-options{margin-inline:auto}
+.quiz-option{text-align:center}
+.quiz-box .form{max-width:640px;margin-inline:auto;text-align:left}
+.quiz-box .form .btn{width:min(420px,100%);margin-inline:auto}
+.footer{text-align:center;justify-items:center}
+.footer p{margin-inline:auto;text-align:center}
+
+/* Hero: cópia centralizada na coluna, CTAs mesma largura no centro */
+.hero-copy{text-align:center!important;justify-self:center;width:100%}
+.hero-copy .badge{margin-inline:auto}
+.hero-copy h1{margin-inline:auto!important;max-width:640px;text-align:center}
+.hero-copy .hero-sub{margin-inline:auto!important;text-align:center}
+.hero-points{justify-content:center!important}
+.hero-price{justify-content:center!important;text-align:center;padding-right:0!important}
+.hero-ctas{padding-right:0!important;width:min(100%,420px);margin-inline:auto;flex-direction:column;align-items:stretch;justify-content:center}
+.hero-ctas .btn,.hero-ctas a{width:100%!important;text-align:center}
+.hero-trust{text-align:center;max-width:560px;margin-inline:auto}
+.hero-visual{justify-self:center;width:100%}
+.fan{justify-content:center}
+.hero-visual-caption{text-align:center;margin-inline:auto}
+
+/* Página do livro: contêiner no centro, sem transbordar no desktop */
+.book-page{width:min(1180px,100%);margin-inline:auto!important;box-sizing:border-box}
+.book-page .section{width:100%}
+.book-breadcrumb{text-align:center}
+.book-hero{width:100%;box-sizing:border-box}
+.book-cover-wrap{margin-inline:auto}
+.gallery-main{margin-inline:auto}
+.gallery-thumbs{display:flex;justify-content:center;margin-inline:auto}
+.book-hero-info{margin-inline:auto;text-align:center}
+.book-hero-info h1,.book-hero-info .book-meta,.book-synopsis-lead{text-align:center;margin-inline:auto}
+.book-synopsis-lead{max-width:640px}
+.honest-facts,.detail-pills{justify-content:center}
+.book-buy-box{width:min(100%,560px);margin-inline:auto!important;padding:22px!important;text-align:center}
+.book-buy-box .book-price-label,.book-buy-box .price-big,.book-buy-box .book-pix-price,.book-buy-box .book-pay-note{display:block;text-align:center}
+.book-buy-box .btn,.book-buy-box .share-store{width:100%}
+.book-buy-box .fineprint{text-align:center}
+.delivery-steps.compact{width:100%;margin-inline:auto}
+.upsell{width:100%;margin-inline:auto!important;text-align:center;box-sizing:border-box}
+.upsell-kicker,.upsell h2{text-align:center}
+.upsell-card{text-align:center;align-items:center}
+.upsell-tag{align-self:center}
+.upsell-card .btn,.upsell-card .share-store{width:100%}
+.reviews{width:100%;margin-inline:auto;text-align:center;box-sizing:border-box}
+.review{text-align:left;max-width:760px;margin-inline:auto}
+.review-form{margin-inline:auto;text-align:left}
+.review-stars{text-align:center}
+.review-form .btn{width:min(420px,100%);margin-inline:auto}
+.kindle-flow{width:100%;margin-inline:auto;text-align:center;box-sizing:border-box}
+.kindle-steps{width:min(980px,100%);margin-inline:auto;padding:0}
+.kindle-steps li{text-align:left}
+.kindle-ctas .btn{flex:1 1 220px;max-width:340px}
+.book-sections{width:100%}
+.book-section{text-align:center}
+.book-section p,.book-section .learn-list{text-align:left}
+.book-section .book-meta{text-align:center}
+.book-section .btn{width:min(420px,100%);margin-inline:auto}
+.preview-section{width:100%;margin-inline:auto;text-align:center;box-sizing:border-box}
+.preview-section .section-sub{margin-inline:auto;text-align:center}
+.preview-grid{text-align:left}
+.preview-section .btn{width:min(460px,100%);margin-inline:auto}
+.preview-section .fineprint{text-align:center}
+.product-details{text-align:center;width:100%;box-sizing:border-box}
+.product-details dl{max-width:760px;margin-inline:auto;text-align:left}
+.flipbook>p{padding-inline:8px!important;text-align:center}
+
+@media(max-width:760px){
+  .shelf,.section{width:calc(100% - 24px)}
+  .hero-ctas{width:min(100%,420px)}
+  .book-buy-box{padding:20px 18px!important}
+  .delivery-steps{width:min(560px,100%)}
+  .kindle-ctas .btn{flex-basis:100%;max-width:420px}
+}
+
+/* Centralização — ajustes finos pós-medição 2026-12-29 */
+.shelf,.section{padding-inline:clamp(18px,3vw,40px)!important}
+.hero-trust{width:min(560px,100%)}
+.book-page .footer,.book-page .store-head-wrap{width:100vw;max-width:100vw;margin-inline:calc(50% - 50vw)!important}
+@media(min-width:1021px){
+  .hero.store-hero.hero-v2{grid-template-columns:1fr 1fr!important}
+  .hero-copy{max-width:640px;margin-inline:auto}
+}
+@media(min-width:901px){
+  .book-page .book-hero{grid-template-columns:1fr 1fr}
+  .book-hero-info{width:100%;max-width:560px}
+}
+@media(max-width:760px){
+  .shelf,.section{padding-inline:18px!important}
+  .book-page .footer,.book-page .store-head-wrap{width:auto;max-width:100%;margin-inline:0!important}
+}
+
+/* Centralização — ajustes finos pós-print 2026-12-29 */
+.hero-v2 .hero-trust{margin-inline:auto!important}
+.hero-copy{position:relative;z-index:3}
+.hero-visual{position:relative;z-index:1}
+@media(min-width:1021px){
+  .fan-cover.book3d,.hero-v2 .fan-cover{width:clamp(84px,7.6vw,118px)!important}
+  .hero-price{flex-direction:column!important;align-items:center!important;gap:2px!important}
+  .hero-price>span:first-child,.hero-price-pix,.hero-price em{flex-basis:auto}
+  .book-page .book-hero{align-items:start}
+}
+@media(max-width:760px){
+  /* Botão continua centrado e largura total; o respiro simétrico
+     interno impede a bolinha de cobrir o texto do botão. */
+  .hero-ctas .btn{padding-inline:58px!important}
+  .book-buy-box .btn{padding-inline:52px!important}
+}
+.book-hero-info .book-collection{display:block;text-align:center}
