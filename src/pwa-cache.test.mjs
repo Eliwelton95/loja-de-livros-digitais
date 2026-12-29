@@ -14,6 +14,7 @@ const indexHtml = ler('index.html');
 const mainJsx = ler('src/main.jsx');
 const headers = ler('public/_headers');
 const viteConfig = ler('vite.config.js');
+const stylesCss = ler('src/styles.css');
 
 // --- proteções estáticas ---
 assert.ok(swFonte.includes('__BUILD_VERSION__'), 'sw.js precisa do marcador de versão do build');
@@ -22,6 +23,14 @@ assert.ok(swFonte.includes("cache: 'no-store'"), 'navegação precisa buscar HTM
 assert.ok(swFonte.includes('skipWaiting') && swFonte.includes('clients.claim'), 'SW novo assume na hora');
 assert.ok(indexHtml.includes('boot-skeleton') && indexHtml.includes('loja-boot-recovery-at'),
   'index.html precisa do vigia anti-esqueleto');
+assert.ok(indexHtml.includes('--loja-estilo-ok') && indexHtml.includes('loja-style-recovery-at'),
+  'index.html precisa do vigia anti-sem-estilo (JS monta, CSS estragado)');
+assert.ok(indexHtml.includes('data-loja-estilo-recuperado'),
+  'vigia precisa injetar o CSS fresco quando o cache HTTP está envenenado');
+assert.ok(stylesCss.includes('--loja-estilo-ok:1'),
+  'styles.css precisa do marcador que o vigia confere');
+assert.ok(swFonte.includes("cache: 'reload'"),
+  'asset fora do cache do SW precisa ignorar o cache HTTP envenenado');
 assert.ok(mainJsx.includes("updateViaCache: 'none'"), 'sw.js sempre conferido na rede');
 assert.ok(mainJsx.includes('vite:preloadError'), 'chunk que sumiu recarrega uma vez');
 assert.ok(/\/index\.html\n\s+Cache-Control: no-cache/.test(headers), 'HTML com no-cache no _headers');
@@ -162,4 +171,38 @@ const htmlLoja = () => new Response('<!doctype html><html>LOJA NOVA</html>',
   assert.ok(!guardados.some((k) => k.includes('99-sumiu')));
 }
 
-console.log('pwa-cache.test.mjs: OK (anti-esqueleto, cache validado, HTML fresco)');
+// 7) Rodada 2 (2026-12-29): CSS envenenado no cache HTTP. A busca comum
+//    devolveria o HTML guardado como CSS "immutable" para sempre e a loja
+//    montava SEM ESTILO. O SW precisa buscar com cache:'reload' (ignora o
+//    cache HTTP) e entregar o CSS de verdade.
+{
+  const opcoesVistas = [];
+  const { fetchViaSW, stores } = montarSW(async (_url, opcoes) => {
+    opcoesVistas.push(opcoes);
+    if (opcoes?.cache === 'reload') {
+      return new Response(':root{--loja-estilo-ok:1}',
+        { status: 200, headers: { 'content-type': 'text/css' } });
+    }
+    return htmlLoja(); // cache HTTP envenenado
+  });
+  const r = await fetchViaSW('https://loja.test/assets/index-NOVO.css');
+  assert.equal(r.status, 200, 'CSS de verdade precisa chegar');
+  assert.ok((r.headers.get('content-type') || '').includes('text/css'));
+  assert.ok(opcoesVistas.some((o) => o?.cache === 'reload'),
+    'asset precisa ser buscado ignorando o cache HTTP');
+  const assets = stores.get('loja-livros-vTESTE-assets');
+  assert.ok(assets && [...assets.keys()].some((k) => k.endsWith('index-NOVO.css')),
+    'CSS certo entra no cache do SW');
+}
+
+// 8) CSS que sumiu de verdade (nem buscando fresco existe): 503 e nada
+//    guardado — o vigia sem-estilo recarrega para a versão nova.
+{
+  const { fetchViaSW, stores } = montarSW(async () => htmlLoja());
+  const r = await fetchViaSW('https://loja.test/assets/index-SUMIU.css');
+  assert.equal(r.status, 503);
+  const guardados = [...stores.values()].flatMap((m) => [...m.keys()]);
+  assert.ok(!guardados.some((k) => k.includes('index-SUMIU')));
+}
+
+console.log('pwa-cache.test.mjs: OK (anti-esqueleto, anti-sem-estilo, cache validado, HTML fresco)');

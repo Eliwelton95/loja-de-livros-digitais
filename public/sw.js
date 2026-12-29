@@ -13,6 +13,10 @@
      como se fosse JS/CSS, senão o módulo não executa e a loja fica
      presa no esqueleto cinza para sempre. Nesse caso devolvemos erro
      e a página se recupera recarregando para a versão nova.
+   - Asset fora do cache do SW é buscado com cache: 'reload', ignorando
+     o cache HTTP: se ele guardou HTML como CSS/JS "immutable" durante a
+     propagação de um deploy, a busca comum devolveria o veneno para
+     sempre e a loja montaria sem estilo a cada recarregada.
    - Capas/imagens: cache primeiro com atualização em segundo plano,
      também só com tipo de imagem de verdade.
    - Nunca cacheia /api/, Supabase nem requisições que não sejam GET. */
@@ -126,6 +130,20 @@ async function networkFirstHtml(request) {
   }
 }
 
+async function buscarFresco(request) {
+  // cache: 'reload' ignora o cache HTTP e ainda atualiza a entrada dele.
+  // Sem isto, um asset envenenado no cache HTTP (HTML do fallback guardado
+  // como CSS/JS "immutable" durante a propagação de um deploy) era servido
+  // para sempre: a validação recusava, devolvia 503 e a loja montava SEM
+  // ESTILO a cada recarregada, sem nunca se recuperar.
+  try {
+    return await fetch(request.url, { cache: 'reload', credentials: 'same-origin' });
+  } catch {
+    // Sem rede: tenta o cache HTTP como última reserva (offline).
+    return fetch(request);
+  }
+}
+
 async function cacheFirstValidado(request, cacheName) {
   const url = new URL(request.url);
   const cache = await caches.open(cacheName);
@@ -133,7 +151,7 @@ async function cacheFirstValidado(request, cacheName) {
   if (cached && tipoEsperadoOk(url, cached)) {
     // Atualiza em segundo plano (capas/logo podem trocar de arquivo);
     // para asset com hash o conteúdo é o mesmo, então é inofensivo.
-    fetch(request)
+    fetch(request.url, { cache: 'no-cache', credentials: 'same-origin' })
       .then((response) => {
         if (tipoEsperadoOk(url, response)) cache.put(request, response.clone());
       })
@@ -141,7 +159,15 @@ async function cacheFirstValidado(request, cacheName) {
     return cached;
   }
   if (cached) await cache.delete(request); // cache envenenado: joga fora
-  const response = await fetch(request);
+  let response;
+  try {
+    response = await buscarFresco(request);
+  } catch {
+    return new Response('sem rede', {
+      status: 503,
+      headers: { 'content-type': 'text/plain; charset=utf-8' },
+    });
+  }
   if (!tipoEsperadoOk(url, response)) {
     // Asset sumiu no deploy novo e o servidor devolveu HTML (ou erro):
     // NÃO serve nem guarda. O erro faz a página recarregar uma vez

@@ -40,15 +40,29 @@
     <div id="root"><div class="boot" id="boot-skeleton" aria-hidden="true"><div class="boot-head"></div><div class="boot-hero"><div class="boot-line short"></div><div class="boot-line big"></div><div class="boot-line"></div><div class="boot-line"></div><div class="boot-line short"></div></div></div></div>
     <script>
       /* Vigia de abertura: se o app não montar (asset velho que sumiu no
-         deploy novo, cache envenenado), nunca deixa o cliente preso no
-         esqueleto cinza. Limpa caches + service worker e recarrega UMA
-         vez para a versão nova; se mesmo assim não abrir, mostra botão
-         de recarregar em vez de esqueleto eterno. */
+         deploy novo, cache envenenado) OU montar SEM ESTILO (CSS envenenado
+         no cache HTTP: o JS roda, mas a loja fica crua, logo gigante em
+         fundo branco), nunca deixa o cliente preso. Limpa caches + service
+         worker, renova JS/CSS no cache HTTP e recarrega UMA vez para a
+         versão nova; se mesmo assim não abrir com estilo, mostra botão de
+         recarregar em vez de esqueleto/página crua eternos. */
       (function () {
         var CHAVE = 'loja-boot-recovery-at';
+        var CHAVE_ESTILO = 'loja-style-recovery-at';
         function appMontou() { return !document.getElementById('boot-skeleton'); }
+        function estiloAplicado() {
+          try {
+            return getComputedStyle(document.documentElement)
+              .getPropertyValue('--loja-estilo-ok').trim() === '1';
+          } catch (e) { return true; }
+        }
         function limparERecarregar() {
-          var feito = function () { location.reload(); };
+          var recarregou = false;
+          var feito = function () {
+            if (recarregou) return;
+            recarregou = true;
+            location.reload();
+          };
           var promessas = [];
           try {
             if (window.caches) promessas.push(caches.keys().then(function (ks) {
@@ -60,6 +74,17 @@
               navigator.serviceWorker.getRegistrations().then(function (regs) {
                 return Promise.all(regs.map(function (r) { return r.unregister(); }));
               }));
+          } catch (e) {}
+          // Renova JS/CSS no cache HTTP: entrada envenenada "immutable"
+          // (HTML guardado como CSS) sobrevive a recarregada comum; buscar
+          // com cache:'reload' ignora o veneno e grava o arquivo certo.
+          try {
+            var urls = [];
+            document.querySelectorAll('link[rel="stylesheet"][href], script[src]')
+              .forEach(function (el) { urls.push(el.href || el.src); });
+            urls.forEach(function (u) {
+              promessas.push(fetch(u, { cache: 'reload' }).catch(function () {}));
+            });
           } catch (e) {}
           Promise.allSettled(promessas).then(feito, feito);
           setTimeout(feito, 3000);
@@ -77,6 +102,21 @@
             limparERecarregar();
           });
         }
+        function mostrarBotaoEstilo() {
+          if (document.getElementById('style-reload-bar')) return;
+          var bar = document.createElement('div');
+          bar.id = 'style-reload-bar';
+          bar.setAttribute('style', 'position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;' +
+            'background:#071a4d;color:#fff;border-radius:14px;padding:14px 16px;' +
+            'font-family:system-ui,sans-serif;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.35)');
+          bar.innerHTML = '<div style="font-size:16px;margin-bottom:10px">A loja abriu sem o visual. Toque para carregar a versão nova.</div>' +
+            '<button id="style-reload" style="font-size:17px;padding:12px 26px;border-radius:12px;border:0;background:#ff7a1a;color:#fff;font-weight:700">Recarregar a loja</button>';
+          document.body.appendChild(bar);
+          document.getElementById('style-reload').addEventListener('click', function () {
+            try { sessionStorage.removeItem(CHAVE_ESTILO); } catch (e) {}
+            limparERecarregar();
+          });
+        }
         function recuperar() {
           if (appMontou()) return;
           var agora = Date.now(), ultima = 0;
@@ -85,19 +125,87 @@
           try { sessionStorage.setItem(CHAVE, String(agora)); } catch (e) {}
           limparERecarregar();
         }
-        // Script/CSS que falha ao carregar (asset desatualizado): recupera logo.
+        var tentandoEstilo = false;
+        function tentarInjetarEstilo() {
+          // Busca o CSS fresco ignorando o cache HTTP envenenado e injeta
+          // na página: recupera o visual na hora, sem recarregar e sem
+          // depender de o service worker interceptar a próxima carga
+          // (a entrada "immutable" estragada sobrevive a recarregada comum).
+          if (tentandoEstilo) return Promise.resolve(false);
+          tentandoEstilo = true;
+          var links = Array.prototype.slice.call(
+            document.querySelectorAll('link[rel="stylesheet"][href]'));
+          var promessas = links.map(function (link) {
+            return fetch(link.href, { cache: 'reload' })
+              .then(function (r) {
+                var tipo = (r.headers.get('content-type') || '').toLowerCase();
+                if (!r.ok || tipo.indexOf('text/css') === -1) return false;
+                return r.text().then(function (css) {
+                  if (!css || css.indexOf('--loja-estilo-ok') === -1) return false;
+                  var style = document.createElement('style');
+                  style.setAttribute('data-loja-estilo-recuperado', '1');
+                  style.textContent = css;
+                  document.head.appendChild(style);
+                  return true;
+                });
+              })
+              .catch(function () { return false; });
+          });
+          return Promise.all(promessas).then(function () {
+            tentandoEstilo = false;
+            return estiloAplicado();
+          }, function () {
+            tentandoEstilo = false;
+            return false;
+          });
+        }
+        function recuperarEstilo() {
+          if (estiloAplicado()) return;
+          tentarInjetarEstilo().then(function (aplicou) {
+            if (aplicou) {
+              try { sessionStorage.removeItem(CHAVE_ESTILO); } catch (e) {}
+              var bar = document.getElementById('style-reload-bar');
+              if (bar) bar.remove();
+              return;
+            }
+            if (!appMontou()) return; // vigia anti-esqueleto cuida
+            var agora = Date.now(), ultima = 0;
+            try { ultima = Number(sessionStorage.getItem(CHAVE_ESTILO) || 0); } catch (e) {}
+            if (agora - ultima < 60000) { mostrarBotaoEstilo(); return; }
+            try { sessionStorage.setItem(CHAVE_ESTILO, String(agora)); } catch (e) {}
+            limparERecarregar();
+          });
+        }
+        // Script que falha (asset desatualizado) sem montar: recupera logo.
+        // CSS que falha mesmo com o JS montando: recupera o estilo.
         window.addEventListener('error', function (e) {
           var t = e && e.target;
-          if (t && (t.tagName === 'SCRIPT' || t.tagName === 'LINK') && !appMontou()) {
+          if (!t) return;
+          if (t.tagName === 'LINK' && t.rel === 'stylesheet') {
+            setTimeout(recuperarEstilo, 800);
+          } else if (t.tagName === 'SCRIPT' && !appMontou()) {
             setTimeout(recuperar, 1500);
           }
         }, true);
         setTimeout(recuperar, 9000);
-        // App montou: limpa a marca para uma próxima atualização poder recuperar.
+        // Confere montagem + estilo: montou com estilo = limpa as marcas
+        // para uma próxima atualização poder recuperar. Montou SEM estilo
+        // em duas conferências seguidas = CSS estragado, recupera uma vez.
+        var semEstiloSeguidas = 0;
         var vigia = setInterval(function () {
-          if (appMontou()) {
+          if (!appMontou()) return;
+          if (estiloAplicado()) {
             clearInterval(vigia);
-            try { sessionStorage.removeItem(CHAVE); } catch (e) {}
+            try {
+              sessionStorage.removeItem(CHAVE);
+              sessionStorage.removeItem(CHAVE_ESTILO);
+            } catch (e) {}
+            return;
+          }
+          semEstiloSeguidas += 1;
+          if (semEstiloSeguidas >= 2) {
+            clearInterval(vigia);
+            recuperarEstilo();
           }
         }, 1000);
         setTimeout(function () { clearInterval(vigia); }, 30000);
