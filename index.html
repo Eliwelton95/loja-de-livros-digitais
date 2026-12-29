@@ -37,7 +37,72 @@
     </style>
   </head>
   <body>
-    <div id="root"><div class="boot" aria-hidden="true"><div class="boot-head"></div><div class="boot-hero"><div class="boot-line short"></div><div class="boot-line big"></div><div class="boot-line"></div><div class="boot-line"></div><div class="boot-line short"></div></div></div></div>
+    <div id="root"><div class="boot" id="boot-skeleton" aria-hidden="true"><div class="boot-head"></div><div class="boot-hero"><div class="boot-line short"></div><div class="boot-line big"></div><div class="boot-line"></div><div class="boot-line"></div><div class="boot-line short"></div></div></div></div>
+    <script>
+      /* Vigia de abertura: se o app não montar (asset velho que sumiu no
+         deploy novo, cache envenenado), nunca deixa o cliente preso no
+         esqueleto cinza. Limpa caches + service worker e recarrega UMA
+         vez para a versão nova; se mesmo assim não abrir, mostra botão
+         de recarregar em vez de esqueleto eterno. */
+      (function () {
+        var CHAVE = 'loja-boot-recovery-at';
+        function appMontou() { return !document.getElementById('boot-skeleton'); }
+        function limparERecarregar() {
+          var feito = function () { location.reload(); };
+          var promessas = [];
+          try {
+            if (window.caches) promessas.push(caches.keys().then(function (ks) {
+              return Promise.all(ks.map(function (k) { return caches.delete(k); }));
+            }));
+          } catch (e) {}
+          try {
+            if (navigator.serviceWorker) promessas.push(
+              navigator.serviceWorker.getRegistrations().then(function (regs) {
+                return Promise.all(regs.map(function (r) { return r.unregister(); }));
+              }));
+          } catch (e) {}
+          Promise.allSettled(promessas).then(feito, feito);
+          setTimeout(feito, 3000);
+        }
+        function mostrarBotao() {
+          var boot = document.getElementById('boot-skeleton');
+          if (!boot) return;
+          boot.removeAttribute('aria-hidden');
+          boot.innerHTML = '<div style="text-align:center;padding:64px 20px;font-family:system-ui,sans-serif">' +
+            '<h1 style="font-size:22px">A loja demorou para abrir</h1>' +
+            '<p>Toque no botão para carregar a versão nova.</p>' +
+            '<button id="boot-reload" style="font-size:18px;padding:14px 28px;border-radius:12px;border:0;background:#0a4db8;color:#fff">Recarregar a loja</button></div>';
+          document.getElementById('boot-reload').addEventListener('click', function () {
+            try { sessionStorage.removeItem(CHAVE); } catch (e) {}
+            limparERecarregar();
+          });
+        }
+        function recuperar() {
+          if (appMontou()) return;
+          var agora = Date.now(), ultima = 0;
+          try { ultima = Number(sessionStorage.getItem(CHAVE) || 0); } catch (e) {}
+          if (agora - ultima < 60000) { mostrarBotao(); return; }
+          try { sessionStorage.setItem(CHAVE, String(agora)); } catch (e) {}
+          limparERecarregar();
+        }
+        // Script/CSS que falha ao carregar (asset desatualizado): recupera logo.
+        window.addEventListener('error', function (e) {
+          var t = e && e.target;
+          if (t && (t.tagName === 'SCRIPT' || t.tagName === 'LINK') && !appMontou()) {
+            setTimeout(recuperar, 1500);
+          }
+        }, true);
+        setTimeout(recuperar, 9000);
+        // App montou: limpa a marca para uma próxima atualização poder recuperar.
+        var vigia = setInterval(function () {
+          if (appMontou()) {
+            clearInterval(vigia);
+            try { sessionStorage.removeItem(CHAVE); } catch (e) {}
+          }
+        }, 1000);
+        setTimeout(function () { clearInterval(vigia); }, 30000);
+      })();
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

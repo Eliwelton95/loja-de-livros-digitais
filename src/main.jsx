@@ -15,11 +15,29 @@ window.addEventListener('beforeinstallprompt', (e) => {
   window.__appfacilInstallPrompt = e;
 });
 
-/* Service worker do PWA: app instalável, capas em cache e atualização avisada. */
+/* Chunk preguiçoso que sumiu num deploy novo (página aberta na versão
+   antiga): recarrega UMA vez para a versão nova, sem prender o cliente. */
+window.addEventListener('vite:preloadError', (e) => {
+  e.preventDefault();
+  const CHAVE = 'loja-chunk-reload-at';
+  let ultima = 0;
+  try { ultima = Number(sessionStorage.getItem(CHAVE) || 0); } catch {}
+  if (Date.now() - ultima < 60000) return;
+  try { sessionStorage.setItem(CHAVE, String(Date.now())); } catch {}
+  window.location.reload();
+});
+
+/* Service worker do PWA: app instalável, capas em cache e atualização
+   que assume na hora, sem esperar fechar tudo. */
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', async () => {
     try {
-      const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+      // updateViaCache 'none': o sw.js é sempre conferido na rede, nunca
+      // no cache HTTP — deploy novo é percebido na primeira abertura.
+      const reg = await navigator.serviceWorker.register('/sw.js', {
+        scope: '/',
+        updateViaCache: 'none',
+      });
       const announce = (worker) => {
         if (!worker) return;
         window.__appfacilWaitingSW = worker;
@@ -31,6 +49,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') reg.update().catch(() => {});
       });
+      window.addEventListener('focus', () => reg.update().catch(() => {}));
       if (reg.waiting && navigator.serviceWorker.controller) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
       reg.addEventListener('updatefound', () => {
         const worker = reg.installing;

@@ -5,11 +5,21 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.checkout.infinitepay.io; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self' https://checkout.infinitepay.io
+  Cache-Control: no-cache
+
+# HTML sempre revalidado: index velho pede asset que já não existe no
+# deploy novo e prende o cliente no esqueleto. As regras de cache longo
+# abaixo (assets com hash, capas, ícones) vêm depois e prevalecem.
+/index.html
+  Cache-Control: no-cache, no-store, must-revalidate
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
 /capas/*
+  Cache-Control: public, max-age=604800
+
+/contracapas/*
   Cache-Control: public, max-age=604800
 
 /categorias/*
@@ -19,7 +29,7 @@
   Cache-Control: public, max-age=604800
 
 /sw.js
-  Cache-Control: no-cache
+  Cache-Control: no-cache, no-store, must-revalidate
 
 /manifest.webmanifest
   Cache-Control: no-cache
