@@ -8,7 +8,7 @@ const Checkout = lazy(() => import('./Checkout.jsx'));
 import { BookBackCover, BookBackThumb, BookCover, BookShowcase3D } from './BookCover.jsx';
 import { InstallBanner } from './pwa.jsx';
 import { Chatbot } from './Chatbot.jsx';
-import { fmtBRL, uuid, insertRow, track, fetchCatalogFromSupabase, supabaseConfigured, getCustomerSession, fetchMyEmail, fetchMyEntitlements, entitledBookIds, mergeBooks, mergeOffers, getCachedStoreSettings, fetchStoreSettings, parseAuthCallback, authCallbackIntent } from './lib.js';
+import { fmtBRL, uuid, insertRow, track, fetchCatalogFromSupabase, supabaseConfigured, getCustomerSession, fetchMyEmail, fetchMyEntitlements, entitledBookIds, mergeBooks, mergeOffers, precoPix, getCachedStoreSettings, fetchStoreSettings, parseAuthCallback, authCallbackIntent } from './lib.js';
 import { searchBooks, suggestBooks, recommendBooks, readingEstimate, rememberViewed, readViewed, rememberSearch, readRecentSearches, readCompare, writeCompare } from './discovery.js';
 
 // WhatsApp editável no /admin (Configurações); padrão: número comercial LOJA DE LIVROS DIGITAIS.
@@ -227,7 +227,7 @@ const Shelf=memo(function Shelf({titulo,sub,books,onBuy,onCartAdd,compareIds=[],
   <a href={`/livro/${b.id}`}><BookCover book={b} className="book3d-shelf" alt={`Capa de ${b.title}`} />
   <span className="book-collection">{b.collection_name}</span><h3>{b.title}</h3></a>
   <p className="book-author">Eliwelton Severino dos Santos</p><p className="book-meta">Vol. {b.id} · {b.pages} páginas · Leitura digital</p>
-  <p className="price-store"><small>R$</small>{Number(b.price).toFixed(2).replace('.',',')}<span className="pix-line">R$ {(Math.round(b.price*95)/100).toFixed(2).replace('.',',')} no Pix</span></p><a className="sinopse-link" href={`/livro/${b.id}`}>Ver sinopse e comprar</a>
+  <p className="price-store"><small>R$</small>{Number(b.price).toFixed(2).replace('.',',')}<span className="pix-line">R$ {(precoPix(b.price)).toFixed(2).replace('.',',')} no Pix</span></p><a className="sinopse-link" href={`/livro/${b.id}`}>Ver sinopse e comprar</a>
   <a className="honest-badge preview-link" href={`/livro/${b.id}?previa=1`}>👀 Prévia gratuita</a>
   <div className="card-actions"><button className="btn btn-gold btn-small" onClick={()=>onBuy(b)}>Comprar</button><button className="btn btn-ghost btn-small" aria-label={'Adicionar '+b.title+' ao carrinho'} onClick={()=>onCartAdd(b)}>＋ Carrinho</button>{onCompare&&<button className={'btn btn-compare btn-small'+(compareIds.includes(b.id)?' active':'')} aria-pressed={compareIds.includes(b.id)} onClick={()=>onCompare(b)}>{compareIds.includes(b.id)?'✓ Comparando':'⇄ Comparar'}</button>}</div>
  </article>)}</div></section>
@@ -516,7 +516,7 @@ function Funil() {
           <div className="hero-price" aria-label="Preço do catálogo completo">
             <span>Catálogo completo</span>
             <strong>{fmtBRL(bundle.price)}</strong>
-            <span className="hero-price-pix">ou {fmtBRL(Math.round(bundle.price * 95) / 100)} no Pix (5% off)</span>
+            <span className="hero-price-pix">ou {fmtBRL(precoPix(bundle.price))} no Pix (5% off)</span>
             <em>cerca de {fmtBRL(bundle.price / 51)} por livro</em>
           </div>
           <div className="hero-ctas">
@@ -578,7 +578,7 @@ function Funil() {
                   <span className="book-collection">{colecaoInfo(b.collection)?.icone} {b.collection_name}</span>
                   <h3>{b.title}</h3>
                   <p className="book-author">Eliwelton Severino dos Santos</p><p className="book-meta">Vol. {b.id} · {b.pages} páginas · Leitura digital</p>
-                  <p className="book-price">{fmtBRL(b.price)}<span className="pix-line">{fmtBRL(Math.round(b.price*95)/100)} no Pix</span></p>
+                  <p className="book-price">{fmtBRL(b.price)}<span className="pix-line">{fmtBRL(precoPix(b.price))} no Pix</span></p>
                   <span className="honest-badge">👀 Prévia gratuita · {readingEstimate(b.pages)}</span><span className="btn btn-gold btn-small">Ver sinopse e comprar</span>
                 </div>
               </a>
@@ -598,7 +598,7 @@ function Funil() {
           <h3>🏆 Catálogo completo — os 51 livros</h3>
           <p>Todas as 5 coleções: vendas, gestão, tecnologia, crescimento e Fé, Vida e Sucesso. A biblioteca completa para o negócio e para a vida.</p>
           <p className="price-line">
-            <strong className="price-big">{fmtBRL(bundle.price)}</strong> <span>no cartão · {fmtBRL(Math.round(bundle.price * 95) / 100)} no Pix (5% off)</span>
+            <strong className="price-big">{fmtBRL(bundle.price)}</strong> <span>no cartão · {fmtBRL(precoPix(bundle.price))} no Pix (5% off)</span>
           </p>
           <p className="economia">Sai por {fmtBRL(bundle.price / 51)} por livro.</p>
           <button className="btn btn-gold btn-big" onClick={() => abrirPedido(bundle)}>Quero os 51 livros</button>
@@ -614,7 +614,7 @@ function Funil() {
                 <img draggable={false} width="1200" height="571" loading="lazy" decoding="async" className="collection-img" src={c.imagem} alt={c.nome} />
                 <h3>{c.nome}</h3>
                 <p>{qtd} livros da coleção</p>
-                <p className="price-line"><strong className="gold">{fmtBRL(oferta.price)}</strong> <span>no cartão · {fmtBRL(Math.round(oferta.price * 95) / 100)} no Pix</span></p>
+                <p className="price-line"><strong className="gold">{fmtBRL(oferta.price)}</strong> <span>no cartão · {fmtBRL(precoPix(oferta.price))} no Pix</span></p>
                 <p className="economia">{fmtBRL(oferta.price / qtd)} por livro</p>
                 <button className="btn btn-gold" onClick={() => abrirPedido(oferta)}>Quero esta coleção</button><ShareStore collection={c} className="btn btn-share-collection" />
               </article>
@@ -779,7 +779,7 @@ function BookPage({ bookId }) {
           <p className="book-synopsis-lead">{book.description}</p>
           <div className="book-buy-box">
             <div><span className="book-price-label">Livro avulso</span><strong className="price-big">{fmtBRL(book.price)}</strong>
-            <span className="book-pix-price">ou {fmtBRL(Math.round(book.price*95)/100)} no Pix (5% off)</span>
+            <span className="book-pix-price">ou {fmtBRL(precoPix(book.price))} no Pix (5% off)</span>
             <span className="book-pay-note">Pix com 5% off, cartão em até 12x sem juros ou boleto, via Asaas</span></div>
             {liberado ? (
               <a className="btn btn-gold btn-big" href={`/ler/${book.id}`}>📖 Ler agora na biblioteca</a>
@@ -810,7 +810,7 @@ function BookPage({ bookId }) {
             <span className="upsell-tag">COLEÇÃO COMPLETA</span>
             <h3>Coleção {book.collection_name}</h3>
             <p>{qtd} livros, incluindo este. Sai por <strong>{fmtBRL(colOffer.price/qtd)} por livro</strong> em vez de {fmtBRL(book.price)} avulso.</p>
-            <p className="upsell-price">{fmtBRL(colOffer.price)} <span>ou {fmtBRL(Math.round(colOffer.price*95)/100)} no Pix</span></p>
+            <p className="upsell-price">{fmtBRL(colOffer.price)} <span>ou {fmtBRL(precoPix(colOffer.price))} no Pix</span></p>
             <button className="btn btn-gold btn-big" onClick={()=>{track('upsell_click',{offer_id:colOffer.id,book_id:book.id,source:'pagina-livro'});window.location.href='/checkout?plan='+encodeURIComponent(colOffer.id)}}>Quero a coleção completa</button>
             <ShareStore collection={colecao||{id:book.collection,nome:book.collection_name}} className="btn btn-share-collection" />
           </article>
@@ -818,7 +818,7 @@ function BookPage({ bookId }) {
             <span className="upsell-tag">MELHOR VALOR</span>
             <h3>Catálogo completo — 51 livros</h3>
             <p>Todas as 5 coleções. Sai por <strong>{fmtBRL(bundle.price/51)} por livro</strong>, o menor preço da loja.</p>
-            <p className="upsell-price">{fmtBRL(bundle.price)} <span>ou {fmtBRL(Math.round(bundle.price*95)/100)} no Pix</span></p>
+            <p className="upsell-price">{fmtBRL(bundle.price)} <span>ou {fmtBRL(precoPix(bundle.price))} no Pix</span></p>
             <button className="btn btn-gold btn-big" onClick={()=>{track('upsell_click',{offer_id:bundle.id,book_id:book.id,source:'pagina-livro'});window.location.href='/checkout?plan=catalogo-completo'}}>Quero os 51 livros</button>
           </article>
         </div>
@@ -908,7 +908,7 @@ function BookPage({ bookId }) {
                     <span className="book-collection">{b.collection_name}</span>
                     <h3>{b.title}</h3>
                     <p className="book-author">Eliwelton Severino dos Santos</p><p className="book-meta">Vol. {b.id} · {b.pages} páginas · Leitura digital</p>
-                    <p className="book-price">{fmtBRL(b.price)}<span className="pix-line">{fmtBRL(Math.round(b.price*95)/100)} no Pix</span></p>
+                    <p className="book-price">{fmtBRL(b.price)}<span className="pix-line">{fmtBRL(precoPix(b.price))} no Pix</span></p>
                     <span className="honest-badge">👀 Prévia gratuita</span><span className="btn btn-gold btn-small">Ver sinopse e comprar</span>
                   </div>
                 </a>
@@ -931,7 +931,7 @@ function BookPage({ bookId }) {
                     <span className="book-collection">{colecao?.icone} {b.collection_name}</span>
                     <h3>{b.title}</h3>
                     <p className="book-author">Eliwelton Severino dos Santos</p><p className="book-meta">Vol. {b.id} · {b.pages} páginas · Leitura digital</p>
-                    <p className="book-price">{fmtBRL(b.price)}<span className="pix-line">{fmtBRL(Math.round(b.price*95)/100)} no Pix</span></p>
+                    <p className="book-price">{fmtBRL(b.price)}<span className="pix-line">{fmtBRL(precoPix(b.price))} no Pix</span></p>
                     <span className="honest-badge">👀 Prévia gratuita</span><span className="btn btn-gold btn-small">Ver sinopse e comprar</span>
                   </div>
                 </a>

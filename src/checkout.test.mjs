@@ -11,7 +11,7 @@ assert.ok(validCnpj('11.222.333/0001-81')); assert.ok(!validCnpj('11.222.333/000
 assert.ok(validCpfCnpj('52998224725'));
 assert.equal(maxInstallments(69700), 12);
 assert.equal(maxInstallments(2990), 5);
-assert.equal(maxInstallments(11990), 12);
+assert.equal(maxInstallments(13990), 12);
 assert.equal(installmentOptions(2990).length, 5);
 assert.equal(installmentOptions(69700)[0].value_cents, 69700);
 console.log('checkout-utils ok');

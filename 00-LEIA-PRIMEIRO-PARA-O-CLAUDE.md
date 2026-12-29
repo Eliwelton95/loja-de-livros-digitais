@@ -103,7 +103,7 @@ premium, limpo e objetivo, só de livros, responsivo no celular e no PC.
 6. **Fase 5 pendente** do plano de upgrade do painel (escala/polimento).
 7. **Desconto Pix no carrinho** (R$ 29,90 → R$ 28,41) apareceu num teste no
    Cloudflare e o dono ainda não confirmou se é preço aprovado.
-8. Preços no código: livro avulso R$ 29,90; coleções R$ 119,90–299,90;
+8. Preços no código: livro avulso R$ 29,90; coleções R$ 139,90–299,90;
    catálogo completo R$ 697,00. Preços editáveis no `/admin` valem no checkout
    quando a service_role está configurada; senão valem os do código.
 9. Falta: domínio próprio (+ URL de Auth no Supabase), links Amazon,

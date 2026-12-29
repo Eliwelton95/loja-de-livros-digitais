@@ -9,6 +9,8 @@ import { normalize, searchBooks } from './discovery.js';
 
 export const fmtChatBRL = (v) =>
   Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+// Pix 5% off em centavos, igual à tela e ao servidor.
+const precoPixChat = (preco) => Math.round(Math.round(Number(preco || 0) * 100) * 0.95) / 100;
 
 export const CHAT_CHIPS = [
   'Quero vender mais',
@@ -148,7 +150,7 @@ function answerChatBase(input, data, context = {}) {
   // Pagamento.
   if (has(text, 'pix', 'cartao', 'parcela', 'parcelar', 'pagar', 'pagamento', 'boleto')) {
     return {
-      text: `O pagamento é no checkout da loja via Asaas: Pix com 5% de desconto${avulso ? ` (livro avulso sai por ${fmtChatBRL(Math.round(avulso.price * 95) / 100)} no Pix, contra ${fmtChatBRL(avulso.price)} no cartão)` : ''}, cartão em até 12x sem juros ou boleto. Você escolhe o livro, toca em Comprar, informa nome e e-mail e conclui no checkout seguro.`,
+      text: `O pagamento é no checkout da loja via Asaas: Pix com 5% de desconto${avulso ? ` (livro avulso sai por ${fmtChatBRL(precoPixChat(avulso.price))} no Pix, contra ${fmtChatBRL(avulso.price)} no cartão)` : ''}, cartão em até 12x sem juros ou boleto. Você escolhe o livro, toca em Comprar, informa nome e e-mail e conclui no checkout seguro.`,
       books: current ? [current] : [],
       actions: current ? bookActions(current) : [{ label: '📚 Ver o catálogo', href: '/#catalogo', kind: 'link' }, human],
       chips: ['Quanto custa?', 'Como recebo o livro?'],
@@ -190,7 +192,7 @@ function answerChatBase(input, data, context = {}) {
   if (has(text, 'comprar', 'quero esse', 'quero este', 'fechar pedido', 'finalizar')) {
     if (current) {
       return {
-        text: `Boa escolha: "${current.title}" (Vol. ${current.id}, ${current.pages} páginas) sai por ${fmtChatBRL(Math.round(current.price*95)/100)} no Pix (5% off) ou ${fmtChatBRL(current.price)} no cartão em até 12x sem juros ou boleto, via Asaas. Toque em Comprar e eu abro o checkout para você.`,
+        text: `Boa escolha: "${current.title}" (Vol. ${current.id}, ${current.pages} páginas) sai por ${fmtChatBRL(precoPixChat(current.price))} no Pix (5% off) ou ${fmtChatBRL(current.price)} no cartão em até 12x sem juros ou boleto, via Asaas. Toque em Comprar e eu abro o checkout para você.`,
         books: [current],
         actions: bookActions(current),
         chips: ['Como recebo o livro?', 'Falar com humano'],
@@ -358,7 +360,7 @@ export function answerChat(input, data, context = {}, previousState = null) {
     const book = selected();
     state.stage = 'checkout'; state.awaiting = null;
     return finish({
-      text: `Ótimo. Vamos fechar só "${book.title}" por ${fmtChatBRL(Math.round(book.price*95)/100)} no Pix (5% off) ou ${fmtChatBRL(book.price)} no cartão em até 12x sem juros ou boleto, via Asaas. Toque em Comprar abaixo; depois da confirmação, ele libera na sua Minha Biblioteca.`,
+      text: `Ótimo. Vamos fechar só "${book.title}" por ${fmtChatBRL(precoPixChat(book.price))} no Pix (5% off) ou ${fmtChatBRL(book.price)} no cartão em até 12x sem juros ou boleto, via Asaas. Toque em Comprar abaixo; depois da confirmação, ele libera na sua Minha Biblioteca.`,
       books: [book], actions: bookActions(book),
       chips: ['Ver prévia grátis', 'Como recebo o livro?', 'Falar com humano'],
     }, 'checkout');
@@ -376,7 +378,7 @@ export function answerChat(input, data, context = {}, previousState = null) {
       if (querComprar) state.stage = 'checkout';
       return finish({
         text: querComprar
-          ? `Perfeito. Toque em Comprar para fechar só "${book.title}" por ${fmtChatBRL(Math.round(book.price*95)/100)} no Pix (5% off) ou ${fmtChatBRL(book.price)} no cartão em até 12x sem juros ou boleto, via Asaas. Após a confirmação, ele entra na sua Minha Biblioteca.`
+          ? `Perfeito. Toque em Comprar para fechar só "${book.title}" por ${fmtChatBRL(precoPixChat(book.price))} no Pix (5% off) ou ${fmtChatBRL(book.price)} no cartão em até 12x sem juros ou boleto, via Asaas. Após a confirmação, ele entra na sua Minha Biblioteca.`
           : querPrevia
             ? `Boa, ${hello(state)}vamos de "${book.title}". A prévia é gratuita e mostra páginas reais antes de você pagar. Se gostar, volte e toque em Comprar esse livro.`
             : `Boa escolha${state.name ? ', ' + firstName(state) : ''}: "${book.title}" tem ${book.pages} páginas e sai por ${fmtChatBRL(book.price)}. Quer folhear a prévia ou já comprar?`,

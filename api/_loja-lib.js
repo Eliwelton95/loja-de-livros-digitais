@@ -343,21 +343,19 @@ export async function resolveOfferAsync(offerId, bookId) {
   if(rows && !rows.length && alias) { sel = await supabaseSelect(`offers?select=*&id=eq.${alias}&active=eq.true`); if (sel.erro) return ERRO_PRECOS; rows = sel.rows; }
   const dbOffer = rows?.[0];
   if (rows && !dbOffer) return null; // inativo/inexistente no banco: não vender pelo fallback
-  if (!dbOffer || !(cents(dbOffer.price) > 0)) return fallback;
-  if (dbOffer.kind === 'book') {
-    const selBook = await supabaseSelect(`books?select=*&id=eq.${Number(bookId)}&active=eq.true`);
-    if (selBook.erro) return ERRO_PRECOS;
-    const bookRows = selBook.rows;
-    const dbBook = bookRows?.[0];
-    const known = BOOKS[Number(bookId)];
-    // Livro conhecido: exige slug coerente com o catálogo p/ não cobrar livro trocado.
-    if (bookRows && !dbBook) return null;
-    if (!dbBook || (known && dbBook.collection !== known.collection)) return fallback;
-    const price = cents(dbBook.price) > 0 ? cents(dbBook.price) : cents(dbOffer.price);
-    return { id: dbOffer.id, title: dbOffer.title, kind: 'book', collection: dbOffer.collection,
-      price_cents: price, book_id: Number(bookId),
-      description: `${dbBook.title} — Série LOJA DE LIVROS DIGITAIS (livro digital)` };
+  if (!dbOffer) return fallback;
+  // Padrão de preço do dono: oferta conhecida cobra SEMPRE o catálogo do
+  // código (fonte única). Linha velha no banco (ex.: Tecnologia R$ 119,90)
+  // não muda a cobrança; do banco só vale existir/estar ativa.
+  if (fallback) {
+    if (fallback.kind === 'book') {
+      const selBook = await supabaseSelect(`books?select=*&id=eq.${Number(bookId)}&active=eq.true`);
+      if (selBook.erro) return ERRO_PRECOS;
+      if (selBook.rows && !selBook.rows.length) return null;
+    }
+    return fallback;
   }
+  if (!(cents(dbOffer.price) > 0)) return null;
   return { id: dbOffer.id, title: dbOffer.title, kind: dbOffer.kind, collection: dbOffer.collection,
     price_cents: cents(dbOffer.price), book_id: null,
     description: `${dbOffer.title} — Série LOJA DE LIVROS DIGITAIS (livros digitais)` };
@@ -372,8 +370,8 @@ export async function resolveCartAsync(bookIds) {
   const rows = sel.rows;
   if (rows && rows.length !== ids.length) return null;
   if (!rows) return fallback;
-  const items = rows.map((b) => ({ quantity: 1, price: cents(b.price) > 0 ? cents(b.price) : 2990,
-    description: `${b.title} — Série LOJA DE LIVROS DIGITAIS (livro digital)` }));
+  const items = rows.map((b) => ({ quantity: 1, price: 2990,
+    description: `${BOOKS[b.id]?.title || b.title} — Série LOJA DE LIVROS DIGITAIS (livro digital)` }));
   return { id: 'carrinho', title: `${ids.length} livros da Série LOJA DE LIVROS DIGITAIS`, book_id: null, book_ids: ids,
     price_cents: items.reduce((a, i) => a + i.price, 0), items,
     description: rows.map((b) => b.title).join(' + ') };

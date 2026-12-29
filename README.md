@@ -77,7 +77,7 @@ Cloudflare (lembretes + reconciliação de pedidos Asaas em
   catálogo ou carrinho) → `POST /api/asaas/create`.
 - Servidor (`api/asaas/`, lógica da loja em `api/_loja-lib.js`): valida
   oferta/livro e preço em centavos a partir do catálogo (livro avulso
-  2990, coleções 11990–29990, catálogo completo 69700) — o navegador
+  2990, coleções 13990–29990, catálogo completo 69700) — o navegador
   nunca manda preço. Cria cliente e cobrança no Asaas
   (`POST /payments`; parcelado com `installmentCount` + `totalValue`).
   Chave `ASAAS_API_KEY` só no servidor, nunca no navegador.

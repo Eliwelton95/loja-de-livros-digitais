@@ -14,6 +14,11 @@ export const supabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 export const fmtBRL = (v) =>
   Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
+// Pix padrão da loja: 5% off calculado em CENTAVOS, igual ao servidor
+// (api/_loja-lib.js precoPixCents). Nunca Math.round(preco * 95): ponto
+// flutuante fazia R$ 299,90 virar R$ 284,90 na tela e R$ 284,91 na cobrança.
+export const precoPix = (preco) => Math.round(Math.round(Number(preco || 0) * 100) * 0.95) / 100;
+
 export const uuid = () =>
   crypto.randomUUID
     ? crypto.randomUUID()
@@ -576,7 +581,7 @@ export function mergeBooks(localBooks, dbBooks) {
       pages: db.pages ?? local.pages,
       description: db.description || local.description,
       synopsis: descricaoEditada ? db.description : local.synopsis,
-      price: Number(db.price) > 0 ? Number(db.price) : local.price,
+      price: local.price, // padrão de preço do dono vive no catálogo do código
       amazon_url: db.amazon_url ?? local.amazon_url,
       cover: db.cover || local.cover,
       active: db.active !== false,
@@ -594,22 +599,21 @@ export function mergeBooks(localBooks, dbBooks) {
   return [...merged, ...novos].sort((a, b) => a.id - b.id);
 }
 
-// Ofertas do banco com trava de sanidade: preço muito abaixo do catálogo
-// embutido (ex.: coleções a R$ 59,90 por seed errado) é ignorado e vale o
-// preço oficial. Edição legítima no admin dentro de uma faixa razoável passa.
+// Preço padrão do dono: o catálogo do código é a fonte única das ofertas
+// conhecidas. Linha velha no banco (ex.: Tecnologia a R$ 119,90) não muda
+// tela nem cobrança; do banco só vem ativo/inativo. Oferta nova continua
+// entrando, mas só cobra depois de entrar no catálogo do servidor.
 export function mergeOffers(localOffers, dbOffers) {
   if (!Array.isArray(dbOffers) || !dbOffers.length) return localOffers;
   const localById = Object.fromEntries(localOffers.map((o) => [o.id, o]));
   const merged = localOffers.map((local) => {
     const db = dbOffers.find((o) => o.id === local.id);
     if (!db) return local;
-    const price = Number(db.price);
-    const sane = Number.isFinite(price) && price >= Number(local.price) * 0.6 && price <= Number(local.price) * 2;
     return {
       ...local, ...db,
-      title: db.title || local.title,
+      title: local.title,
       kind: local.kind, collection: local.collection,
-      price: sane ? price : local.price,
+      price: local.price,
       // compare_at do banco pode estar velho (coleção cresceu): nunca exibir "de" menor que o catálogo atual.
       compare_at: null, // A6: preço riscado removido da exibição até comprovação de preço anterior
       active: db.active !== false,

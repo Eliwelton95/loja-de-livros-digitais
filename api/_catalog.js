@@ -56,7 +56,7 @@ export const OFFERS = {
   "avulso": {"title": "Livro avulso", "kind": "book", "collection": null, "price_cents": 2990},
   "colecao-vendas": {"title": "Coleção Vendas e Marketing Digital (10 livros)", "kind": "collection", "collection": "vendas", "price_cents": 19990},
   "colecao-gestao": {"title": "Coleção Gestão e Finanças (7 livros)", "kind": "collection", "collection": "gestao", "price_cents": 13990},
-  "colecao-tecnologia": {"title": "Coleção Tecnologia e Inteligência Artificial (7 livros)", "kind": "collection", "collection": "tecnologia", "price_cents": 11990},
+  "colecao-tecnologia": {"title": "Coleção Tecnologia e Inteligência Artificial (7 livros)", "kind": "collection", "collection": "tecnologia", "price_cents": 13990},
   "colecao-desenvolvimento": {"title": "Coleção Desenvolvimento e Crescimento (7 livros)", "kind": "collection", "collection": "desenvolvimento", "price_cents": 13990},
   "colecao-fe-vida-sucesso": {"title": "Coleção Fé, Vida e Sucesso (20 livros)", "kind": "collection", "collection": "fe-vida-sucesso", "price_cents": 29990},
   "catalogo-completo": {"title": "Catálogo completo — 51 livros", "kind": "bundle", "collection": null, "price_cents": 69700}

@@ -6,7 +6,7 @@ import {
   consumeMagicLinkSession, fetchAuthUser,
   getAdminSession, saveAdminSession, clearAdminSession, ensureFreshAdminSession, refreshAdminSession,
   adminSelect, adminCount, adminPatch, adminInsert, adminDelete, uuid, downloadCSV,
-  getCachedStoreSettings, fetchStoreSettings, saveStoreSettings,
+  getCachedStoreSettings, fetchStoreSettings, saveStoreSettings, mergeOffers,
 } from './lib.js';
 import { InternalShell } from './InternalShell.jsx';
 
@@ -240,7 +240,7 @@ export default function Admin() {
         adminSelect('push_subscriptions', token, 'select=user_email,active,created_at&limit=500').catch(() => []),
       ]);
       setDados({
-        leads, quiz, chat, orders, books, offers, clicks, entitlements, profiles,
+        leads, quiz, chat, orders, books, offers: mergeOffers(catalogo.offers, offers), clicks, entitlements, profiles,
         clicksCount: clicksCount ?? clicks.length,
         settings: settingsRows?.[0]?.value || getCachedStoreSettings() || {},
         settingsFonte: settingsRows === null ? 'sem-tabela' : 'supabase', audit: audit || [], auditFonte: audit === null ? 'sem-tabela' : 'supabase',
@@ -1610,8 +1610,8 @@ function Ofertas({ offers, modoLocal, dizer, salvar, criar, excluir }) {
         dizer('✅ Oferta criada. Atenção: oferta nova só cobra no checkout depois de entrar no catálogo do servidor; as ofertas atuais já cobram.', 7000);
       } else {
         await salvar(editando, row);
-        dizer(modoLocal ? '✅ Preço salvo (só neste navegador — modo local).'
-                        : '✅ Oferta salva no Supabase: a loja já mostra o novo preço.');
+        dizer(modoLocal ? '✅ Oferta salva (só neste navegador — modo local).'
+                        : '✅ Oferta salva. Nas ofertas atuais vale o preço padrão do catálogo.');
       }
       setEditando(null);
     } catch { dizer('⚠️ Não consegui salvar a oferta. Tente de novo.'); }
@@ -1619,10 +1619,10 @@ function Ofertas({ offers, modoLocal, dizer, salvar, criar, excluir }) {
   return (
     <>
       <div className="notice">
-        💡 O preço editado aqui muda na loja na hora. No checkout Asaas, o servidor lê o
-        preço do Supabase <strong>se</strong> a variável secreta <code>SUPABASE_SERVICE_ROLE_KEY</code> estiver
-        cadastrada na Vercel; sem ela, o checkout cobra o preço do catálogo do código
-        (avulso R$ 29,90 · coleções R$ 119,90–299,90 · catálogo R$ 697,00). Nunca coloque essa chave no site.
+        💡 Padrão de preço do dono: o catálogo do código é a fonte única das ofertas
+        atuais (avulso R$ 29,90 · coleções R$ 139,90–299,90 · catálogo R$ 697,00,
+        Pix sempre com 5% off). Editar preço aqui <strong>não</strong> muda tela nem
+        cobrança dessas ofertas; aqui você ativa/desativa e cadastra oferta nova.
       </div>
       <div className="admin-toolbar">
         <strong>{offers.length} ofertas</strong>

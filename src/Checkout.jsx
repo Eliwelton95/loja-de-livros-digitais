@@ -2,7 +2,7 @@
 // Rota /checkout?plan=<oferta>&book=<id>&books=<ids do carrinho>
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import catalogo from './catalogo.json';
-import { fmtBRL, getCustomerSession, fetchMyEmail, track } from './lib.js';
+import { fmtBRL, precoPix, getCustomerSession, fetchMyEmail, track } from './lib.js';
 import { maskCpfCnpj, maskPhone, maskCard, maskExpiry, maskCep, validCpfCnpj, onlyDigits, installmentOptions } from './checkout-utils.js';
 import './checkout.css';
 
@@ -40,7 +40,7 @@ export default function Checkout() {
   const [resultado, setResultado] = useState(null); // {method,pix?,boleto?,payment_id}
   const [pago, setPago] = useState(false);
   const timer = useRef(null);
-  const total = metodo === 'pix' ? Math.round(offer.price * 95) / 100 : offer.price;
+  const total = metodo === 'pix' ? precoPix(offer.price) : offer.price;
   const opcoesParcelas = installmentOptions(Math.round(offer.price * 100));
   const parcela = opcoesParcelas.find((o) => o.count === parcelas) || opcoesParcelas[0];
 
