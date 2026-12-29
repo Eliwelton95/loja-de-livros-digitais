@@ -13,6 +13,7 @@ export default function Checkout() {
   const planId = q.get('plan') || 'catalogo-completo';
   const bookId = Number(q.get('book')) || null;
   const cartIds = (q.get('books') || '').split(',').map(Number).filter(Boolean);
+  const planoValido = planId === 'carrinho' ? cartIds.length > 0 && cartIds.every((id) => catalogo.books.some((b) => b.id === id)) : catalogo.offers.some((o) => o.id === planId) && (planId !== 'livro-avulso' || Boolean(catalogo.books.some((b) => b.id === bookId))) && !(bookId && planId !== 'livro-avulso');
   const offer = useMemo(() => {
     if (planId === 'carrinho' && cartIds.length) {
       const items = catalogo.books.filter((b) => cartIds.includes(b.id));
@@ -67,6 +68,7 @@ export default function Checkout() {
 
   const pagar = async (e) => {
     e.preventDefault(); setErro('');
+    if (!planoValido) return setErro('Este link de compra está incompleto ou inválido. Volte ao catálogo e escolha o livro de novo.');
     if (nome.trim().length < 2) return setErro('Informe seu nome completo.');
     if (!email.includes('@')) return setErro('Informe o e-mail que vai receber o acesso à Minha Biblioteca.');
     if (!validCpfCnpj(doc)) return setErro('CPF/CNPJ inválido. Confira os números.');
@@ -175,7 +177,7 @@ export default function Checkout() {
                     </button>
                   ))}
                 </div>
-                {metodo === 'pix' && <p className="ck-ok">Ativação imediata: ao confirmar, mostramos o QR Code e seu acesso libera em segundos após o pagamento.</p>}
+                {metodo === 'pix' && <p className="ck-ok">Ativação imediata: ao confirmar, mostramos o QR Code e seu acesso libera após a confirmação do pagamento após o pagamento.</p>}
                 {metodo === 'boleto' && <p className="ck-note">Geramos o boleto na hora; o acesso ativa quando o banco confirmar o pagamento (1 a 2 dias úteis).</p>}
                 {metodo === 'card' && <div className="ck-cardform">
                   <label>Número do cartão<input value={card.number} onChange={(e) => setCard({ ...card, number: maskCard(e.target.value) })} inputMode="numeric" autoComplete="cc-number" required /></label>

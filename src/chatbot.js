@@ -46,7 +46,7 @@ const parseName = (raw) => {
   const clean = String(raw || '').trim();
   return /^[A-Za-zÀ-ÖØ-öø-ÿ]+(?:\s+[A-Za-zÀ-ÖØ-öø-ÿ]+){0,2}$/.test(clean) && clean.length >= 2 ? clean : '';
 };
-const isYes = (t) => /^(sim|pode|quero|autorizo|aceito|ok|beleza|isso|esse|essa|manda|envia)(\b|!|\.)/.test(t);
+const isYes = (t) => /^(sim|pode guardar|pode mandar|pode enviar|quero receber|autorizo|aceito|ok|beleza|manda|envia)(\b|!|\.)/.test(t) && !/(pensar|depois|talvez|ainda nao|ainda não)/.test(t);
 const isNo = (t) => /^(nao|não|agora nao|depois|prefiro nao|sem contato)(\b|!|\.)/.test(t);
 
 const words = (text) => new Set(text.split(' ').filter(Boolean));

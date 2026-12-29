@@ -108,7 +108,7 @@ export function Biblioteca() {
   const { session, setSession, email, setEmail } = useCustomer();
   const [input, setInput] = useState('');
   const [msg, setMsg] = useState('');
-  const [entitlements, setEntitlements] = useState([]);
+  const [entitlements, setEntitlements] = useState(null);
   const [progress, setProgress] = useState([]);
   const [erro, setErro] = useState('');
   const [buscaBib, setBuscaBib] = useState('');
@@ -117,6 +117,8 @@ export function Biblioteca() {
   const [secao, setSecao] = useState(BIBLIOTECA_SECOES[hashInicial] ? hashInicial : 'inicio');
 
   const logado = Boolean(email);
+  const carregandoLivros = logado && entitlements === null && !erro;
+  const carregando = (<div className="internal-empty" role="status"><span className="internal-empty-icon" aria-hidden="true">⏳</span><h3>Carregando seus livros...</h3><p>Um instante, estamos buscando os livros liberados para o seu e-mail.</p></div>);
   useEffect(() => {
     if (!logado) return;
     (async()=>{let s=session;try{s=await ensureFreshCustomerSession(session)||session;if(s&&s!==session)setSession(s)}catch{};try{setEntitlements(await fetchMyEntitlements(email,s?.access_token))}catch{try{const s2=await ensureFreshCustomerSession(s);setEntitlements(await fetchMyEntitlements(email,s2?.access_token))}catch{setErro('Sua sessão expirou. Saia e entre de novo com seu e-mail para ver seus livros.')}}})();
@@ -244,7 +246,7 @@ export function Biblioteca() {
           {secao === 'inicio' && (
             <>
               <p className="internal-greeting">Olá, <strong>{email}</strong> — estes são os livros liberados para você.</p>
-              {meus.length === 0 ? vazio : (
+              {carregandoLivros ? carregando : carregandoLivros ? carregando : meus.length === 0 ? vazio : (
                 <>
                   <div className="library-dashboard">
                     <article><strong>{meus.length}</strong><span>{meus.length===1?'livro liberado':'livros liberados'}</span></article>
@@ -268,7 +270,7 @@ export function Biblioteca() {
           )}
 
           {secao === 'meus-livros' && (
-            meus.length === 0 ? vazio : (
+            carregandoLivros ? carregando : meus.length === 0 ? vazio : (
               <>
                 <div className="library-tools">
                   <input type="search" value={buscaBib} onChange={(e)=>setBuscaBib(e.target.value)} placeholder="🔎 Buscar na minha biblioteca..." aria-label="Buscar na minha biblioteca" />

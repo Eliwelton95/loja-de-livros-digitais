@@ -382,6 +382,15 @@ export default function Admin() {
   };
 
   const liberarAcesso = async ({ email: em, scope, book_id, collection, order_id }) => {
+    const emailNorm = em.trim().toLowerCase();
+    const igual = (e) => (e.user_email || '').toLowerCase() === emailNorm && e.scope === scope
+      && (scope !== 'book' || Number(e.book_id) === Number(book_id))
+      && (scope !== 'collection' || e.collection === collection);
+    if ((dados.entitlements || []).some((e) => e.active !== false && igual(e))) {
+      dizer(`ℹ️ Esse acesso já está liberado para ${emailNorm}. Nada foi duplicado.`); return true;
+    }
+    const revogado = (dados.entitlements || []).find((e) => e.active === false && igual(e));
+    if (revogado) { await alternarAcesso(revogado); return true; }
     const row = {
       id: uuid(), user_email: em.trim().toLowerCase(), scope,
       book_id: scope === 'book' ? Number(book_id) : null,
@@ -423,22 +432,22 @@ export default function Admin() {
   };
 
   const liberarDoPedido = async (order) => {
-    if (!order.email) { dizer('⚠️ Este pedido não tem e-mail. Peça o e-mail do cliente e libere na aba Clientes/Acessos.'); return; }
+    if (!order.email) { dizer('⚠️ Este pedido não tem e-mail. Peça o e-mail do cliente e libere na seção Liberações e acessos.'); return; }
     const offer = (dados.offers || []).find((o) => o.id === order.offer_id)
       || catalogo.offers.find((o) => o.id === order.offer_id);
     let acessos = [];
     if (order.offer_id === 'carrinho') {
       const bookIds = extrairBookIdsCarrinho(order);
       if (!bookIds.length) {
-        dizer('⛔ Não liberei nada: pedido de carrinho sem a lista de livros identificada. Confira os livros comprados e libere um por um na aba Clientes/Acessos.', 8000);
+        dizer('⛔ Não liberei nada: pedido de carrinho sem a lista de livros identificada. Confira os livros comprados e libere um por um na seção Liberações e acessos.', 8000);
         return;
       }
       acessos = bookIds.map((book_id) => ({ scope: 'book', book_id, collection: null }));
     } else if (!offer) {
-      dizer(`⛔ Não liberei nada: oferta "${order.offer_id || 'sem código'}" desconhecida. Libere manualmente na aba Clientes/Acessos depois de conferir a compra.`, 8000);
+      dizer(`⛔ Não liberei nada: oferta "${order.offer_id || 'sem código'}" desconhecida. Libere manualmente na seção Liberações e acessos depois de conferir a compra.`, 8000);
       return;
     } else if (offer.kind === 'book') {
-      if (!order.book_id) { dizer('⚠️ Pedido de livro sem volume identificado. Libere manualmente na aba Clientes/Acessos.'); return; }
+      if (!order.book_id) { dizer('⚠️ Pedido de livro sem volume identificado. Libere manualmente na seção Liberações e acessos.'); return; }
       acessos = [{ scope: 'book', book_id: Number(order.book_id), collection: null }];
     } else if (offer.kind === 'collection') {
       if (!offer.collection) { dizer('⛔ Não liberei nada: oferta de coleção sem coleção definida. Confira a oferta e libere manualmente.'); return; }
@@ -721,7 +730,7 @@ function AvaliacoesAdmin({ session, dizer }) {
   useEffect(() => { carregar(); }, []); // eslint-disable-line
   const alternar = async (r) => {
     try {
-      await adminPatch('book_reviews', session?.access_token, r.id, { approved: !r.approved });
+      await adminPatch('book_reviews', r.id, { approved: !r.approved });
       dizer(r.approved ? 'Avaliação ocultada.' : 'Avaliação aprovada e visível na loja.');
       carregar();
     } catch { dizer('Não foi possível atualizar. Confira a permissão de admin da tabela.'); }
@@ -1882,7 +1891,7 @@ function Pedidos({ orders, offers = [], books = [], entitlements = [], visaoInic
         </table>
       </div>
 
-      <div className="admin-order-cards" aria-label="Pedidos">
+      <div className="admin-order-cards pedidos-cards" aria-label="Pedidos">
         {paginaItens.map((o) => (
           <article key={o.id} className="card admin-order-card">
             <div className="admin-card-head">
@@ -1984,7 +1993,7 @@ function Liberacoes({ orders = [], offers = [], books, entitlements, liberarDoPe
         </div>
         <p className="fineprint">Quem pagou e o livro ainda não entrou na biblioteca. Normalmente o Asaas libera sozinho; se alguém cair aqui, um clique resolve — o acesso nasce no e-mail da compra.</p>
         {fila.length === 0 ? (
-          <p className="internal-release-ok">✅ Ninguém esperando: todo pedido pago está com o acesso liberado.</p>
+          busca.trim() ? <p className="internal-release-ok">🔎 Nenhum pagante sem acesso combina com essa busca. Limpe a busca para ver a fila inteira.</p> : <p className="internal-release-ok">✅ Ninguém esperando: todo pedido pago está com o acesso liberado.</p>
         ) : (
           <div className="admin-order-cards">
             {fila.map((o) => {

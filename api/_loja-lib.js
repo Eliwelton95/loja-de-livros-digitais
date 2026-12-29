@@ -154,7 +154,7 @@ export function paymentAmountMatches(order, paymentData) {
   if (!hasAmount && !hasPaidAmount) return { matches: false, checked: false, reason: 'valor_nao_confirmado' };
   const installments = Math.max(1, Math.floor(Number(paymentData?.installments) || 1));
   const tolerance = installments > 1 ? Math.min(installments - 1, 11) : 0;
-  const matches = (!hasAmount || Math.abs(Math.round(amount) - expected) <= tolerance)
+  const matches = (!hasAmount || Math.round(amount) >= expected - tolerance)
     && (!hasPaidAmount || Math.round(paidAmount) >= expected - tolerance);
   return { matches, checked: true, tolerance_cents: tolerance, reason: matches ? null : 'valor_divergente' };
 }
@@ -283,16 +283,16 @@ export async function confirmPaidOrder(orderNsu, paymentData = null) {
     }
 
     const amountCheck = paymentAmountMatches(order, paymentData);
+    if (!amountCheck.matches) {
+      // Valor divergente NÃO marca pago (não entra em BI/prova social).
+      await flagManualReview(order, amountCheck.reason);
+      return { ...empty, reviewRequired: true, reason: amountCheck.reason };
+    }
     const now = new Date().toISOString();
     const markedPaid = order.status === 'pago'
       ? true
       : await patchOrder(order, { status: 'pago', paid_at: order.paid_at || now });
     if (!markedPaid) return { ...empty, reviewRequired: true, reason: 'falha_marcar_pago' };
-
-    if (!amountCheck.matches) {
-      await flagManualReview({ ...order, status: 'pago' }, amountCheck.reason);
-      return { ...empty, markedPaid: true, reviewRequired: true, reason: amountCheck.reason };
-    }
 
     const offer = await fetchOfferForOrder(order);
     const result = await insertEntitlements({ ...order, status: 'pago' }, offer);
@@ -383,7 +383,7 @@ export async function resolveCartAsync(bookIds) {
 // para conferir no Asaas e liberar acesso que ficou para trás.
 export async function listOrdersForReconciliation(limit = 20) {
   const sel = await supabaseSelect(
-    `orders?select=id,status,amount,email,offer_id,provider,provider_payment_id,created_at&status=in.(aguardando_pagamento,pago)&provider=eq.asaas&provider_payment_id=not.is.null&order=created_at.asc&limit=${Math.min(200, Math.max(1, limit))}`);
+    `orders?select=id,status,amount,email,offer_id,provider,provider_payment_id,created_at&status=in.(aguardando_pagamento,pago)&provider=eq.asaas&provider_payment_id=not.is.null&order=created_at.desc&limit=${Math.min(200, Math.max(1, limit))}`);
   if (sel.erro) return { orders: null, erro: sel.erro };
   return { orders: sel.rows || [], semBanco: Boolean(sel.semBanco) };
 }

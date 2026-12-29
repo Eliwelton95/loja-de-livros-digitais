@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 // Shell interno único da LOJA DE LIVROS DIGITAIS: menu lateral fixo no
 // desktop e gaveta (drawer) no celular. Usado na Minha Biblioteca do
@@ -7,8 +7,11 @@ export function InternalShell({
   area, title, subtitle, email, groups, active, onNavigate, onSignOut, topExtra, children,
 }) {
   const [open, setOpen] = useState(false);
+  const menuBtn = useRef(null); const sidebar = useRef(null);
+  useEffect(()=>{ if(open) sidebar.current?.querySelector('button,a')?.focus(); },[open]);
+  const close=()=>{ setOpen(false); menuBtn.current?.focus(); };
   useEffect(() => {
-    const key = (e) => { if (e.key === 'Escape') setOpen(false); };
+    const key = (e) => { if (e.key === 'Escape') close(); };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
   }, []);
@@ -21,7 +24,7 @@ export function InternalShell({
     <div className={`internal-shell ${open ? 'drawer-open' : ''}`}>
       <button type="button" className="internal-scrim" aria-label="Fechar menu"
               onClick={() => setOpen(false)} tabIndex={open ? 0 : -1} />
-      <aside className="internal-sidebar" aria-label={`Menu lateral — ${area}`}>
+      <aside ref={sidebar} id="internal-sidebar" className="internal-sidebar" aria-label={`Menu lateral — ${area}`}>
         <a className="internal-brand" href="/" aria-label="LOJA DE LIVROS DIGITAIS — voltar à loja">
           <img draggable={false} width="1000" height="320" loading="eager" decoding="async"
                src="/logo-appfacil-livros.png" alt="LOJA DE LIVROS DIGITAIS" />
@@ -52,7 +55,7 @@ export function InternalShell({
       </aside>
       <div className="internal-main">
         <header className="internal-topbar">
-          <button type="button" className="internal-menu-btn" aria-label="Abrir menu lateral"
+          <button ref={menuBtn} type="button" className="internal-menu-btn" aria-label="Abrir menu lateral" aria-controls="internal-sidebar"
                   aria-expanded={open} onClick={() => setOpen(true)}>
             <span aria-hidden="true">☰</span><span>Menu</span>
           </button>

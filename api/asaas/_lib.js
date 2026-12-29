@@ -222,7 +222,8 @@ export async function processWebhook(body, deps = {}) {
     return { status: 200, received: true, duplicate, access_released: Boolean(result && (result.released > 0 || result.already > 0) && !result.reviewRequired) };
   }
   if (event === 'PAYMENT_OVERDUE') {
-    const r = await supabaseReq(`orders?id=eq.${encodeURIComponent(orderId)}`, 'PATCH', { status: 'aguardando_pagamento' }).catch(() => null);
+    // Vencimento atrasado nunca regride pedido pago/cancelado.
+    const r = await supabaseReq(`orders?id=eq.${encodeURIComponent(orderId)}&status=eq.aguardando_pagamento`, 'PATCH', { status: 'aguardando_pagamento' }).catch(() => null);
     if (!r?.ok) return { status: 502, received: false, duplicate };
     return { status: 200, received: true, duplicate };
   }

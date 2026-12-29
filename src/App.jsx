@@ -309,7 +309,7 @@ export default function App() {
     else if (livro) page = <BookPage bookId={Number(livro[1])} />;
   }
   const interno = path === '/admin' || window.location.hash === '#/admin' || path === '/minha-biblioteca';
-  const showInstall = !interno;
+  const showInstall = !interno && !path.startsWith('/ler/');
   const chatBook = path.match(/^\/livro\/(\d+)\/?$/);
   const showChat = showInstall && !path.startsWith('/ler/');
   return <>{page}{showInstall && <InstallBanner />}{showChat && <Chatbot bookId={chatBook ? Number(chatBook[1]) : null} autoOpen={path === '/' || Boolean(chatBook)} />}</>;
@@ -807,7 +807,7 @@ function BookPage({ bookId }) {
         <h2>Um livro resolve hoje. A coleção resolve o assunto.</h2>
         <div className="upsell-grid">
           <article className="upsell-card">
-            <span className="upsell-tag">MAIS ESCOLHIDO</span>
+            <span className="upsell-tag">COLEÇÃO COMPLETA</span>
             <h3>Coleção {book.collection_name}</h3>
             <p>{qtd} livros, incluindo este. Sai por <strong>{fmtBRL(colOffer.price/qtd)} por livro</strong> em vez de {fmtBRL(book.price)} avulso.</p>
             <p className="upsell-price">{fmtBRL(colOffer.price)} <span>ou {fmtBRL(Math.round(colOffer.price*95)/100)} no Pix</span></p>

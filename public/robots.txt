@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin
 Disallow: /minha-biblioteca
 Disallow: /ler/
-Sitemap: https://loja-de-livros-digitais.pages.dev/sitemap.xml
+Sitemap: https://livros-digitais.setacorp.com.br/sitemap.xml
