@@ -29,7 +29,7 @@ function dismissedRecently() {
    - Android/PC (Chrome/Edge): botão real "Instalar aplicativo" via beforeinstallprompt.
    - iPhone/iPad (Safari): passo a passo Compartilhar -> Adicionar à Tela de Início
      (a Apple não permite botão automático de instalação).
-   - Não aparece se já estiver instalado/standalone, nem por 7 dias após fechar. */
+   - Não aparece se já estiver instalado/standalone, nem por 30 dias após fechar. */
 export function InstallBanner() {
   const [deferred, setDeferred] = useState(() => window.__appfacilInstallPrompt || null);
   const [visible, setVisible] = useState(false);
@@ -41,7 +41,7 @@ export function InstallBanner() {
     try { if (localStorage.getItem(INSTALLED_KEY)) return; } catch {}
     if (dismissedRecently()) return;
 
-    const onPrompt = (e) => { e.preventDefault?.(); window.__appfacilInstallPrompt = e; setDeferred(e); setVisible(true); };
+    const onPrompt = (e) => { e.preventDefault?.(); window.__appfacilInstallPrompt = e; setDeferred(e); /* não abre na primeira tela: espera o tempo/rolagem abaixo */ };
     const onInstalled = () => {
       try { localStorage.setItem(INSTALLED_KEY, '1'); } catch {}
       setVisible(false);
@@ -49,13 +49,15 @@ export function InstallBanner() {
     window.addEventListener('beforeinstallprompt', onPrompt);
     window.addEventListener('appinstalled', onInstalled);
 
-    // Ao acessar já pede para baixar: iOS/Android mostram logo;
-    // no PC espera o navegador liberar a instalação (beforeinstallprompt).
-    const t = setTimeout(() => {
-      if (window.__appfacilInstallPrompt || isIOS() || isAndroid()) setVisible(true);
-    }, 12000);
+    // Nunca cobre a primeira tela: só aparece depois de 25s ou de a
+    // pessoa rolar a página (quem já viu a loja). Fechar vale por 30 dias.
+    const podeMostrar = () => window.__appfacilInstallPrompt || isIOS() || isAndroid();
+    const t = setTimeout(() => { if (podeMostrar()) setVisible(true); }, 25000);
+    const onScroll = () => { if (window.scrollY > 700 && podeMostrar()) setVisible(true); };
+    window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       clearTimeout(t);
+      window.removeEventListener('scroll', onScroll);
       window.removeEventListener('beforeinstallprompt', onPrompt);
       window.removeEventListener('appinstalled', onInstalled);
     };

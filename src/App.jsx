@@ -25,7 +25,7 @@ function useCart(){const [ids,setIds]=useState(readCart);useEffect(()=>{const f=
 
 function ShareStore({className='share-store-btn',book=null,collection=null}){
   const [open,setOpen]=useState(false); const [copiado,setCopiado]=useState(false);
-  const url=book?`https://loja-de-livros-digitais.pages.dev/livro/${book.id}`:collection?`https://loja-de-livros-digitais.pages.dev/?cat=${collection.id}#catalogo`:'https://loja-de-livros-digitais.pages.dev';
+  const origem=window.location.origin; const url=book?`${origem}/livro/${book.id}`:collection?`${origem}/?cat=${collection.id}#catalogo`:origem;
   const texto=book?`Olha esse livro: "${book.title}" (Vol. ${book.id}) da LOJA DE LIVROS DIGITAIS, com prévia gratuita e leitura na Minha Biblioteca.`:collection?`Coleção ${collection.nome} da LOJA DE LIVROS DIGITAIS: livros práticos com prévia gratuita e leitura na Minha Biblioteca.`:'Conheça a LOJA DE LIVROS DIGITAIS: 51 livros práticos de vendas, gestão, tecnologia, fé e família, com prévia gratuita e leitura estilo Kindle na Minha Biblioteca.';
   const compartilhar=async()=>{
     track('share_store_click',{source:book?'compartilhar-livro':'compartilhar-loja',book_id:book?.id});
@@ -176,7 +176,7 @@ function StoreHeader({busca,setBusca,onCategoria,cartCount,onCart,settings,books
     <a className="offers-link" href="/#ofertas"><span>Entrega digital</span><strong>e Ofertas</strong></a>
     <button className="cart-btn" onClick={onCart} aria-label={`Abrir carrinho, ${cartCount} ${cartCount===1?'item':'itens'}`}>🛒<b>{cartCount}</b><span>Carrinho</span></button>
   </nav></header>
-  <div className="benefits" aria-label="Benefícios da loja"><span>⚡ Entrega digital após a confirmação</span><span>👀 Prévia gratuita em todos os livros</span><span>💳 Pix ou cartão em até 12x</span>{loja?.aviso_loja ? <span>📣 {loja.aviso_loja}</span> : <span className="benefits-placeholder" aria-hidden="true">📣</span>}</div>
+  <div className="benefits" aria-label="Benefícios da loja"><span>⚡ Entrega digital após a confirmação</span><span>👀 Prévia gratuita em todos os livros</span><span>💳 Pix com 5% off, cartão em até 12x sem juros ou boleto, via Asaas</span>{loja?.aviso_loja ? <span>📣 {loja.aviso_loja}</span> : <span className="benefits-placeholder" aria-hidden="true">📣</span>}</div>
   {menuOpen&&createPortal(<div className="menu-backdrop" onClick={closeMenu}>
    <aside id="menu-lateral" ref={drawerRef} className="menu-drawer" onClick={e=>e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Menu de seções e categorias">
     <div className="menu-drawer-head">
@@ -381,7 +381,7 @@ function CartAdvice({items,total,onClose}){
 }
 function DeliverySteps({compact=false}){
   return <ol className={'delivery-steps'+(compact?' compact':'')} aria-label="Como funciona a entrega digital">
-    <li><b>1</b><span><strong>Você paga</strong><small>Pix, cartão ou boleto no checkout da loja</small></span></li>
+    <li><b>1</b><span><strong>Você paga</strong><small>Pix com 5% off, cartão em até 12x sem juros ou boleto, via Asaas, no checkout da loja</small></span></li>
     <li><b>2</b><span><strong>A confirmação chega</strong><small>O sistema confere o pagamento automaticamente</small></span></li>
     <li><b>3</b><span><strong>Você lê na hora</strong><small>Na Minha Biblioteca, no celular ou computador</small></span></li>
   </ol>;
@@ -434,7 +434,7 @@ function Funil() {
   const [pedido, setPedido] = useState(null); // { offer, book? }
   const [aviso, setAviso] = useState('');
   const [interesse, setInteresse] = useState(''); // coleção pré-selecionada no formulário
-  const [ordenacao,setOrdenacao]=useState('relevancia');
+  const [ordenacao,setOrdenacao]=useState('volume');
   const [compareOpen,setCompareOpen]=useState(false);
   const compareIds=useCompare();
   const [viewedIds,setViewedIds]=useState(readViewed);
@@ -515,7 +515,8 @@ function Funil() {
           <div className="hero-price" aria-label="Preço do catálogo completo">
             <span>Catálogo completo</span>
             <strong>{fmtBRL(bundle.price)}</strong>
-            <em>menos de {fmtBRL(bundle.price / 51)} por livro</em>
+            <span className="hero-price-pix">ou {fmtBRL(Math.round(bundle.price * 95) / 100)} no Pix (5% off)</span>
+            <em>cerca de {fmtBRL(bundle.price / 51)} por livro</em>
           </div>
           <div className="hero-ctas">
             <button className="btn btn-gold btn-big" onClick={() => abrirPedido(bundle)}>
@@ -523,7 +524,7 @@ function Funil() {
             </button>
             <button className="btn btn-ghost btn-big" onClick={() => irPara(quizRef)}>Qual livro é para mim? →</button>
           </div>
-          <p className="hero-trust">Pix ou cartão em até 12x · entrega digital após a confirmação · prévia gratuita · leitura protegida, sem baixar PDF.</p>
+          <p className="hero-trust">Pix com 5% off, cartão em até 12x sem juros ou boleto, via Asaas · entrega digital após a confirmação · prévia gratuita · leitura protegida, sem baixar PDF.</p>
         </div>
         <div className="hero-visual">
           <div className="fan" aria-label="Capas de livros em destaque">
@@ -576,7 +577,7 @@ function Funil() {
                   <span className="book-collection">{colecaoInfo(b.collection)?.icone} {b.collection_name}</span>
                   <h3>{b.title}</h3>
                   <p className="book-author">Eliwelton Severino dos Santos</p><p className="book-meta">Vol. {b.id} · {b.pages} páginas · Leitura digital</p>
-                  <p className="book-price">{fmtBRL(b.price)}</p>
+                  <p className="book-price">{fmtBRL(b.price)}<span className="pix-line">{fmtBRL(Math.round(b.price*95)/100)} no Pix</span></p>
                   <span className="honest-badge">👀 Prévia gratuita · {readingEstimate(b.pages)}</span><span className="btn btn-gold btn-small">Ver sinopse e comprar</span>
                 </div>
               </a>
@@ -623,12 +624,12 @@ function Funil() {
         <div className="card avulso-card">
           <div>
             <h3>📖 Prefere começar com um só?</h3>
-            <p>Qualquer livro avulso por <strong className="gold">{fmtBRL(avulso.price)}</strong>. Escolha no catálogo acima e toque em “Quero este livro”.</p>
+            <p>Qualquer livro avulso por <strong className="gold">{fmtBRL(avulso.price)}</strong>. Escolha no catálogo acima e toque em “Comprar”.</p>
           </div>
           <button className="btn btn-ghost" onClick={() => irPara(catalogoRef)}>Escolher meu livro</button>
         </div>
         <OfferCompare offers={offers} books={books} onBuy={(oferta)=>abrirPedido(oferta)} />
-        <p className="fineprint">Pagamento no checkout da loja (Pix, cartão ou boleto via Asaas) e leitura liberada aqui no site, na sua Minha Biblioteca — sem baixar arquivo. Preços em reais.</p>
+        <p className="fineprint">Pagamento no checkout da loja (Pix com 5% off, cartão em até 12x sem juros ou boleto, via Asaas) e leitura liberada aqui no site, na sua Minha Biblioteca — sem baixar arquivo. Preços em reais.</p>
       </section>
       <TrustSection books={books} /><SocialProof />
 
@@ -648,7 +649,7 @@ function Funil() {
       <footer className="footer">
         <img draggable={false} {...LOGO_SIZE} loading="lazy" decoding="async" className="footer-logo" src="/logo-appfacil-livros-clara.png" alt="LOJA DE LIVROS DIGITAIS" /><p><strong>Loja especialista em livros</strong> · Série LOJA DE LIVROS DIGITAIS — Negócios Digitais na Prática</p>
         <p>Autor: {catalogo.autor} · WhatsApp comercial: {waDisplay()}</p>
-        <p className="fineprint">Livros digitais com leitura na Minha Biblioteca. Pagamento no checkout da loja (Pix, cartão ou boleto via Asaas) ou combinado pelo WhatsApp. <a href="/admin">Área do autor</a></p>
+        <p className="fineprint">Livros digitais com leitura na Minha Biblioteca. Pagamento no checkout da loja (Pix com 5% off, cartão em até 12x sem juros ou boleto, via Asaas). <a href="/admin">Área do autor</a></p>
         <p className="fineprint"><a href="/privacidade">Política de Privacidade</a> · <a href="/termos">Termos de Uso</a></p><p className="fineprint copyright-note">© LOJA DE LIVROS DIGITAIS · Capas, logomarca e conteúdo protegidos por direitos autorais. Reprodução ou uso sem autorização é proibido.</p>
       </footer>
 
@@ -777,7 +778,8 @@ function BookPage({ bookId }) {
           <p className="book-synopsis-lead">{book.description}</p>
           <div className="book-buy-box">
             <div><span className="book-price-label">Livro avulso</span><strong className="price-big">{fmtBRL(book.price)}</strong>
-            <span className="book-pay-note">Pix, cartão ou boleto via Asaas</span></div>
+            <span className="book-pix-price">ou {fmtBRL(Math.round(book.price*95)/100)} no Pix (5% off)</span>
+            <span className="book-pay-note">Pix com 5% off, cartão em até 12x sem juros ou boleto, via Asaas</span></div>
             {liberado ? (
               <a className="btn btn-gold btn-big" href={`/ler/${book.id}`}>📖 Ler agora na biblioteca</a>
             ) : (
@@ -819,13 +821,13 @@ function BookPage({ bookId }) {
             <button className="btn btn-gold btn-big" onClick={()=>{track('upsell_click',{offer_id:bundle.id,book_id:book.id,source:'pagina-livro'});window.location.href='/checkout?plan=catalogo-completo'}}>Quero os 51 livros</button>
           </article>
         </div>
-        <p className="fineprint">Pix, cartão ou boleto via Asaas · leitura liberada na Minha Biblioteca após a confirmação.</p>
+        <p className="fineprint">Pix com 5% off, cartão em até 12x sem juros ou boleto, via Asaas · leitura liberada na Minha Biblioteca após a confirmação.</p>
       </section> ); })()}
       <AvaliacoesLivro book={book} />
       <section className="card kindle-flow" aria-label="Como funciona: da compra à leitura">
         <h2>Da compra à leitura, sem sair da loja</h2>
         <ol className="kindle-steps">
-          <li><b>1</b><span><strong>Você compra</strong><small>Pix com 5% off, cartão ou boleto, via Asaas</small></span></li>
+          <li><b>1</b><span><strong>Você compra</strong><small>Pix com 5% off, cartão em até 12x sem juros ou boleto, via Asaas</small></span></li>
           <li><b>2</b><span><strong>Confirmação automática</strong><small>O sistema confere o pagamento e libera seu acesso</small></span></li>
           <li><b>3</b><span><strong>Entra na Minha Biblioteca</strong><small>Com seu e-mail, no celular ou no computador</small></span></li>
           <li><b>4</b><span><strong>Lê no nosso leitor</strong><small>Estilo Kindle: fonte ajustável, tema claro/escuro e progresso salvo</small></span></li>
@@ -882,7 +884,7 @@ function BookPage({ bookId }) {
         {liberado
           ? <a className="btn btn-gold btn-big" href={`/ler/${book.id}`}>📖 Continuar lendo na biblioteca</a>
           : <button className="btn btn-gold btn-big" onClick={comprar}>🔓 Comprar para continuar lendo — {fmtBRL(book.price)}</button>}
-        <p className="fineprint">Pix, cartão ou boleto via Asaas · acesso digital após a confirmação.</p>
+        <p className="fineprint">Pix com 5% off, cartão em até 12x sem juros ou boleto, via Asaas · acesso digital após a confirmação.</p>
       </section>
       )}
 
@@ -890,7 +892,7 @@ function BookPage({ bookId }) {
         <div><dt>Título</dt><dd>{book.title}</dd></div><div><dt>Autor</dt><dd>{catalogo.autor}</dd></div>
         <div><dt>Coleção</dt><dd>{book.collection_name}</dd></div><div><dt>Volume</dt><dd>{book.id} de 51</dd></div>
         <div><dt>Páginas</dt><dd>{book.pages}</dd></div><div><dt>Formato</dt><dd>Livro digital · leitura na Minha Biblioteca</dd></div>
-        <div><dt>Pagamento</dt><dd>Asaas · Pix, cartão ou boleto</dd></div><div><dt>Entrega</dt><dd>Digital, após confirmação do pagamento</dd></div>
+        <div><dt>Pagamento</dt><dd>Asaas · Pix com 5% off, cartão em até 12x sem juros ou boleto</dd></div><div><dt>Entrega</dt><dd>Digital, após confirmação do pagamento</dd></div>
       </dl></section>
       {combine.length > 0 && (
         <section className="section">
@@ -905,7 +907,7 @@ function BookPage({ bookId }) {
                     <span className="book-collection">{b.collection_name}</span>
                     <h3>{b.title}</h3>
                     <p className="book-author">Eliwelton Severino dos Santos</p><p className="book-meta">Vol. {b.id} · {b.pages} páginas · Leitura digital</p>
-                    <p className="book-price">{fmtBRL(b.price)}</p>
+                    <p className="book-price">{fmtBRL(b.price)}<span className="pix-line">{fmtBRL(Math.round(b.price*95)/100)} no Pix</span></p>
                     <span className="honest-badge">👀 Prévia gratuita</span><span className="btn btn-gold btn-small">Ver sinopse e comprar</span>
                   </div>
                 </a>
@@ -928,7 +930,7 @@ function BookPage({ bookId }) {
                     <span className="book-collection">{colecao?.icone} {b.collection_name}</span>
                     <h3>{b.title}</h3>
                     <p className="book-author">Eliwelton Severino dos Santos</p><p className="book-meta">Vol. {b.id} · {b.pages} páginas · Leitura digital</p>
-                    <p className="book-price">{fmtBRL(b.price)}</p>
+                    <p className="book-price">{fmtBRL(b.price)}<span className="pix-line">{fmtBRL(Math.round(b.price*95)/100)} no Pix</span></p>
                     <span className="honest-badge">👀 Prévia gratuita</span><span className="btn btn-gold btn-small">Ver sinopse e comprar</span>
                   </div>
                 </a>
@@ -942,7 +944,7 @@ function BookPage({ bookId }) {
       <footer className="footer">
         <img draggable={false} {...LOGO_SIZE} loading="lazy" decoding="async" className="footer-logo" src="/logo-appfacil-livros-clara.png" alt="LOJA DE LIVROS DIGITAIS" />
         <p><strong>Loja especialista em livros</strong> · Série LOJA DE LIVROS DIGITAIS — Negócios Digitais na Prática · Autor: {catalogo.autor}</p>
-        <p className="fineprint">Pagamento no checkout da loja (Pix, cartão ou boleto via Asaas) e leitura na Minha Biblioteca.</p>
+        <p className="fineprint">Pagamento no checkout da loja (Pix com 5% off, cartão em até 12x sem juros ou boleto, via Asaas) e leitura na Minha Biblioteca.</p>
         <p className="fineprint"><a href="/privacidade">Política de Privacidade</a> · <a href="/termos">Termos de Uso</a></p><p className="fineprint copyright-note">© LOJA DE LIVROS DIGITAIS · Capas, logomarca e conteúdo protegidos por direitos autorais. Reprodução ou uso sem autorização é proibido.</p>
       </footer>
       {aviso && <div className="toast" role="status" aria-live="polite">{aviso}</div>}
@@ -1016,7 +1018,7 @@ function LegalPage({ tipo }) {
           <h3>O produto</h3>
           <p>Livros digitais com leitura dentro do site, na Minha Biblioteca, no e-mail informado na compra. Não entregamos PDF nem arquivo para download; o acesso é pessoal e intransferível.</p>
           <h3>Preço e pagamento</h3>
-          <p>Preços exibidos na loja, validados no servidor no fechamento. Pix tem 5% de desconto sobre o preço exibido; cartão ou boleto conforme condições do Asaas. A liberação acontece após a confirmação do pagamento.</p>
+          <p>Preços exibidos na loja, validados no servidor no fechamento. Pix tem 5% de desconto sobre o preço exibido; cartão em até 12x sem juros (parcela mínima de R$ 5,00) ou boleto, via Asaas. A liberação acontece após a confirmação do pagamento.</p>
           <h3>Acesso e uso</h3>
           <p>É proibido copiar, reproduzir, revender ou compartilhar o conteúdo dos livros, bem como tentar baixar o acervo ou burlar proteções. O acesso pode ser suspenso em caso de abuso, fraude ou chargeback.</p>
           <h3>Arrependimento e suporte</h3>
