@@ -29,4 +29,9 @@ assert.ok(loja.indexOf('Valor divergente NÃO marca pago') < loja.indexOf("statu
 assert.ok(loja.includes('order=created_at.desc'), 'reconciliação recentes primeiro');
 const chat = read('src/chatbot.js');
 assert.ok(chat.includes('quero pensar') || chat.includes('pensar'), 'consentimento inequívoco');
+const app = read('src/App.jsx');
+assert.ok(!/Rascunho de|pendente de revisão jurídica/.test(app), 'páginas legais sem marca de rascunho');
+assert.ok(app.includes('Versão aprovada e publicada em 29/12/2026'), 'legal aprovado datado');
+assert.ok(app.includes('Garantia, arrependimento e reembolso'), 'garantia 7 dias nos termos');
+assert.ok(app.includes('CPF ou CNPJ'), 'privacidade cita dados do checkout');
 console.log('auditoria ok');

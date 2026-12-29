@@ -67,8 +67,8 @@ calculado no servidor: livro de R$ 29,90 sai por R$ 28,41; proporcional
 nos demais), cartão (parcelado sem juros para o cliente, até 12x com
 parcela mínima de R$ 5,00) ou boleto. Preço riscado ("de") foi removido
 da exibição até haver comprovação de preço anterior praticado. Páginas
-legais: `/privacidade` e `/termos` (rascunho LGPD pendente de revisão
-jurídica). Domínio oficial: https://loja-de-livros-digitais.pages.dev
+legais: `/privacidade` e `/termos` (versão aprovada pelo dono e
+publicada em 29/12/2026). Domínio oficial: https://loja-de-livros-digitais.pages.dev
 (Cloudflare) e https://loja-de-livros-digitais.vercel.app (Vercel);
 endereços antigos ficam como reserva na transição. Cron único na
 Cloudflare (lembretes + reconciliação de pedidos Asaas em

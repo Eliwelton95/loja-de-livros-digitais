@@ -980,7 +980,7 @@ function PagamentoConcluido() {
 }
 
 
-// ---------------- Páginas legais (A5/LGPD — rascunho para revisão) ----------------
+// ---------------- Páginas legais (aprovadas pelo dono em 29/12/2026) ----------------
 function LegalPage({ tipo }) {
   const privacidade = tipo === 'privacidade';
   useEffect(() => {
@@ -995,35 +995,35 @@ function LegalPage({ tipo }) {
       <main className="section legal-page">
         <p className="badge">{privacidade ? 'Privacidade e LGPD' : 'Termos de Uso'}</p>
         <h2>{privacidade ? 'Política de Privacidade' : 'Termos de Uso'}</h2>
-        <p className="fineprint">Rascunho de 18/12/2026, pendente de revisão jurídica. Vale a versão publicada nesta página.</p>
+        <p className="fineprint">Versão aprovada e publicada em 29/12/2026. Vale a versão publicada nesta página na data da compra.</p>
         {privacidade ? (<>
           <h3>Quem somos</h3>
-          <p>A LOJA DE LIVROS DIGITAIS vende livros digitais com leitura dentro do site, na Minha Biblioteca. Responsável pelos dados: Eliwelton Severino dos Santos. Contato pelo WhatsApp da loja e pelo e-mail informado no atendimento.</p>
+          <p>A LOJA DE LIVROS DIGITAIS vende livros digitais com leitura dentro do site, na Minha Biblioteca. Responsável pelos dados: Eliwelton Severino dos Santos, autor e responsável pela loja. Contato pelo WhatsApp da loja: {waDisplay()}.</p>
           <h3>Dados que coletamos</h3>
           <ul>
-            <li><strong>Compra e acesso:</strong> nome, e-mail e WhatsApp (opcional), para criar o pedido, confirmar o pagamento e liberar a leitura.</li>
+            <li><strong>Compra e acesso:</strong> nome, e-mail, CPF ou CNPJ e telefone/WhatsApp, pedidos no fechamento para criar o pedido, processar o pagamento no Asaas e liberar a leitura no e-mail informado.</li>
             <li><strong>Quiz e recomendações:</strong> suas respostas, para indicar livros e, com seu consentimento, enviar a recomendação.</li>
             <li><strong>Chatbot:</strong> mensagens da conversa, para responder, melhorar o atendimento e registrar pedidos de contato consentidos.</li>
             <li><strong>Leitura:</strong> progresso de leitura e preferências de lembrete (push/e-mail), só com seu consentimento por canal.</li>
             <li><strong>Uso da loja:</strong> cliques em livros/ofertas, para entender o que interessa e melhorar a loja.</li>
           </ul>
           <h3>Para que usamos</h3>
-          <p>Executar a compra e liberar o acesso, atender você, enviar lembretes consentidos, prevenir fraude e abuso, e melhorar a loja. Não vendemos seus dados. Pagamento é processado pelo Asaas; não guardamos número de cartão. Infraestrutura: Supabase (banco/autenticação), Cloudflare e Vercel (hospedagem).</p>
+          <p>Executar a compra e liberar o acesso, atender você, enviar lembretes consentidos, prevenir fraude e abuso, e melhorar a loja. Não vendemos seus dados. Pagamento é processado pelo Asaas; não guardamos número de cartão. Para operar, compartilhamos só o necessário com: Asaas (pagamento), Supabase (banco e autenticação), Cloudflare e Vercel (hospedagem) e Resend (avisos e lembretes por e-mail, quando aplicável).</p>
           <h3>Retenção</h3>
           <p>Pedidos e acessos ficam enquanto durar sua biblioteca e pelos prazos legais/fiscais. Leads, respostas do quiz e conversas do chatbot são mantidos para atendimento e melhoria e podem ser apagados a seu pedido. Progresso de leitura fica enquanto sua conta existir.</p>
           <h3>Seus direitos (LGPD)</h3>
-          <p>Você pode pedir acesso, correção, exclusão, portabilidade e revogação de consentimento dos seus dados, e informações sobre compartilhamento. Fale pelo WhatsApp da loja informando o e-mail usado na compra. Respondemos no prazo legal.</p>
+          <p>Você pode pedir acesso, correção, exclusão, portabilidade e revogação de consentimento dos seus dados, e informações sobre compartilhamento. Fale pelo WhatsApp da loja ({waDisplay()}) informando o e-mail usado na compra. Respondemos no prazo legal.</p>
           <h3>Cookies e armazenamento local</h3>
           <p>Usamos armazenamento do navegador para carrinho, sessão da biblioteca e progresso. Não usamos isso para vender dados a terceiros.</p>
         </>) : (<>
           <h3>O produto</h3>
-          <p>Livros digitais com leitura dentro do site, na Minha Biblioteca, no e-mail informado na compra. Não entregamos PDF nem arquivo para download; o acesso é pessoal e intransferível.</p>
+          <p>São 51 livros digitais em 5 coleções, vendidos avulsos, por coleção, no carrinho ou no catálogo completo, com leitura dentro do site, na Minha Biblioteca, liberada no e-mail informado na compra. O acesso à biblioteca é por link enviado a esse e-mail, sem senha. Não entregamos PDF nem arquivo para download; o acesso é pessoal e intransferível.</p>
           <h3>Preço e pagamento</h3>
-          <p>Preços exibidos na loja, validados no servidor no fechamento. Pix tem 5% de desconto sobre o preço exibido; cartão em até 12x sem juros (parcela mínima de R$ 5,00) ou boleto, via Asaas. A liberação acontece após a confirmação do pagamento.</p>
+          <p>Preços exibidos na loja, validados no servidor no fechamento. Pix tem 5% de desconto sobre o preço exibido; cartão em até 12x sem juros (parcela mínima de R$ 5,00) ou boleto, via Asaas. A liberação acontece após a confirmação do pagamento pelo Asaas. No boleto, a confirmação pode levar de 1 a 2 dias úteis após o pagamento. Confira o e-mail digitado no fechamento: é nele que o acesso é liberado.</p>
           <h3>Acesso e uso</h3>
           <p>É proibido copiar, reproduzir, revender ou compartilhar o conteúdo dos livros, bem como tentar baixar o acervo ou burlar proteções. O acesso pode ser suspenso em caso de abuso, fraude ou chargeback.</p>
-          <h3>Arrependimento e suporte</h3>
-          <p>Compras pela internet têm direito de arrependimento em até 7 dias corridos (art. 49 do CDC), pelo WhatsApp da loja com o e-mail da compra. Problemas de acesso: chame no WhatsApp com o comprovante.</p>
+          <h3>Garantia, arrependimento e reembolso</h3>
+          <p>Você tem 7 dias corridos de garantia a partir da confirmação do pagamento: se não gostar, peça o reembolso pelo WhatsApp da loja ({waDisplay()}), informando o e-mail da compra. Isso inclui o direito de arrependimento de compras pela internet (art. 49 do CDC). Aprovado o reembolso, o valor volta pelo mesmo meio de pagamento, nos prazos do Asaas e do seu banco, e o acesso aos livros reembolsados é desativado. Problemas de acesso: chame no WhatsApp com o e-mail da compra e o comprovante.</p>
           <h3>Propriedade intelectual</h3>
           <p>Capas, logomarca e conteúdo dos livros são protegidos por direitos autorais. A compra concede licença pessoal de leitura, não transfere direitos sobre a obra.</p>
           <h3>Alterações</h3>
