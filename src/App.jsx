@@ -535,7 +535,7 @@ function Funil() {
               </a>
             ))}
           </div>
-          <p className="hero-visual-caption">Toque numa capa para conhecer o livro · prévia gratuita antes de comprar</p>
+          <p className="hero-visual-caption">Toque numa capa para conhecer o livro<span className="caption-extra"> · prévia gratuita antes de comprar</span></p>
         </div>
       </section>
 <Shelf titulo={recomendados.titulo} sub={recomendados.sub} books={recomendados.books} compareIds={compareIds} onCompare={(b)=>toggleCompare(b,mostrarAviso)} onBuy={(b)=>abrirPedido({...avulso,price:Number(b.price)},b)} onCartAdd={(b)=>{addToCart(b.id);mostrarAviso('🛒 '+b.title+' entrou no carrinho')}} />
