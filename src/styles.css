@@ -4335,3 +4335,8 @@ section[id]{scroll-margin-top:178px!important}
  .amostra-acoes{width:calc(100% - 72px);margin-inline:auto}
  .amostra-formato-detalhe{overflow-wrap:break-word}
 }
+@media(max-width:760px){
+ .amostra-formato{grid-template-columns:minmax(0,1fr)!important}
+ .amostra-formato-preco{grid-column:1!important;grid-row:auto!important;text-align:left;margin-top:6px}
+ .amostra-formato-preco small{display:block}
+}
