@@ -9,6 +9,7 @@ import {
 } from './lib.js';
 import { normalizeWhatsapp } from './reminders.js';
 import { InternalShell } from './InternalShell.jsx';
+import { LivroCard } from './LivroCard.jsx';
 
 const waLink = (t) => `https://wa.me/${catalogo.whatsapp}?text=${encodeURIComponent(t)}`;
 
@@ -310,11 +311,7 @@ export function Biblioteca() {
               {faltam.length>0&&meus.length<catalogo.books.length&&<section className="library-next">
                 <h3>Complete sua trilha</h3>
                 <p className="section-sub">Livros que conversam com os que você já tem — com prévia gratuita antes de comprar.</p>
-                <div className="grid grid-books">{faltam.map((b)=><article key={b.id} className="card book-card internal-book-card">
-                  <a className="book-card-link" href={'/livro/'+b.id}><BookCover book={b} className="book3d-card" alt={'Capa de '+b.title} />
-                  <div className="book-info"><span className="book-collection">{b.collection_name}</span><h3>{b.title}</h3>
-                  <p className="book-meta">Vol. {b.id} · {b.pages} páginas</p><p className="book-price">R$ {Number(b.price).toFixed(2).replace('.',',')}</p>
-                  <span className="honest-badge">👀 Prévia gratuita</span></div></a></article>)}</div>
+                <div className="livros-grid">{faltam.map((b)=><LivroCard key={b.id} book={b} />)}</div>
               </section>}
             </>
           )}

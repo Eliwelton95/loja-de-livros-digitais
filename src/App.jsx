@@ -8,6 +8,7 @@ const Checkout = lazy(() => import('./Checkout.jsx'));
 import { BookBackCover, BookBackThumb, BookCover, BookShowcase3D, backCoverSrc } from './BookCover.jsx';
 import { InstallBanner } from './pwa.jsx';
 import { Chatbot } from './Chatbot.jsx';
+import { LivroCard } from './LivroCard.jsx';
 import { versionLabel } from './version.js';
 import { AboutUpdates, VersionNotice } from './version.jsx';
 import { fmtBRL, uuid, insertRow, track, fetchCatalogFromSupabase, supabaseConfigured, getCustomerSession, fetchMyEmail, fetchMyEntitlements, entitledBookIds, mergeBooks, mergeOffers, precoPix, coverSrc, getCachedStoreSettings, fetchStoreSettings, parseAuthCallback, authCallbackIntent } from './lib.js';
@@ -231,17 +232,9 @@ function CartDrawer({open,onClose,onCheckout}){
   <button className="btn btn-gold btn-big" onClick={()=>onCheckout(items,total)}>Fechar pedido</button></>}
  </aside></div>
 }
-const Shelf=memo(function Shelf({titulo,sub,books,onBuy,onCartAdd,compareIds=[],onCompare}){
- const rowRef=useRef(null); const rolar=(d)=>rowRef.current?.scrollBy({left:d*460,behavior:'smooth'});
- return <section className="shelf"><div className="shelf-head"><div className="shelf-title"><h2>{titulo}</h2>{sub&&<p>{sub}</p>}</div><div className="shelf-nav"><a href="#catalogo">Ver todos</a><button className="shelf-arrow" onClick={()=>rolar(-1)} aria-label={'Voltar prateleira '+titulo}>‹</button><button className="shelf-arrow" onClick={()=>rolar(1)} aria-label={'Avançar prateleira '+titulo}>›</button></div></div>
- <div className="shelf-row" ref={rowRef}>{books.map(b=><article className="shelf-card" key={b.id}>
-  <a href={`/livro/${b.id}`}><BookCover book={b} className="book3d-shelf" alt={`Capa de ${b.title}`} />
-  <span className="book-collection">{b.collection_name}</span><h3>{b.title}</h3></a>
-  <p className="book-author">Eliwelton Severino dos Santos</p><p className="book-meta">Vol. {b.id} · {b.pages} páginas · Leitura digital</p>
-  <p className="price-store"><small>R$</small>{Number(b.price).toFixed(2).replace('.',',')}<span className="pix-line">R$ {(precoPix(b.price)).toFixed(2).replace('.',',')} no Pix</span></p><a className="sinopse-link" href={`/livro/${b.id}`}>Ver sinopse e comprar</a>
-  <a className="honest-badge preview-link" href={`/livro/${b.id}?previa=1`}>👀 Prévia gratuita</a>
-  <div className="card-actions"><button className="btn btn-gold btn-small" onClick={()=>onBuy(b)}>Comprar</button><button className="btn btn-ghost btn-small" aria-label={'Adicionar '+b.title+' ao carrinho'} onClick={()=>onCartAdd(b)}>＋ Carrinho</button>{onCompare&&<button className={'btn btn-compare btn-small'+(compareIds.includes(b.id)?' active':'')} aria-pressed={compareIds.includes(b.id)} onClick={()=>onCompare(b)}>{compareIds.includes(b.id)?'✓ Comparando':'⇄ Comparar'}</button>}</div>
- </article>)}</div></section>
+const Shelf=memo(function Shelf({titulo,sub,books,onColecao,onAviso,compareIds=[],onCompare}){
+ return <section className="shelf"><div className="shelf-head"><div className="shelf-title"><h2>{titulo}</h2>{sub&&<p>{sub}</p>}</div><div className="shelf-nav"><a href="#catalogo">Ver todos</a></div></div>
+ <div className="livros-grid">{books.map(b=><LivroCard key={b.id} book={b} onColecao={onColecao} onAviso={onAviso} compareIds={compareIds} onCompare={onCompare} />)}</div></section>
 });
 
 const QUIZ = [
@@ -558,24 +551,15 @@ function FavoritosPage() {
             <a className="btn btn-gold" href="/#comece">Começar pelo meu objetivo</a>
           </div>
         ) : (
-          <div className="grid grid-books">
+          <div className="livros-grid">
             {livros.map((b) => (
-              <article key={b.id} className="card book-card">
-                <a className="book-card-link" href={'/livro/' + b.id}>
-                  <BookCover book={b} className="book3d-card" alt={'Capa do livro ' + b.title} />
-                  <div className="book-info">
-                    <span className="book-collection">{b.collection_name}</span>
-                    <h3>{b.title}</h3>
-                    <p className="book-meta">Vol. {b.id} · {b.pages} páginas · Leitura digital</p>
-                    <p className="book-price">{fmtBRL(b.price)}<span className="pix-line">{fmtBRL(precoPix(b.price))} no Pix</span></p>
-                  </div>
-                </a>
+              <LivroCard key={b.id} book={b} onAviso={mostrarAviso} mostrarCarrinho={false} acoesExtras={(
                 <div className="favorito-acoes">
-                  <a className="btn btn-gold btn-small" href={'/checkout?plan=avulso&book=' + b.id}>Comprar agora</a>
+                  <a className="btn btn-gold btn-small" href={'/checkout?plan=avulso&book=' + b.id}>Comprar agora · {fmtBRL(b.price)}</a>
                   <button type="button" className="btn btn-ghost btn-small" onClick={() => { addToCart(b.id); mostrarAviso('🛒 ' + b.title + ' entrou no carrinho'); }}>＋ Carrinho</button>
-                  <button type="button" className="btn btn-ghost btn-small" onClick={() => { writeFavs(favIds.filter((id) => id !== b.id)); mostrarAviso('Removido dos favoritos'); }}>Remover</button>
+                  <button type="button" className="btn btn-ghost btn-small" onClick={() => { writeFavs(favIds.filter((id) => id !== b.id)); mostrarAviso('Removido dos favoritos'); }}>Remover dos favoritos</button>
                 </div>
-              </article>
+              )} />
             ))}
           </div>
         )}
@@ -706,8 +690,8 @@ function Funil() {
 <CarrinhoEsperando onOpen={()=>setCartOpen(true)} />
 <ComecePorAqui books={books} offerById={offerById} onColecao={(oferta)=>abrirPedido(oferta)} />
 <FaixaConfianca />
-<Shelf titulo={recomendados.titulo} sub={recomendados.sub} books={recomendados.books} compareIds={compareIds} onCompare={(b)=>toggleCompare(b,mostrarAviso)} onBuy={(b)=>abrirPedido({...avulso,price:Number(b.price)},b)} onCartAdd={(b)=>{addToCart(b.id);mostrarAviso('🛒 '+b.title+' entrou no carrinho')}} />
-{catalogo.collections.map(c=><Shelf key={c.id} titulo={c.nome} sub={c.desc} books={livrosDaColecao(c.id)} compareIds={compareIds} onCompare={(b)=>toggleCompare(b,mostrarAviso)} onBuy={(b)=>abrirPedido({...avulso,price:Number(b.price)},b)} onCartAdd={(b)=>{addToCart(b.id);mostrarAviso('🛒 '+b.title+' entrou no carrinho')}} />)}
+<Shelf titulo={recomendados.titulo} sub={recomendados.sub} books={recomendados.books} compareIds={compareIds} onCompare={(b)=>toggleCompare(b,mostrarAviso)} onColecao={(oferta)=>abrirPedido(oferta)} onAviso={mostrarAviso} />
+{catalogo.collections.map(c=><Shelf key={c.id} titulo={c.nome} sub={c.desc} books={livrosDaColecao(c.id)} compareIds={compareIds} onCompare={(b)=>toggleCompare(b,mostrarAviso)} onColecao={(oferta)=>abrirPedido(oferta)} onAviso={mostrarAviso} />)}
       {/* ---------- CATÁLOGO ---------- */}
       <section className="section" id="catalogo" ref={catalogoRef}>
         <h2>Catálogo completo</h2>
@@ -736,21 +720,9 @@ function Funil() {
         </div>
         {livrosFiltrados.length > 0 && <p className="results-count" role="status">{livrosFiltrados.length} {livrosFiltrados.length===1?'livro encontrado':'livros encontrados'}{busca.trim()?` para “${busca.trim()}”`:''}</p>}
         {livrosFiltrados.length === 0 && <div className="empty-state"><span className="empty-icon" aria-hidden="true">🔎</span><h3>Nenhum livro encontrado</h3><p>Não achamos nada com esse termo nessa coleção. Tente outra palavra ou limpe a busca para ver os 51 livros.</p><button className="btn btn-gold" onClick={()=>{setBusca('');setFiltro('todas')}}>Limpar busca e ver tudo</button></div>}
-        <div className="grid grid-books">
+        <div className="livros-grid">
           {livrosFiltrados.map((b) => (
-            <article key={b.id} className="card book-card">
-              <a className="book-card-link" href={`/livro/${b.id}`} onClick={() => track('book_view', { book_id: b.id, collection: b.collection })}>
-                <BookCover book={b} className="book3d-card" alt={`Capa do livro ${b.title}`} />
-                <div className="book-info">
-                  <span className="book-collection">{colecaoInfo(b.collection)?.icone} {b.collection_name}</span>
-                  <h3>{b.title}</h3>
-                  <p className="book-author">Eliwelton Severino dos Santos</p><p className="book-meta">Vol. {b.id} · {b.pages} páginas · Leitura digital</p>
-                  <p className="book-price">{fmtBRL(b.price)}<span className="pix-line">{fmtBRL(precoPix(b.price))} no Pix</span></p>
-                  <span className="honest-badge">👀 Prévia gratuita · {readingEstimate(b.pages)}</span><span className="btn btn-gold btn-small">Ver sinopse e comprar</span>
-                </div>
-              </a>
-              <button type="button" className={'btn btn-compare btn-small card-compare'+(compareIds.includes(b.id)?' active':'')} aria-pressed={compareIds.includes(b.id)} onClick={()=>toggleCompare(b,mostrarAviso)}>{compareIds.includes(b.id)?'✓ Comparando':'⇄ Comparar'}</button>
-            </article>
+            <LivroCard key={b.id} book={b} onColecao={(oferta) => abrirPedido(oferta)} onAviso={mostrarAviso} compareIds={compareIds} onCompare={(livro) => toggleCompare(livro, mostrarAviso)} />
           ))}
         </div>
       </section>
@@ -1093,20 +1065,9 @@ function BookPage({ bookId }) {
         <section className="section">
           <h2>Você também vai gostar</h2>
           <p className="section-sub">Outros livros da coleção {book.collection_name}, com prévia gratuita.</p>
-          <div className="grid grid-books">
+          <div className="livros-grid">
             {relacionados.map((b) => (
-              <article key={b.id} className="card book-card">
-                <a className="book-card-link" href={'/livro/' + b.id}>
-                  <BookCover book={b} className="book3d-card" alt={'Capa do livro ' + b.title} />
-                  <div className="book-info">
-                    <span className="book-collection">{colecao?.icone} {b.collection_name}</span>
-                    <h3>{b.title}</h3>
-                    <p className="book-meta">Vol. {b.id} · {b.pages} páginas · Leitura digital</p>
-                    <p className="book-price">{fmtBRL(b.price)}<span className="pix-line">{fmtBRL(precoPix(b.price))} no Pix</span></p>
-                    <span className="btn btn-gold btn-small">Ver sinopse e comprar</span>
-                  </div>
-                </a>
-              </article>
+              <LivroCard key={b.id} book={b} onAviso={mostrarAviso} />
             ))}
           </div>
         </section>
@@ -1269,14 +1230,11 @@ function Quiz({ books, offerById, colecaoInfo, onQueroColecao, onReceber }) {
         <p className="badge">Sua recomendação</p>{info?.imagem && <img draggable={false} width="1200" height="571" loading="lazy" decoding="async" className="quiz-collection-img" src={info.imagem} alt={info.nome} />}
         <h2>{info?.icone} Comece por: {info?.nome}</h2>
         <p className="section-sub">{info?.desc} Sua trilha de leitura, na ordem:</p>
-        <ol className="trail">
+        <div className="livros-grid">
           {resultado.trilha.map((b) => (
-            <li key={b.id}>
-              <BookCover book={b} className="book3d-trail" />
-              <div><strong>{b.title}</strong><span>Vol. {b.id} · {b.pages} páginas</span></div>
-            </li>
+            <LivroCard key={b.id} book={b} />
           ))}
-        </ol>
+        </div>
         <div className="quiz-actions">
           {oferta && (
             <button className="btn btn-gold btn-big" onClick={() => onQueroColecao(oferta)}>

@@ -1,10 +1,19 @@
 // Fonte única da versão da LOJA DE LIVROS DIGITAIS.
 // package.json deve ter exatamente APP_VERSION (teste trava divergência).
-export const APP_VERSION = '2.4.0';
+export const APP_VERSION = '2.5.0';
 export const APP_VERSION_DATE = '2027-01-01';
 export const VERSION_SEEN_KEY = 'loja-versao-vista';
 
 export const CHANGELOG = [
+  {
+    version: '2.5.0', date: '2027-01-01', type: 'Recurso novo',
+    title: 'Todos os livros com o card que você aprovou',
+    items: [
+      'Prateleiras, catálogo, busca, favoritos e sugestões agora mostram cada livro no card grande e legível do Comece por aqui.',
+      'Capa, título inteiro, descrição, páginas, capítulos, preço e Pix em cada card, com botão Ver este livro e botão da coleção.',
+      'Prévia gratuita, favorito e carrinho a um toque em cada livro, sem nada cortado no celular.',
+    ],
+  },
   {
     version: '2.4.0', date: '2027-01-01', type: 'Recurso novo',
     title: 'Loja feita para você decidir sem medo',

@@ -4451,3 +4451,40 @@ section[id]{scroll-margin-top:178px!important}
 }
 .hero-prova{color:#ffe1a8;text-align:center}
 @media(max-width:760px){.hero-prova{order:9;width:var(--center-safe,calc(100% - 72px));margin:10px auto 0!important;line-height:1.5}}
+
+/* ===== Card aprovado nos 51 livros (2.5.0) =====
+   Mesmo padrão do card "Comece por aqui" que o dono aprovou no print:
+   branco arredondado, capa à esquerda, preço laranja, botão azul grande
+   "Ver este livro" e botão branco da coleção. */
+.livros-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:1180px;margin-inline:auto;text-align:left}
+@media(min-width:700px){.livros-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1080px){.livros-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.livro-card{border:2px solid var(--line);border-radius:20px;background:#fff;padding:16px;display:grid;gap:12px;align-content:start;box-shadow:var(--shadow);box-sizing:border-box;min-width:0}
+.livro-card-topo{display:flex;gap:14px;align-items:flex-start;min-width:0}
+.livro-card-capa{flex:0 0 auto;line-height:0}
+.book3d-livro-card{width:84px}
+@media(min-width:700px){.book3d-livro-card{width:92px}}
+.livro-card-info{display:grid;gap:5px;min-width:0;align-content:start}
+.livro-card-colecao{font-size:.82rem;font-weight:800;color:var(--blue);overflow-wrap:break-word}
+.livro-card-info h3{margin:0;font-size:1.08rem;line-height:1.25;overflow-wrap:break-word}
+.livro-card-info h3 a{color:inherit;text-decoration:none}
+.livro-card-info h3 a:hover{text-decoration:underline}
+.livro-card-meta{margin:0;color:var(--muted);font-size:.86rem;line-height:1.4}
+.livro-card-desc{margin:0;color:var(--ink-2);font-size:.92rem;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.livro-card-preco{margin:2px 0 0;color:#b45309;font-weight:850;font-size:1.02rem;line-height:1.35}
+.livro-card-acoes{display:grid;gap:8px}
+.livro-card-acoes>.btn{width:100%;min-height:52px;white-space:normal;text-align:center;box-sizing:border-box}
+.livro-card-mini{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.livro-card-mini a,.livro-card-mini button{display:inline-flex;align-items:center;min-height:44px;padding:4px 6px;border:0;background:transparent;color:var(--blue);font:inherit;font-size:.88rem;font-weight:800;text-decoration:none;cursor:pointer;border-radius:10px}
+.livro-card-mini a:hover,.livro-card-mini button:hover{background:#eaf1ff;text-decoration:underline}
+@media(max-width:699px){
+  .livros-grid{grid-template-columns:minmax(0,1fr)}
+  .livro-card{width:calc(100% - 36px);margin-inline:auto;padding:14px}
+  .livro-card-topo{gap:12px}
+  .book3d-livro-card{width:74px}
+}
+@media(max-width:699px){
+  /* Prateleira antiga era estreita para rolagem lateral; com card vertical
+     ela volta à largura confortável, e o card guarda a folga da bolinha. */
+  .shelf{width:calc(100vw - 24px)!important;max-width:calc(100vw - 24px)!important;padding-inline:12px!important;box-sizing:border-box}
+}
