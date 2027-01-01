@@ -115,5 +115,5 @@ export function BookBackCover({ book, author = '' }) {
 }
 
 export function BookBackThumb({ book }) {
-  return <img draggable={false} width="560" height="896" loading="lazy" decoding="async" className="gallery-back-img" src={backCoverSrc(book)} alt="" aria-hidden="true" />;
+  return <img draggable={false} width="560" height="896" loading="eager" decoding="async" className="gallery-back-img" src={backCoverSrc(book)} alt="" aria-hidden="true" />;
 }

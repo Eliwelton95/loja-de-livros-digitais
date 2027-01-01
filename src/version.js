@@ -1,10 +1,20 @@
 // Fonte única da versão da LOJA DE LIVROS DIGITAIS.
 // package.json deve ter exatamente APP_VERSION (teste trava divergência).
-export const APP_VERSION = '2.1.0';
+export const APP_VERSION = '2.2.0';
 export const APP_VERSION_DATE = '2027-01-01';
 export const VERSION_SEEN_KEY = 'loja-versao-vista';
 
 export const CHANGELOG = [
+  {
+    version: '2.2.0', date: '2027-01-01', type: 'Recurso novo',
+    title: 'Página do livro nova nos 51 livros',
+    items: [
+      'Página de cada livro refeita no padrão das grandes lojas: capa grande com contracapa e prévia, título, autor, páginas e capítulos reais.',
+      'Escolha como quer levar na mesma página: livro avulso, coleção completa ou catálogo com os 51 livros, com preço, Pix e parcela de cada opção.',
+      'Caixa de compra destacada, descrição, o que você vai aprender, capítulos, detalhes do livro e livros da mesma coleção.',
+      'Avaliações só de leitores de verdade: sem nota nem contagem inventada.',
+    ],
+  },
   {
     version: '2.1.0', date: '2027-01-01', type: 'Recurso novo',
     title: 'Controle de versão completo',

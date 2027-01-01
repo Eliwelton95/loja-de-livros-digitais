@@ -4276,8 +4276,7 @@ section[id]{scroll-margin-top:178px!important}
 .changelog-entry h3{margin:0 0 4px}
 .changelog-entry ul{margin:10px 0 0;padding-left:22px;line-height:1.55}
 
-/* ===== AMOSTRA novo visual página do livro (?novo=1, Vol. 37) ===== */
-.amostra-banner{background:#fff7db;border:2px dashed #f2c14e;border-radius:14px;padding:10px 14px;text-align:center;font-weight:700;margin:12px auto;max-width:860px}
+/* ===== Novo visual página do livro (aprovado, 51 livros) ===== */
 .amostra-hero{display:grid;grid-template-columns:minmax(260px,360px) minmax(0,1fr) 320px;gap:26px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:24px;padding:26px;box-shadow:var(--shadow2);margin-top:14px}
 .amostra-info{min-width:0}
 .amostra-info h1{font-size:clamp(1.8rem,3.6vw,2.7rem);line-height:1.12;letter-spacing:-.02em;margin:8px 0 6px;overflow-wrap:break-word}
@@ -4330,7 +4329,7 @@ section[id]{scroll-margin-top:178px!important}
  .amostra-aprende{order:8;width:100%}
  .amostra-compra{order:9;width:100%}
 }
-/* Amostra: bolinha do chat nunca cobre Compartilhar/WhatsApp no celular */
+/* Bolinha do chat nunca cobre Compartilhar/WhatsApp no celular */
 @media(max-width:760px){
  .amostra-acoes{width:calc(100% - 72px);margin-inline:auto}
  .amostra-formato-detalhe{overflow-wrap:break-word}
@@ -4340,3 +4339,8 @@ section[id]{scroll-margin-top:178px!important}
  .amostra-formato-preco{grid-column:1!important;grid-row:auto!important;text-align:left;margin-top:6px}
  .amostra-formato-preco small{display:block}
 }
+
+/* Novo visual 51: cartão de formato legível também no desktop */
+.amostra-formato{grid-template-columns:minmax(0,1fr) auto}
+.amostra-formato-nome,.amostra-formato-detalhe{min-width:0;overflow-wrap:break-word}
+.amostra-formato-preco small{max-width:170px;margin-left:auto;line-height:1.35}

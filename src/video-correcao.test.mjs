@@ -2,8 +2,8 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 const css = fs.readFileSync(new URL('./styles.css', import.meta.url), 'utf8');
 const appCompleto = fs.readFileSync(new URL('./App.jsx', import.meta.url), 'utf8');
-// página atual do livro (a amostra ?novo=1 fica fora desta conferência)
-const app = appCompleto.split('// ---------------- AMOSTRA')[0];
+// página do livro no novo visual aprovado (51 livros)
+const app = appCompleto;
 const cat = JSON.parse(fs.readFileSync(new URL('./catalogo.json', import.meta.url), 'utf8'));
 // contracapa inteira: contain, sem largura maior que a galeria
 assert.match(css, /\.book-backcover-real\{width:min\(300px,100%\)!important/);
@@ -16,7 +16,7 @@ assert.match(css, /\.flipbook-page small\{position:static!important/);
 // página do livro sem botões Comprar repetidos
 assert.equal((app.match(/Comprar agora —/g) || []).length, 1, 'um único Comprar agora');
 assert.ok(!app.includes('Comprar e ler —') && !app.includes('Comprar para continuar lendo —'));
-const ordem = ['📖 Sinopse', '🎯 O que você vai aprender', '👤 Para quem é', 'Sinta o gostinho', 'Um livro resolve hoje', 'Da compra à leitura', '<AvaliacoesLivro book={book} />', 'Detalhes do produto', 'Da mesma coleção'];
+const ordem = ['Escolha como quer levar', '📖 Descrição', '🎯 O que você vai aprender', '👤 Para quem é', 'Capítulos deste livro', 'Da compra à leitura', '<AvaliacoesLivro book={book} />', 'Detalhes do livro', 'Livros da mesma coleção'];
 let pos = -1;
 for (const t of ordem) { const i = app.indexOf(t); assert.ok(i > pos, 'ordem da página: ' + t); pos = i; }
 // 51 livros íntegros: capa, contracapa, prévia, preço padrão
