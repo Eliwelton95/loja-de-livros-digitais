@@ -4217,3 +4217,18 @@ body{background:var(--quente)}
   .book-breadcrumb{white-space:normal!important;text-overflow:clip!important;line-height:1.5}
   .shelf-card .book-author,.book-card .book-author{white-space:normal!important;text-overflow:clip!important}
 }
+
+/* ===== MENU CATEGORIAS 2027-01-01 (Fase 2) =====
+   Clique na categoria filtrava certo, mas a rolagem parava ~230px
+   antes do catálogo: scroll-padding-top e scroll-margin-top se
+   somavam. Uma única margem, na altura do cabeçalho fixo. */
+html{scroll-padding-top:0!important}
+section[id]{scroll-margin-top:178px!important}
+#catalogo{scroll-margin-top:178px!important}
+@media(max-width:760px){
+  section[id]{scroll-margin-top:172px!important}
+  #catalogo{scroll-margin-top:172px!important}
+}
+/* Seções alvo do menu sem altura estimada: o content-visibility
+   fazia ofertas/quiz mudarem de lugar ao rolar até eles. */
+.section{content-visibility:visible!important;contain-intrinsic-size:none!important}

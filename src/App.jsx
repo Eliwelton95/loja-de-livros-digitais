@@ -122,13 +122,13 @@ function StoreHeader({busca,setBusca,onCategoria,cartCount,onCart,settings,books
  };
  const goSection=(id)=>{
    setMenuOpen(false);
-   if(setBusca){document.getElementById(id)?.scrollIntoView({behavior:'smooth'})}
+   if(setBusca){const ir=()=>document.getElementById(id)?.scrollIntoView({behavior:'auto',block:'start'});requestAnimationFrame(()=>setTimeout(ir,60));setTimeout(ir,450)}
    else window.location.href='/#'+id;
  };
  const goCollection=(id)=>{
    setMenuOpen(false);
-   if(onCategoria){onCategoria(id)}
-   else window.location.href='/?cat='+encodeURIComponent(id);
+   if(onCategoria){requestAnimationFrame(()=>setTimeout(()=>onCategoria(id),60))}
+   else window.location.href='/?cat='+encodeURIComponent(id)+'#catalogo';
  };
  const openCart=()=>{setMenuOpen(false);onCart&&onCart()};
  const installApp=async()=>{
@@ -498,7 +498,7 @@ function Funil() {
   return (
     <div className="page">
       <a className="skip-link" href="#catalogo">Pular para o catálogo</a>
-      <StoreHeader books={books} settings={settings} busca={busca} setBusca={setBusca} cartCount={cartIds.length} onCart={()=>setCartOpen(true)} onCategoria={(id)=>{setFiltro(id);document.getElementById('catalogo')?.scrollIntoView({behavior:'smooth'})}} />
+      <StoreHeader books={books} settings={settings} busca={busca} setBusca={setBusca} cartCount={cartIds.length} onCart={()=>setCartOpen(true)} onCategoria={(id)=>{setFiltro(id);try{history.replaceState(null,'','/?cat='+encodeURIComponent(id)+'#catalogo')}catch{}requestAnimationFrame(()=>document.getElementById('catalogo')?.scrollIntoView({behavior:'auto',block:'start'}))}} />
       {/* ---------- HERO ---------- */}
       <section className="hero store-hero hero-v2">
         <div className="hero-glow" aria-hidden="true" />
@@ -739,7 +739,7 @@ function BookPage({ bookId }) {
   return (
     <div className="page book-page"><SocialProof />
       <StoreHeader books={books} cartCount={cartIds.length} onCart={()=>setCartOpen(true)} />
-      <p className="book-breadcrumb"><a href="/">Início</a> › <a href="/#catalogo">{book.collection_name}</a> › Volume {book.id}</p>
+      <p className="book-breadcrumb"><a href="/">Início</a> › <a href={`/?cat=${book.collection}#catalogo`}>{book.collection_name}</a> › Volume {book.id}</p>
 
       <section className="book-hero">
         <div className="book-cover-wrap">

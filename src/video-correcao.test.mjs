@@ -30,3 +30,9 @@ for (const b of cat.books) {
   assert.equal(b.price, 29.9, 'preço padrão ' + b.id);
 }
 console.log('video-correcao: ok');
+// Fase 2: menu lateral cai na categoria/seção certa
+assert.match(app, /window\.location\.href='\/\?cat='\+encodeURIComponent\(id\)\+'#catalogo'/);
+assert.match(app, /history\.replaceState\(null,'','\/\?cat='\+encodeURIComponent\(id\)\+'#catalogo'\)/);
+assert.match(css, /html\{scroll-padding-top:0!important\}/);
+assert.match(css, /\.section\{content-visibility:visible!important/);
+console.log('menu-categorias: ok');
