@@ -578,7 +578,11 @@ export function mergeBooks(localBooks, dbBooks) {
       title: db.title || local.title,
       collection: db.collection || local.collection,
       collection_name: db.collection_name || local.collection_name,
-      pages: db.pages ?? local.pages,
+      // Páginas reais da edição enriquecida vivem no catálogo do código
+      // (critério único ~295 palavras/página digital). O banco tinha
+      // valores antigos/genéricos (ex.: Vol. 34 = 35) e não pode
+      // sobrescrever a informação verídica da tela nem da contracapa.
+      pages: local.pages,
       description: db.description || local.description,
       synopsis: descricaoEditada ? db.description : local.synopsis,
       price: local.price, // padrão de preço do dono vive no catálogo do código
