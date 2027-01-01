@@ -4252,3 +4252,4 @@ section[id]{scroll-margin-top:178px!important}
   .shelf-row{grid-auto-columns:calc((100vw - 154px)/2)!important}
   .shelf-card{flex:0 0 calc((100vw - 154px)/2)!important}
 }
+.shelf-head h2{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
