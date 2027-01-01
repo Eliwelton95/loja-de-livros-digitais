@@ -1,7 +1,9 @@
 import assert from 'node:assert';
 import fs from 'node:fs';
 const css = fs.readFileSync(new URL('./styles.css', import.meta.url), 'utf8');
-const app = fs.readFileSync(new URL('./App.jsx', import.meta.url), 'utf8');
+const appCompleto = fs.readFileSync(new URL('./App.jsx', import.meta.url), 'utf8');
+// página atual do livro (a amostra ?novo=1 fica fora desta conferência)
+const app = appCompleto.split('// ---------------- AMOSTRA')[0];
 const cat = JSON.parse(fs.readFileSync(new URL('./catalogo.json', import.meta.url), 'utf8'));
 // contracapa inteira: contain, sem largura maior que a galeria
 assert.match(css, /\.book-backcover-real\{width:min\(300px,100%\)!important/);

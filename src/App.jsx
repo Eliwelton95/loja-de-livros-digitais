@@ -310,7 +310,7 @@ export default function App() {
     const ler = path.match(/^\/ler\/(\d+)\/?$/);
     const livro = path.match(/^\/livro\/(\d+)\/?$/);
     if (ler) page = <Suspense fallback={<div className="page"><p>Abrindo seu livro...</p></div>}><Leitor bookId={ler[1]} /></Suspense>;
-    else if (livro) page = <BookPage bookId={Number(livro[1])} />;
+    else if (livro) page = (Number(livro[1]) === 37 && new URLSearchParams(window.location.search).get('novo') === '1') ? <BookPageSample bookId={37} /> : <BookPage bookId={Number(livro[1])} />;
   }
   const interno = path === '/admin' || window.location.hash === '#/admin' || path === '/minha-biblioteca';
   const showInstall = !interno && !path.startsWith('/ler/');
@@ -922,6 +922,188 @@ function BookPage({ bookId }) {
       {cartOpen&&<CartDrawer open onClose={()=>setCartOpen(false)} onCheckout={(items,total)=>{setCartOpen(false); if(items.length===1)window.location.href='/checkout?plan=avulso&book='+items[0].id; else window.location.href='/checkout?plan=carrinho&books='+items.map((b)=>b.id).join(',');}} />}
       <CompareBar books={books} onOpen={()=>setCompareOpen(true)} />
       {compareOpen&&<CompareModal books={books} onClose={()=>setCompareOpen(false)} onBuy={(b)=>{setCompareOpen(false);window.location.href='/checkout?plan=avulso&book='+b.id}} />}
+    </div>
+  );
+}
+
+// ---------------- AMOSTRA novo visual página do livro (?novo=1, só Vol. 37) ----------------
+// Estrutura inspirada em página de vendas de marketplace, com marca própria.
+// Não altera a página normal nem os outros livros até aprovação do dono.
+function BookPageSample({ bookId }) {
+  const book = catalogo.books.find((b) => b.id === bookId);
+  const colecao = catalogo.collections.find((c) => c.id === book?.collection);
+  const qtdColecao = catalogo.books.filter((b) => b.collection === book?.collection).length;
+  const colOffer = catalogo.offers.find((o) => o.id === 'colecao-' + book?.collection);
+  const bundle = catalogo.offers.find((o) => o.id === 'catalogo-completo');
+  const formatos = [
+    { id: 'avulso', rotulo: 'Livro digital', detalhe: 'Só este livro · Vol. ' + bookId, preco: book?.price, checkout: '/checkout?plan=avulso&book=' + bookId },
+    { id: colOffer?.id, rotulo: 'Coleção completa', detalhe: qtdColecao + ' livros de ' + book?.collection_name, preco: colOffer?.price, checkout: '/checkout?plan=' + encodeURIComponent(colOffer?.id || '') },
+    { id: 'catalogo-completo', rotulo: 'Catálogo completo', detalhe: '51 livros · 5 coleções', preco: bundle?.price, checkout: '/checkout?plan=catalogo-completo' },
+  ];
+  const [formato, setFormato] = useState(0);
+  const [galeria, setGaleria] = useState(0);
+  const [paginas, setPaginas] = useState([]);
+  const [pagina, setPagina] = useState(0);
+  const [previa, setPrevia] = useState(null);
+  const [aviso, setAviso] = useState('');
+  const [cartOpen, setCartOpen] = useState(false);
+  const cartIds = useCart();
+  useEffect(() => { let vivo = true; import('./primeiras-paginas.json').then((m) => { if (vivo) setPaginas((m.default || m)[String(bookId)] || []); }).catch(() => {}); import('./previas-resumo.json').then((m) => { if (vivo) setPrevia((m.default || m)[String(bookId)] || null); }).catch(() => {}); return () => { vivo = false; }; }, [bookId]);
+  useEffect(() => { if (book) { document.title = book.title + ' — LOJA DE LIVROS DIGITAIS'; track('book_view', { book_id: book.id, collection: book.collection, source: 'amostra-novo-visual' }); } }, [bookId]); // eslint-disable-line
+  if (!book) return <div className="page"><section className="section"><h2>Livro não encontrado</h2><a className="btn btn-gold" href="/">← Voltar ao catálogo</a></section></div>;
+  const escolhido = formatos[formato];
+  const parcelas = Math.max(1, Math.min(12, Math.floor(escolhido.preco / 5)));
+  const relacionados = catalogo.books.filter((b) => b.collection === book.collection && b.id !== bookId).slice(0, 4);
+  const mostrarAviso = (t) => { setAviso(t); setTimeout(() => setAviso(''), 6000); };
+  const comprar = () => { track('offer_click', { offer_id: escolhido.id, book_id: book.id, collection: book.collection, source: 'amostra-novo-visual' }); window.location.href = escolhido.checkout; };
+  const atual = paginas[Math.min(pagina, Math.max(paginas.length - 1, 0))];
+  return (
+    <div className="page book-page amostra-page">
+      <StoreHeader books={catalogo.books} cartCount={cartIds.length} onCart={() => setCartOpen(true)} />
+      <p className="amostra-banner">🧪 Amostra do novo visual da página do livro — só neste link de teste. <a href={'/livro/' + book.id}>Ver a página atual</a></p>
+      <p className="book-breadcrumb"><a href="/">Loja</a> › <a href={'/?cat=' + book.collection + '#catalogo'}>{book.collection_name}</a> › {book.title}</p>
+
+      <section className="amostra-hero">
+        <div className="amostra-galeria">
+          <div className="gallery-main" role="tabpanel" aria-label={galeria === 0 ? 'Capa do livro' : galeria === 1 ? 'Contracapa do livro' : 'Prévia de leitura'}>
+            {galeria === 0 && <BookShowcase3D book={book} author={catalogo.autor} alt={'Capa do livro ' + book.title} />}
+            {galeria === 1 && <BookBackCover book={book} author={catalogo.autor} />}
+            {galeria === 2 && (
+              <div className="flipbook">
+                <div className="flipbook-book" key={pagina}>
+                  <span className="flipbook-spine" aria-hidden="true" />
+                  <article className="flipbook-page">
+                    <span className="flipbook-kicker">Prévia real · primeiras páginas</span>
+                    <strong>{atual?.chapter || book.title}</strong>
+                    {(atual?.text || book.description).split(/\n\s*\n/).slice(0, 3).map((par, i) => <p key={i}>{par}</p>)}
+                    <small>{book.title} · página {pagina + 1} de {paginas.length || 1}</small>
+                  </article>
+                  <span className="flipbook-edge" aria-hidden="true" />
+                </div>
+                <div className="flipbook-controls">
+                  <button type="button" onClick={() => setPagina(Math.max(0, pagina - 1))} disabled={pagina === 0}>← Anterior</button>
+                  <span>{paginas.map((_, i) => <i key={i} className={i === pagina ? 'active' : ''} />)}</span>
+                  <button type="button" onClick={() => setPagina(Math.min(paginas.length - 1, pagina + 1))} disabled={pagina >= paginas.length - 1}>Folhear →</button>
+                </div>
+                <p>Prévia gratuita com trecho real. O restante continua na Minha Biblioteca após a compra.</p>
+              </div>
+            )}
+          </div>
+          <div className="gallery-thumbs gallery-tabs" role="tablist" aria-label="Ver capa, contracapa ou prévia">
+            <button type="button" role="tab" aria-label="Ver capa" aria-selected={galeria === 0} className={galeria === 0 ? 'active' : ''} onClick={() => setGaleria(0)}><BookCover book={book} className="book3d-thumb" /><span className="gallery-thumb-label">Capa</span></button>
+            <button type="button" role="tab" aria-label="Ver contracapa" aria-selected={galeria === 1} className={galeria === 1 ? 'active' : ''} onClick={() => setGaleria(1)}><BookBackThumb book={book} /><span className="gallery-thumb-label">Contracapa</span></button>
+            <button type="button" role="tab" aria-label="Ver prévia de leitura" aria-selected={galeria === 2} className={galeria === 2 ? 'active' : ''} onClick={() => setGaleria(2)}><span className="gallery-reading-thumb" aria-hidden="true"><b>{book.title}</b><i /><i /><i /></span><span className="gallery-thumb-label">Prévia</span></button>
+          </div>
+        </div>
+
+        <div className="amostra-info">
+          <span className="book-collection">{colecao?.icone} {book.collection_name}</span>
+          <h1>{book.title}</h1>
+          <p className="amostra-autor">por <strong>{catalogo.autor}</strong> · Volume {book.id} de 51</p>
+          <p className="amostra-fatos">{book.pages} páginas{previa ? ' · ' + previa.sumario.length + ' capítulos' : ''} · leitura digital na Minha Biblioteca · {readingEstimate(book.pages)}</p>
+          <p className="amostra-desc">{book.description}</p>
+          <div className="amostra-formatos" role="radiogroup" aria-label="Escolha o formato de compra">
+            <h2>Escolha como quer levar</h2>
+            {formatos.map((f, i) => (
+              <button key={f.id} type="button" role="radio" aria-checked={formato === i} className={'amostra-formato' + (formato === i ? ' ativo' : '')} onClick={() => setFormato(i)}>
+                <span className="amostra-formato-nome">{f.rotulo}</span>
+                <span className="amostra-formato-detalhe">{f.detalhe}</span>
+                <span className="amostra-formato-preco">{fmtBRL(f.preco)}<small>{fmtBRL(precoPix(f.preco))} no Pix</small></span>
+              </button>
+            ))}
+          </div>
+          <ul className="amostra-aprende">
+            {(book.learn || []).map((item) => <li key={item}>✅ {item}</li>)}
+          </ul>
+        </div>
+
+        <aside className="amostra-compra" aria-label="Caixa de compra">
+          <span className="amostra-compra-rotulo">{escolhido.rotulo}</span>
+          <strong className="amostra-preco">{fmtBRL(escolhido.preco)}</strong>
+          <span className="amostra-pix">ou <strong>{fmtBRL(precoPix(escolhido.preco))} no Pix</strong> (5% off)</span>
+          <span className="amostra-parcelas">Cartão em até {parcelas}x de {fmtBRL(escolhido.preco / parcelas)} sem juros, ou boleto</span>
+          <p className="amostra-entrega">⚡ <strong>Entrega digital</strong> na sua Minha Biblioteca logo após a confirmação do pagamento. Leitura dentro da loja, sem baixar arquivo.</p>
+          <button className="btn btn-gold btn-big amostra-btn" onClick={comprar}>🛒 Comprar agora — {fmtBRL(escolhido.preco)}</button>
+          {formato === 0
+            ? <button className="btn btn-cart amostra-btn" onClick={() => { addToCart(book.id); mostrarAviso('🛒 Livro adicionado ao carrinho'); }}>Adicionar ao carrinho</button>
+            : <p className="fineprint">Coleção e catálogo vão direto pelo botão Comprar agora.</p>}
+          <p className="amostra-garantia">🛡️ Garantia de 7 dias · pagamento via Asaas (Pix, cartão ou boleto)</p>
+          <div className="amostra-acoes">
+            <ShareStore book={book} className="btn btn-share-book" />
+            <a className="btn btn-ghost" href={waLink('Olá! Quero saber mais sobre o livro "' + book.title + '" (Vol. ' + book.id + ') da LOJA DE LIVROS DIGITAIS.')} target="_blank" rel="noreferrer">Tirar dúvida no WhatsApp</a>
+          </div>
+        </aside>
+      </section>
+
+      <section className="book-sections">
+        <article className="card book-section"><h2>📖 Descrição</h2><p>{book.synopsis || book.description}</p></article>
+        <article className="card book-section"><h2>🎯 O que você vai aprender</h2><ul className="learn-list">{(book.learn || []).map((item) => <li key={item}>✅ {item}</li>)}</ul></article>
+        <article className="card book-section"><h2>👤 Para quem é</h2><p>{book.audience}</p></article>
+      </section>
+
+      {previa && (
+        <section className="card preview-section">
+          <span className="preview-badge">👀 Prévia gratuita</span>
+          <h2>Capítulos deste livro</h2>
+          <p className="section-sub">{previa.sumario.length} capítulos reais da edição que você lê na Minha Biblioteca.</p>
+          <ol className="amostra-sumario">{previa.sumario.map((t) => <li key={t}>{t}</li>)}</ol>
+          <button type="button" className="btn btn-gold btn-big" onClick={() => { setGaleria(2); requestAnimationFrame(() => document.querySelector('.amostra-galeria')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }}>👀 Ler a prévia gratuita</button>
+        </section>
+      )}
+
+      <section className="card kindle-flow" aria-label="Da compra à leitura">
+        <h2>Da compra à leitura, sem sair da loja</h2>
+        <ol className="kindle-steps">
+          <li><b>1</b><span><strong>Você compra</strong><small>Pix com 5% off, cartão em até 12x sem juros ou boleto, via Asaas</small></span></li>
+          <li><b>2</b><span><strong>Confirmação do pagamento</strong><small>O sistema confere e libera seu acesso</small></span></li>
+          <li><b>3</b><span><strong>Entra na Minha Biblioteca</strong><small>Com seu e-mail, no celular ou no computador</small></span></li>
+          <li><b>4</b><span><strong>Lê no nosso leitor</strong><small>Fonte ajustável, tema claro/escuro e progresso salvo</small></span></li>
+        </ol>
+      </section>
+
+      <AvaliacoesLivro book={book} />
+      <section className="card product-details"><h2>Detalhes do livro</h2><dl>
+        <div><dt>Autor</dt><dd>{catalogo.autor}</dd></div>
+        <div><dt>Coleção</dt><dd>{book.collection_name}</dd></div>
+        <div><dt>Volume</dt><dd>{book.id} de 51</dd></div>
+        <div><dt>Páginas</dt><dd>{book.pages}</dd></div>
+        {previa && <div><dt>Capítulos</dt><dd>{previa.sumario.length}</dd></div>}
+        <div><dt>Idioma</dt><dd>Português</dd></div>
+        <div><dt>Formato</dt><dd>Livro digital · leitura na Minha Biblioteca</dd></div>
+        <div><dt>Entrega</dt><dd>Digital, após confirmação do pagamento</dd></div>
+      </dl></section>
+
+      {relacionados.length > 0 && (
+        <section className="section">
+          <h2>Livros da mesma coleção</h2>
+          <p className="section-sub">Continue a trilha de {book.collection_name}.</p>
+          <div className="grid grid-books">
+            {relacionados.map((b) => (
+              <article key={b.id} className="card book-card">
+                <a className="book-card-link" href={'/livro/' + b.id}>
+                  <BookCover book={b} className="book3d-card" alt={'Capa do livro ' + b.title} />
+                  <div className="book-info">
+                    <span className="book-collection">{colecao?.icone} {b.collection_name}</span>
+                    <h3>{b.title}</h3>
+                    <p className="book-meta">Vol. {b.id} · {b.pages} páginas · Leitura digital</p>
+                    <p className="book-price">{fmtBRL(b.price)}<span className="pix-line">{fmtBRL(precoPix(b.price))} no Pix</span></p>
+                    <span className="btn btn-gold btn-small">Ver sinopse e comprar</span>
+                  </div>
+                </a>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <p style={{ textAlign: 'center', marginTop: 34 }}><a className="btn btn-ghost" href="/">← Voltar ao catálogo completo</a></p>
+      <footer className="footer">
+        <img draggable={false} {...LOGO_SIZE} loading="lazy" decoding="async" className="footer-logo" src="/logo-appfacil-livros-clara.png" alt="LOJA DE LIVROS DIGITAIS" />
+        <p><strong>Loja especialista em livros</strong> · Autor: {catalogo.autor}</p>
+        <p className="fineprint"><a href="/privacidade">Política de Privacidade</a> · <a href="/termos">Termos de Uso</a> · <a href="/sobre-atualizacoes">Sobre e atualizações</a> · {versionLabel()}</p>
+      </footer>
+      {aviso && <div className="toast" role="status" aria-live="polite">{aviso}</div>}
+      {cartOpen && <CartDrawer open onClose={() => setCartOpen(false)} onCheckout={(items) => { setCartOpen(false); if (items.length === 1) window.location.href = '/checkout?plan=avulso&book=' + items[0].id; else window.location.href = '/checkout?plan=carrinho&books=' + items.map((b) => b.id).join(','); }} />}
     </div>
   );
 }
