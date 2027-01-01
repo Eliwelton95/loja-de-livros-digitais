@@ -15,7 +15,7 @@ const pagina = app.slice(app.indexOf('function BookPage'));
 for (const t of ['Livro digital', 'Coleção completa', 'Catálogo completo', 'Escolha como quer levar',
   '/checkout?plan=avulso&book=', "'/checkout?plan=' + encodeURIComponent(colOffer?.id || '')",
   '/checkout?plan=catalogo-completo', 'Garantia de 7 dias', 'Adicionar ao carrinho',
-  'Detalhes do livro', 'Livros da mesma coleção', 'Capítulos deste livro',
+  'Detalhes do livro', 'Você também vai gostar', 'Capítulos deste livro',
   'Ler agora na biblioteca', 'Comparar com outro livro']) assert.ok(pagina.includes(t), t);
 // atalhos do chatbot preservados
 assert.ok(pagina.includes("params.get('previa') === '1'") && pagina.includes("params.get('comprar') === '1' && !liberado"));

@@ -5,12 +5,12 @@ const Admin = lazy(() => import('./Admin.jsx'));
 const Biblioteca = lazy(() => import('./Library.jsx').then((m) => ({ default: m.Biblioteca })));
 const Leitor = lazy(() => import('./Library.jsx').then((m) => ({ default: m.Leitor })));
 const Checkout = lazy(() => import('./Checkout.jsx'));
-import { BookBackCover, BookBackThumb, BookCover, BookShowcase3D } from './BookCover.jsx';
+import { BookBackCover, BookBackThumb, BookCover, BookShowcase3D, backCoverSrc } from './BookCover.jsx';
 import { InstallBanner } from './pwa.jsx';
 import { Chatbot } from './Chatbot.jsx';
 import { versionLabel } from './version.js';
 import { AboutUpdates, VersionNotice } from './version.jsx';
-import { fmtBRL, uuid, insertRow, track, fetchCatalogFromSupabase, supabaseConfigured, getCustomerSession, fetchMyEmail, fetchMyEntitlements, entitledBookIds, mergeBooks, mergeOffers, precoPix, getCachedStoreSettings, fetchStoreSettings, parseAuthCallback, authCallbackIntent } from './lib.js';
+import { fmtBRL, uuid, insertRow, track, fetchCatalogFromSupabase, supabaseConfigured, getCustomerSession, fetchMyEmail, fetchMyEntitlements, entitledBookIds, mergeBooks, mergeOffers, precoPix, coverSrc, getCachedStoreSettings, fetchStoreSettings, parseAuthCallback, authCallbackIntent } from './lib.js';
 import { searchBooks, suggestBooks, recommendBooks, readingEstimate, rememberViewed, readViewed, rememberSearch, readRecentSearches, readCompare, writeCompare } from './discovery.js';
 
 // WhatsApp editável no /admin (Configurações); padrão: número comercial LOJA DE LIVROS DIGITAIS.
@@ -23,6 +23,10 @@ const sameJson=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const readCart=()=>{try{const v=JSON.parse(localStorage.getItem(CART_KEY)||'[]');return Array.isArray(v)?v.filter(Number.isFinite):[]}catch{return[]}};
 const writeCart=(ids)=>{try{localStorage.setItem(CART_KEY,JSON.stringify([...new Set(ids)]))}catch{}window.dispatchEvent(new Event('appfacil-cart'))};
 const addToCart=(id)=>{writeCart([...readCart(),id]);};
+const FAV_KEY='loja-favoritos-v1';
+const readFavs=()=>{try{const v=JSON.parse(localStorage.getItem(FAV_KEY)||'[]');return Array.isArray(v)?v.filter(Number.isFinite):[]}catch{return[]}};
+const writeFavs=(ids)=>{try{localStorage.setItem(FAV_KEY,JSON.stringify([...new Set(ids)]))}catch{}window.dispatchEvent(new Event('loja-favoritos'))};
+function useFavs(){const [ids,setIds]=useState(readFavs);useEffect(()=>{const f=()=>setIds(readFavs());window.addEventListener('loja-favoritos',f);window.addEventListener('storage',f);return()=>{window.removeEventListener('loja-favoritos',f);window.removeEventListener('storage',f)}},[]);return ids}
 function useCart(){const [ids,setIds]=useState(readCart);useEffect(()=>{const f=()=>setIds(readCart());window.addEventListener('appfacil-cart',f);window.addEventListener('storage',f);return()=>{window.removeEventListener('appfacil-cart',f);window.removeEventListener('storage',f)}},[]);return ids}
 
 function ShareStore({className='share-store-btn',book=null,collection=null}){
@@ -695,6 +699,10 @@ function BookPage({ bookId }) {
   const [liberado, setLiberado] = useState(false);
   const [acessoConferido, setAcessoConferido] = useState(false);
   const cartIds = useCart();
+  const favIds = useFavs();
+  const [zoom, setZoom] = useState(null);
+  const [zoomAmpliado, setZoomAmpliado] = useState(false);
+  const toqueX = useRef(null);
   useEffect(() => {
     (async () => {
       try {
@@ -715,7 +723,11 @@ function BookPage({ bookId }) {
   const parcelasDe = (preco) => Math.max(1, Math.min(12, Math.floor(preco / 5)));
   const parcelas = parcelasDe(escolhido.preco);
   const economia = (f) => f.qtd > 1 ? Math.round((1 - (f.preco / f.qtd) / book.price) * 1000) / 10 : 0;
-  const relacionados = catalogo.books.filter((b) => b.collection === book.collection && b.id !== bookId).slice(0, 4);
+  const dePor = (f) => f.qtd > 1 ? Math.round(f.qtd * book.price * 100) / 100 : null;
+  const favorito = favIds.includes(book.id);
+  const alternarFavorito = () => { const next = favorito ? favIds.filter((id) => id !== book.id) : [...favIds, book.id]; writeFavs(next); mostrarAviso(favorito ? 'Removido dos favoritos deste aparelho' : '❤️ Salvo nos favoritos deste aparelho'); track('favorite_toggle', { book_id: book.id, favorite: !favorito }); };
+  const compartilharLivro = async () => { const url = window.location.origin + '/livro/' + book.id; const texto = 'Olha esse livro: "' + book.title + '" (Vol. ' + book.id + ') da LOJA DE LIVROS DIGITAIS, com prévia gratuita.'; track('share_store_click', { source: 'galeria-livro', book_id: book.id }); if (navigator.share) { try { await navigator.share({ title: book.title, text: texto, url }); return; } catch { /* cancelado */ } } try { await navigator.clipboard.writeText(url); mostrarAviso('🔗 Link do livro copiado'); } catch { mostrarAviso(url); } };
+  const relacionados = catalogo.books.filter((b) => b.collection === book.collection && b.id !== bookId).slice(0, 8);
   const mostrarAviso = (t) => { setAviso(t); setTimeout(() => setAviso(''), 6000); };
   const comprar = () => { track('offer_click', { offer_id: escolhido.id, book_id: book.id, collection: book.collection, source: 'pagina-livro' }); window.location.href = escolhido.checkout; };
   const atalhoFeito = useRef(false);
@@ -739,7 +751,8 @@ function BookPage({ bookId }) {
 
       <section className="amostra-hero">
         <div className="amostra-galeria">
-          <div className="gallery-main" role="tabpanel" aria-label={galeria === 0 ? 'Capa do livro' : galeria === 1 ? 'Contracapa do livro' : 'Prévia de leitura'}>
+          <div className="galeria-acoes"><button type="button" className={'galeria-icone' + (favorito ? ' ativo' : '')} aria-pressed={favorito} aria-label={favorito ? 'Remover dos favoritos' : 'Salvar nos favoritos'} onClick={alternarFavorito}>{favorito ? '❤️' : '🤍'}<span>{favorito ? 'Favorito' : 'Favoritar'}</span></button><button type="button" className="galeria-icone" aria-label="Compartilhar este livro" onClick={compartilharLivro}>↗<span>Compartilhar</span></button></div>
+          <div className="gallery-main" role="tabpanel" onTouchStart={(e) => { toqueX.current = e.touches[0].clientX; }} onTouchEnd={(e) => { if (toqueX.current == null) return; const dx = e.changedTouches[0].clientX - toqueX.current; toqueX.current = null; if (Math.abs(dx) < 42) return; setGaleria((g) => dx < 0 ? Math.min(2, g + 1) : Math.max(0, g - 1)); }} aria-label={galeria === 0 ? 'Capa do livro' : galeria === 1 ? 'Contracapa do livro' : 'Prévia de leitura'}>
             {galeria === 0 && <BookShowcase3D book={book} author={catalogo.autor} alt={'Capa do livro ' + book.title} />}
             {galeria === 1 && <BookBackCover book={book} author={catalogo.autor} />}
             {galeria === 2 && (
@@ -762,7 +775,10 @@ function BookPage({ bookId }) {
                 <p>Prévia gratuita com trecho real. O restante continua na Minha Biblioteca após a compra.</p>
               </div>
             )}
+            {galeria < 2 && <button type="button" className="galeria-ampliar" onClick={() => { setZoom(galeria); setZoomAmpliado(false); }}>🔎 Toque para ampliar</button>}
           </div>
+          <div className="galeria-pontinhos" role="tablist" aria-label="Posição na galeria">{['Capa', 'Contracapa', 'Prévia'].map((nome, i) => <button key={nome} type="button" role="tab" aria-selected={galeria === i} aria-label={'Ver ' + nome.toLowerCase()} className={galeria === i ? 'ativo' : ''} onClick={() => setGaleria(i)} />)}</div>
+          <p className="galeria-dica">Arraste para o lado ou toque nas miniaturas: capa, contracapa e prévia.</p>
           <div className="gallery-thumbs gallery-tabs" role="tablist" aria-label="Ver capa, contracapa ou prévia">
             <button type="button" role="tab" aria-label="Ver capa" aria-selected={galeria === 0} className={galeria === 0 ? 'active' : ''} onClick={() => setGaleria(0)}><BookCover book={book} className="book3d-thumb" /><span className="gallery-thumb-label">Capa</span></button>
             <button type="button" role="tab" aria-label="Ver contracapa" aria-selected={galeria === 1} className={galeria === 1 ? 'active' : ''} onClick={() => setGaleria(1)}><BookBackThumb book={book} /><span className="gallery-thumb-label">Contracapa</span></button>
@@ -782,7 +798,7 @@ function BookPage({ bookId }) {
               <button key={f.id} type="button" role="radio" aria-checked={formato === i} className={'amostra-formato' + (formato === i ? ' ativo' : '')} onClick={() => setFormato(i)}>
                 <span className="amostra-formato-nome">{f.rotulo}</span>
                 <span className="amostra-formato-detalhe">{f.detalhe}{f.qtd > 1 ? ' · ' + fmtBRL(f.preco / f.qtd) + ' por livro (' + economia(f).toFixed(1).replace('.', ',') + '% menos que o avulso de ' + fmtBRL(book.price) + ')' : ''}</span>
-                <span className="amostra-formato-preco">{fmtBRL(f.preco)}<small>{fmtBRL(precoPix(f.preco))} no Pix · cartão até {parcelasDe(f.preco)}x de {fmtBRL(f.preco / parcelasDe(f.preco))}</small></span>
+                <span className="amostra-formato-preco">{dePor(f) && <span className="preco-de">De <s>{fmtBRL(dePor(f))}</s> <em>-{economia(f).toFixed(1).replace('.', ',')}%</em></span>}<span className="preco-por">{dePor(f) ? 'Por ' : ''}{fmtBRL(f.preco)}</span><small>{fmtBRL(precoPix(f.preco))} no Pix · cartão até {parcelasDe(f.preco)}x de {fmtBRL(f.preco / parcelasDe(f.preco))}</small></span>
               </button>
             ))}
           </div>
@@ -793,17 +809,23 @@ function BookPage({ bookId }) {
 
         <aside className="amostra-compra" aria-label="Caixa de compra">
           <span className="amostra-compra-rotulo">{escolhido.rotulo}</span>
-          <strong className="amostra-preco">{fmtBRL(escolhido.preco)}</strong>
+          {dePor(escolhido) && <span className="compra-de">De <s>{fmtBRL(dePor(escolhido))}</s> <em className="selo-oferta">-{economia(escolhido).toFixed(1).replace('.', ',')}%</em><small>comprando os {escolhido.qtd} livros avulsos</small></span>}
+          <strong className="amostra-preco">{dePor(escolhido) ? 'Por ' : ''}{fmtBRL(escolhido.preco)}</strong>
           <span className="amostra-pix">ou <strong>{fmtBRL(precoPix(escolhido.preco))} no Pix</strong> (5% off)</span>
           <span className="amostra-parcelas">Cartão em até {parcelas}x de {fmtBRL(escolhido.preco / parcelas)} sem juros, ou boleto</span>
           <p className="amostra-entrega">⚡ <strong>Entrega digital</strong> na sua Minha Biblioteca logo após a confirmação do pagamento. Leitura dentro da loja, sem baixar arquivo.</p>
+          {formato === 0 && !liberado && <button className="btn btn-cart amostra-btn btn-adicionar" onClick={() => { addToCart(book.id); mostrarAviso('🛒 Livro adicionado ao carrinho'); }}>🛒 Adicionar ao carrinho</button>}
           {liberado && formato === 0
             ? <a className="btn btn-gold btn-big amostra-btn" href={'/ler/' + book.id}>📖 Ler agora na biblioteca</a>
-            : <button className="btn btn-gold btn-big amostra-btn" onClick={comprar}>🛒 Comprar agora — {fmtBRL(escolhido.preco)}</button>}
-          {formato === 0
-            ? <button className="btn btn-cart amostra-btn" onClick={() => { addToCart(book.id); mostrarAviso('🛒 Livro adicionado ao carrinho'); }}>Adicionar ao carrinho</button>
-            : <p className="fineprint">Coleção e catálogo vão direto pelo botão Comprar agora.</p>}
-          <p className="amostra-garantia">🛡️ Garantia de 7 dias · pagamento via Asaas (Pix, cartão ou boleto)</p>
+            : <button className="btn btn-gold btn-big amostra-btn btn-comprar-agora" onClick={comprar}>⚡ Comprar agora — {fmtBRL(escolhido.preco)}</button>}
+          {formato > 0 && <p className="fineprint">Coleção e catálogo vão direto pelo botão Comprar agora.</p>}
+          <ul className="caixa-confianca">
+            <li>🏪 <span><strong>Vendido pela</strong> LOJA DE LIVROS DIGITAIS</span></li>
+            <li>🔒 <span><strong>Pagamento seguro</strong> via Asaas: Pix, cartão ou boleto</span></li>
+            <li>🛡️ <span><strong>Garantia de 7 dias</strong> para pedir reembolso</span></li>
+            <li>⚡ <span><strong>Entrega digital</strong> na Minha Biblioteca após a confirmação</span></li>
+            <li>📖 <span><strong>Leitura dentro da loja</strong>, sem baixar arquivo</span></li>
+          </ul>
           <div className="amostra-acoes">
             <button type="button" className={'btn btn-compare' + (compareIds.includes(book.id) ? ' active' : '')} aria-pressed={compareIds.includes(book.id)} onClick={() => toggleCompare(book, mostrarAviso)}>{compareIds.includes(book.id) ? '✓ Na comparação' : '⇄ Comparar com outro livro'}</button>
             <ShareStore book={book} className="btn btn-share-book" />
@@ -839,21 +861,50 @@ function BookPage({ bookId }) {
       </section>
 
       <AvaliacoesLivro book={book} />
-      <section className="card product-details"><h2>Detalhes do livro</h2><dl>
-        <div><dt>Autor</dt><dd>{catalogo.autor}</dd></div>
-        <div><dt>Coleção</dt><dd>{book.collection_name}</dd></div>
-        <div><dt>Volume</dt><dd>{book.id} de 51</dd></div>
-        <div><dt>Páginas</dt><dd>{book.pages}</dd></div>
-        {previa && <div><dt>Capítulos</dt><dd>{previa.sumario.length}</dd></div>}
-        <div><dt>Idioma</dt><dd>Português</dd></div>
-        <div><dt>Formato</dt><dd>Livro digital · leitura na Minha Biblioteca</dd></div>
-        <div><dt>Entrega</dt><dd>Digital, após confirmação do pagamento</dd></div>
-      </dl></section>
+      <section className="card juntos" aria-label="Leve junto e economize">
+        <h2>Leve junto e economize de verdade</h2>
+        <p className="section-sub">Sem estatística inventada: é só a conta. Comprando avulso sai mais caro; levando o conjunto, cada livro sai por menos.</p>
+        <div className="juntos-grid">
+          {formatos.slice(1).map((f, i) => (
+            <article key={f.id} className="juntos-card">
+              <h3>{f.rotulo}</h3>
+              <p>{f.detalhe}</p>
+              <p className="juntos-conta">De <s>{fmtBRL(dePor(f))}</s> comprando avulso<br /><strong>Por {fmtBRL(f.preco)}</strong> · {fmtBRL(f.preco / f.qtd)} por livro<br />Você economiza {fmtBRL(dePor(f) - f.preco)} ({economia(f).toFixed(1).replace('.', ',')}%)</p>
+              <p className="pix-line">{fmtBRL(precoPix(f.preco))} no Pix · cartão até {parcelasDe(f.preco)}x de {fmtBRL(f.preco / parcelasDe(f.preco))}</p>
+              <button type="button" className="btn btn-gold btn-big" onClick={() => { setFormato(i + 1); track('offer_click', { offer_id: f.id, book_id: book.id, source: 'leve-junto' }); window.location.href = f.checkout; }}>Levar {i === 0 ? 'a coleção completa' : 'o catálogo completo'}</button>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="card sobre-autor" aria-label="Sobre o autor">
+        <span className="autor-iniciais" aria-hidden="true">ES</span>
+        <div>
+          <h2>Sobre o autor</h2>
+          <p><strong>{catalogo.autor}</strong> é o autor dos 51 livros da LOJA DE LIVROS DIGITAIS, organizados em 5 coleções: Vendas e Marketing Digital, Gestão e Finanças, Tecnologia e Inteligência Artificial, Desenvolvimento e Crescimento e Fé, Vida e Sucesso. Os livros são práticos, em português simples, para aplicar na vida e no negócio.</p>
+          <p className="autor-links"><a href={'/?cat=' + book.collection + '#catalogo'}>Ver a coleção {book.collection_name}</a> · <a href="/#catalogo">Ver todos os 51 livros</a></p>
+        </div>
+      </section>
+
+      <section className="card product-details"><h2>Detalhes do livro</h2>
+        <div className="detalhes-grade">
+          <div><span aria-hidden="true">📄</span><small>Páginas</small><strong>{book.pages} páginas reais</strong></div>
+          {previa && <div><span aria-hidden="true">🧭</span><small>Capítulos</small><strong>{previa.sumario.length} capítulos</strong></div>}
+          <div><span aria-hidden="true">🗣️</span><small>Idioma</small><strong>Português</strong></div>
+          <div><span aria-hidden="true">📱</span><small>Formato</small><strong>Livro digital</strong></div>
+          <div><span aria-hidden="true">📚</span><small>Coleção</small><strong>{book.collection_name}</strong></div>
+          <div><span aria-hidden="true">🔢</span><small>Volume</small><strong>{book.id} de 51</strong></div>
+          <div><span aria-hidden="true">⏱️</span><small>Tempo de leitura</small><strong>{readingEstimate(book.pages)}</strong></div>
+          <div><span aria-hidden="true">✍️</span><small>Autor</small><strong>{catalogo.autor}</strong></div>
+          <div><span aria-hidden="true">⚡</span><small>Entrega</small><strong>Digital, após confirmação</strong></div>
+        </div>
+        <p className="fineprint">Tempo de leitura é uma estimativa pela quantidade de páginas; cada pessoa lê no seu ritmo.</p>
+      </section>
 
       {relacionados.length > 0 && (
         <section className="section">
-          <h2>Livros da mesma coleção</h2>
-          <p className="section-sub">Continue a trilha de {book.collection_name}.</p>
+          <h2>Você também vai gostar</h2>
+          <p className="section-sub">Outros livros da coleção {book.collection_name}, com prévia gratuita.</p>
           <div className="grid grid-books">
             {relacionados.map((b) => (
               <article key={b.id} className="card book-card">
@@ -879,6 +930,21 @@ function BookPage({ bookId }) {
         <p><strong>Loja especialista em livros</strong> · Autor: {catalogo.autor}</p>
         <p className="fineprint"><a href="/privacidade">Política de Privacidade</a> · <a href="/termos">Termos de Uso</a> · <a href="/sobre-atualizacoes">Sobre e atualizações</a> · {versionLabel()}</p>
       </footer>
+      {zoom !== null && (
+        <div className="zoom-fundo" role="dialog" aria-modal="true" aria-label={zoom === 0 ? 'Capa ampliada' : 'Contracapa ampliada'} onClick={() => setZoom(null)}>
+          <div className="zoom-caixa" onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="zoom-fechar" aria-label="Fechar imagem ampliada" onClick={() => setZoom(null)}>✕ Fechar</button>
+            <div className="zoom-area">
+              <img draggable={false} className={'zoom-img' + (zoomAmpliado ? ' ampliada' : '')} src={zoom === 0 ? coverSrc(book) : backCoverSrc(book)} alt={(zoom === 0 ? 'Capa' : 'Contracapa') + ' do livro ' + book.title} onClick={() => setZoomAmpliado((v) => !v)} />
+            </div>
+            <p className="zoom-dica">Toque na imagem para {zoomAmpliado ? 'voltar ao tamanho normal' : 'ampliar mais'} · no celular, use a pinça dos dedos.</p>
+            <div className="zoom-miniaturas">
+              <button type="button" aria-label="Ver capa ampliada" aria-pressed={zoom === 0} className={zoom === 0 ? 'ativo' : ''} onClick={() => { setZoom(0); setZoomAmpliado(false); }}><BookCover book={book} className="book3d-thumb" /><span>Capa</span></button>
+              <button type="button" aria-label="Ver contracapa ampliada" aria-pressed={zoom === 1} className={zoom === 1 ? 'ativo' : ''} onClick={() => { setZoom(1); setZoomAmpliado(false); }}><BookBackThumb book={book} /><span>Contracapa</span></button>
+            </div>
+          </div>
+        </div>
+      )}
       {aviso && <div className="toast" role="status" aria-live="polite">{aviso}</div>}
       {cartOpen && <CartDrawer open onClose={() => setCartOpen(false)} onCheckout={(items) => { setCartOpen(false); if (items.length === 1) window.location.href = '/checkout?plan=avulso&book=' + items[0].id; else window.location.href = '/checkout?plan=carrinho&books=' + items.map((b) => b.id).join(','); }} />}
       <CompareBar books={catalogo.books} onOpen={() => setCompareOpen(true)} />

@@ -16,7 +16,7 @@ assert.match(css, /\.flipbook-page small\{position:static!important/);
 // página do livro sem botões Comprar repetidos
 assert.equal((app.match(/Comprar agora —/g) || []).length, 1, 'um único Comprar agora');
 assert.ok(!app.includes('Comprar e ler —') && !app.includes('Comprar para continuar lendo —'));
-const ordem = ['Escolha como quer levar', '📖 Descrição', '🎯 O que você vai aprender', '👤 Para quem é', 'Capítulos deste livro', 'Da compra à leitura', '<AvaliacoesLivro book={book} />', 'Detalhes do livro', 'Livros da mesma coleção'];
+const ordem = ['Escolha como quer levar', '📖 Descrição', '🎯 O que você vai aprender', '👤 Para quem é', 'Capítulos deste livro', 'Da compra à leitura', '<AvaliacoesLivro book={book} />', 'Detalhes do livro', 'Você também vai gostar'];
 let pos = -1;
 for (const t of ordem) { const i = app.indexOf(t); assert.ok(i > pos, 'ordem da página: ' + t); pos = i; }
 // 51 livros íntegros: capa, contracapa, prévia, preço padrão
