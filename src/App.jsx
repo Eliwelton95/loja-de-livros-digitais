@@ -753,7 +753,7 @@ function BookPage({ bookId }) {
                   <article className="flipbook-page">
                     <span className="flipbook-kicker">Prévia real · primeiras páginas</span>
                     <strong>{atual?.chapter||book.title}</strong>
-                    {(atual?.text||book.description).split(/\n\s*\n/).slice(0,6).map((par,i)=><p key={i}>{par}</p>)}
+                    {(atual?.text||book.description).split(/\n\s*\n/).slice(0,3).map((par,i)=><p key={i}>{par}</p>)}
                     <small>{book.title} · página {pagina+1} de {lista.length||1}</small>
                   </article>
                   <span className="flipbook-edge" aria-hidden="true" />
@@ -776,7 +776,6 @@ function BookPage({ bookId }) {
           <span className="book-collection">{colecao?.icone} {book.collection_name}</span>
           <h1>{book.title}</h1>
           <p className="book-meta">Volume {book.id} da Série LOJA DE LIVROS DIGITAIS · {book.pages} páginas · leitura na Minha Biblioteca</p><p className="honest-facts"><span>👀 Prévia gratuita com trechos reais</span><span>⏱️ {readingEstimate(book.pages)}</span><span>⚡ Entrega digital após a confirmação</span></p><div className="detail-pills"><span>Formato digital</span><span>{book.pages} páginas</span><span>Autor: {catalogo.autor}</span><span>{book.collection_name}</span></div>
-          <p className="book-synopsis-lead">{book.description}</p>
           <div className="book-buy-box">
             <div><span className="book-price-label">Livro avulso</span><strong className="price-big">{fmtBRL(book.price)}</strong>
             <span className="book-pix-price">ou {fmtBRL(precoPix(book.price))} no Pix (5% off)</span>
@@ -789,7 +788,6 @@ function BookPage({ bookId }) {
             <button className="btn btn-cart" onClick={()=>{addToCart(book.id);mostrarAviso('🛒 Livro adicionado ao carrinho')}}>Adicionar ao carrinho</button>
             <button type="button" className={'btn btn-compare'+(compareIds.includes(book.id)?' active':'')} aria-pressed={compareIds.includes(book.id)} onClick={()=>toggleCompare(book,mostrarAviso)}>{compareIds.includes(book.id)?'✓ Na comparação':'⇄ Comparar com outro livro'}</button>
             <ShareStore book={book} className="btn btn-share-book" />
-            <DeliverySteps compact />
             <a className="btn btn-ghost" href={waLink(`Olá! Quero saber mais sobre o livro "${book.title}" (Vol. ${book.id}) da Série LOJA DE LIVROS DIGITAIS.`)}
                target="_blank" rel="noreferrer" onClick={() => track('whatsapp_click', { book_id: book.id, collection: book.collection, source: 'pagina-livro' })}>
               Tirar dúvida no WhatsApp
@@ -801,6 +799,40 @@ function BookPage({ bookId }) {
 
 
       
+      <section className="book-sections">
+        <article className="card book-section">
+          <h2>📖 Sinopse</h2>
+          <p>{book.synopsis || book.description}</p>
+        </article>
+        <article className="card book-section">
+          <h2>🎯 O que você vai aprender</h2>
+          <ul className="learn-list">
+            {(book.learn || []).map((item) => <li key={item}>✅ {item}</li>)}
+          </ul>
+        </article>
+        <article className="card book-section">
+          <h2>👤 Para quem é</h2>
+          <p>{book.audience}</p>
+          <p className="book-meta">{book.pages} páginas · Coleção {book.collection_name} · Autor: {catalogo.autor}</p>
+        </article>
+      </section>
+
+      {previa && (
+      <section className="card preview-section protected-area" onContextMenu={(e)=>e.preventDefault()}>
+        <span className="preview-badge">👀 Prévia gratuita</span>
+        <h2>Sinta o gostinho antes de comprar</h2>
+        <p className="section-sub">Sumário e destaques deste livro, com a página de rosto na galeria acima. O conteúdo completo continua na sua biblioteca após a compra.</p>
+        <div className="preview-grid">
+          <div className="preview-sumario">
+            <h3>📌 Capítulos em destaque</h3>
+            <ol>{previa.sumario.map((t)=><li key={t}>{t}</li>)}</ol>
+          </div>
+        </div>
+        <button type="button" className="btn btn-gold btn-big" onClick={()=>{setGaleria(2);requestAnimationFrame(()=>document.querySelector('.gallery-main')?.scrollIntoView({behavior:'smooth',block:'start'}))}}>👀 Ler a prévia gratuita</button>
+        <p className="fineprint">Pix com 5% off, cartão em até 12x sem juros ou boleto, via Asaas · acesso digital após a confirmação.</p>
+      </section>
+      )}
+
       {(() => { const colOffer=catalogo.offers.find((o)=>o.id==='colecao-'+book.collection); const bundle=catalogo.offers.find((o)=>o.id==='catalogo-completo'); const qtd=books.filter((b)=>b.collection===book.collection).length; if(!colOffer||!bundle) return null; return (
       <section className="upsell" aria-label="Leve mais e pague menos por livro">
         <p className="upsell-kicker">💡 Antes de fechar, compare</p>
@@ -824,7 +856,6 @@ function BookPage({ bookId }) {
         </div>
         <p className="fineprint">Pix com 5% off, cartão em até 12x sem juros ou boleto, via Asaas · leitura liberada na Minha Biblioteca após a confirmação.</p>
       </section> ); })()}
-      <AvaliacoesLivro book={book} />
       <section className="card kindle-flow" aria-label="Como funciona: da compra à leitura">
         <h2>Da compra à leitura, sem sair da loja</h2>
         <ol className="kindle-steps">
@@ -842,82 +873,16 @@ function BookPage({ bookId }) {
         </div>
         <div className="kindle-ctas">
           <button type="button" className="btn btn-ghost" onClick={()=>{setGaleria(2);requestAnimationFrame(()=>document.querySelector('.gallery-main')?.scrollIntoView({behavior:'smooth',block:'start'}))}}>👀 Ver a prévia gratuita</button>
-          {liberado
-            ? <a className="btn btn-gold" href={`/ler/${book.id}`}>📖 Continuar lendo</a>
-            : <button type="button" className="btn btn-gold" onClick={comprar}>🛒 Comprar e ler — {fmtBRL(book.price)}</button>}
         </div>
       </section>
 
-      <section className="book-sections">
-        <article className="card book-section">
-          <h2>📖 Sinopse</h2>
-          <p>{book.synopsis || book.description}</p>
-        </article>
-        <article className="card book-section">
-          <h2>🎯 O que você vai aprender</h2>
-          <ul className="learn-list">
-            {(book.learn || []).map((item) => <li key={item}>✅ {item}</li>)}
-          </ul>
-        </article>
-        <article className="card book-section">
-          <h2>👤 Para quem é</h2>
-          <p>{book.audience}</p>
-          <p className="book-meta">{book.pages} páginas · Coleção {book.collection_name} · Autor: {catalogo.autor}</p>
-          {liberado
-            ? <a className="btn btn-gold btn-big" href={`/ler/${book.id}`}>📖 Continuar lendo</a>
-            : <button className="btn btn-gold btn-big" onClick={comprar}>🛒 Comprar agora — {fmtBRL(book.price)}</button>}
-        </article>
-      </section>
-
-      {previa && (
-      <section className="card preview-section protected-area" onContextMenu={(e)=>e.preventDefault()}>
-        <span className="preview-badge">👀 Prévia gratuita</span>
-        <h2>Sinta o gostinho antes de comprar</h2>
-        <p className="section-sub">Sumário e destaques deste livro, com a página de rosto na galeria acima. O conteúdo completo continua na sua biblioteca após a compra.</p>
-        <div className="preview-grid">
-          <div className="preview-sumario">
-            <h3>📌 Capítulos em destaque</h3>
-            <ol>{previa.sumario.map((t)=><li key={t}>{t}</li>)}</ol>
-            <h3>🎯 Você vai dominar</h3>
-            <ul className="learn-list">{previa.destaques.map((t)=><li key={t}>✅ {t}</li>)}</ul>
-          </div>
-        </div>
-        {liberado
-          ? <a className="btn btn-gold btn-big" href={`/ler/${book.id}`}>📖 Continuar lendo na biblioteca</a>
-          : <button className="btn btn-gold btn-big" onClick={comprar}>🔓 Comprar para continuar lendo — {fmtBRL(book.price)}</button>}
-        <p className="fineprint">Pix com 5% off, cartão em até 12x sem juros ou boleto, via Asaas · acesso digital após a confirmação.</p>
-      </section>
-      )}
-
+      <AvaliacoesLivro book={book} />
       <section className="card product-details"><h2>Detalhes do produto</h2><dl>
         <div><dt>Título</dt><dd>{book.title}</dd></div><div><dt>Autor</dt><dd>{catalogo.autor}</dd></div>
         <div><dt>Coleção</dt><dd>{book.collection_name}</dd></div><div><dt>Volume</dt><dd>{book.id} de 51</dd></div>
         <div><dt>Páginas</dt><dd>{book.pages}</dd></div><div><dt>Formato</dt><dd>Livro digital · leitura na Minha Biblioteca</dd></div>
         <div><dt>Pagamento</dt><dd>Asaas · Pix com 5% off, cartão em até 12x sem juros ou boleto</dd></div><div><dt>Entrega</dt><dd>Digital, após confirmação do pagamento</dd></div>
       </dl></section>
-      {combine.length > 0 && (
-        <section className="section">
-          <h2>Combine com este livro</h2>
-          <p className="section-sub">Temas que conversam com {book.title}, mesmo fora da mesma coleção.</p>
-          <div className="grid grid-books">
-            {combine.map((b) => (
-              <article key={b.id} className="card book-card">
-                <a className="book-card-link" href={`/livro/${b.id}`}>
-                  <BookCover book={b} className="book3d-card" alt={`Capa do livro ${b.title}`} />
-                  <div className="book-info">
-                    <span className="book-collection">{b.collection_name}</span>
-                    <h3>{b.title}</h3>
-                    <p className="book-author">Eliwelton Severino dos Santos</p><p className="book-meta">Vol. {b.id} · {b.pages} páginas · Leitura digital</p>
-                    <p className="book-price">{fmtBRL(b.price)}<span className="pix-line">{fmtBRL(precoPix(b.price))} no Pix</span></p>
-                    <span className="honest-badge">👀 Prévia gratuita</span><span className="btn btn-gold btn-small">Ver sinopse e comprar</span>
-                  </div>
-                </a>
-                <button type="button" className={'btn btn-compare btn-small card-compare'+(compareIds.includes(b.id)?' active':'')} aria-pressed={compareIds.includes(b.id)} onClick={()=>toggleCompare(b,mostrarAviso)}>{compareIds.includes(b.id)?'✓ Comparando':'⇄ Comparar'}</button>
-              </article>
-            ))}
-          </div>
-        </section>
-      )}
       {relacionados.length > 0 && (
         <section className="section">
           <h2>Da mesma coleção</h2>

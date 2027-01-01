@@ -4132,3 +4132,88 @@ body{background:var(--quente)}
   .internal-heading p{white-space:normal}
   .internal-content .library-dashboard{grid-template-columns:1fr}
 }
+
+/* ===== CORREÇÃO VÍDEO 2027-01-01 — livros são o carro-chefe =====
+   Erros do vídeo do dono (coleção Fé + Vol. 34): card da prateleira
+   cortado com a bolinha sobre preço/botão; contracapa real cortada
+   na direita (304px numa galeria de 270px, overflow hidden); prévia
+   estourando a galeria com o rodapé da página sobre o texto; blocos
+   e botões Comprar repetidos (ordem limpa no App.jsx); caixinhas
+   "Da compra à leitura" espremidas. Correção na raiz, mantendo o
+   centro exato e a bolinha só sobre o fundo da margem direita. */
+
+/* Galeria do livro: altura pelo conteúdo, nada cortado */
+.book-page .gallery-main{height:auto!important;min-height:0!important;aspect-ratio:auto!important;
+  padding:20px 14px 24px!important;overflow:visible!important;box-sizing:border-box}
+.book-backcover-real{width:min(300px,100%)!important;margin-inline:auto!important}
+.book-backcover-real .book3d-cover{width:100%!important;height:auto!important;aspect-ratio:560/896;
+  object-fit:contain!important;object-position:center!important;display:block}
+.book-showcase{width:min(300px,100%)!important;margin-inline:auto!important}
+.gallery-thumbs{width:var(--center-safe);max-width:100%;gap:8px}
+.gallery-thumbs button{flex:1 1 0;min-width:0}
+.gallery-thumb-label{white-space:normal;text-align:center}
+
+/* Prévia folheável: página inteira, sem sobreposição */
+.flipbook{width:min(330px,100%)!important;max-width:100%!important;box-sizing:border-box}
+.flipbook-page{height:auto!important;overflow:visible!important;padding:24px 22px 20px 28px!important}
+.flipbook-page p{display:block!important;overflow:visible!important;-webkit-line-clamp:unset!important}
+.flipbook-page small{position:static!important;display:block;margin-top:14px;white-space:normal!important;
+  overflow:visible!important;text-overflow:clip!important}
+.flipbook-controls{width:100%;box-sizing:border-box}
+.flipbook-controls button{flex:1 1 0;min-width:0;padding-inline:10px!important}
+.flipbook>p{width:100%!important;box-sizing:border-box}
+
+@media(max-width:760px){
+  /* Prateleira dentro da coluna segura: 2 cards inteiros por vez,
+     rolagem lateral com encaixe, bolinha nunca sobre preço/botão */
+  .shelf{width:calc(100vw - 96px)!important;max-width:calc(100vw - 96px)!important;
+    margin-inline:auto!important;padding-inline:10px!important;box-sizing:border-box}
+  .shelf-row{grid-auto-columns:calc((100vw - 126px)/2)!important;gap:10px!important;
+    padding:2px 0 14px!important;scroll-padding-inline:0!important;scroll-snap-type:x mandatory}
+  .shelf-card{padding:10px 8px 14px!important;min-width:0;box-sizing:border-box}
+  .shelf-card .book3d-shelf{width:88%!important;max-height:190px!important}
+  .shelf-card h3{font-size:.92rem!important;-webkit-line-clamp:3!important;min-height:0!important;overflow-wrap:anywhere}
+  .shelf-card .book-collection{font-size:.68rem;overflow-wrap:anywhere}
+  .shelf-card .book-author,.shelf-card .book-meta{font-size:.76rem!important;overflow-wrap:anywhere}
+  .shelf-card .price-store{font-size:1.25rem!important}
+  .shelf-card .card-actions{display:grid!important;grid-template-columns:1fr;gap:6px;width:100%!important}
+  .shelf-card .card-actions .btn{width:100%!important;box-sizing:border-box;padding-inline:6px!important}
+  .shelf-card .honest-badge{white-space:normal;text-align:center}
+  .sinopse-link{overflow-wrap:anywhere}
+  /* Catálogo e mesma coleção: grade dentro da coluna segura */
+  .section>.grid-books,.section>.grid-collections{width:var(--center-safe);margin-inline:auto}
+  .grid-books{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  .book-card{padding:10px 8px 14px!important;min-width:0;box-sizing:border-box}
+  .book-card h3{font-size:.92rem!important;overflow-wrap:anywhere}
+  .book-card .book-collection{font-size:.68rem;overflow-wrap:anywhere}
+  .book-card .book-author,.book-card .book-meta{font-size:.76rem!important;overflow-wrap:anywhere}
+  .book-card .card-actions{width:100%!important}
+  /* Página do livro: blocos em uma coluna legível, sem espremer */
+  .book-sections{grid-template-columns:1fr!important;gap:14px}
+  .kindle-steps{grid-template-columns:1fr!important}
+  .kindle-steps li{width:100%;box-sizing:border-box}
+  .kindle-steps small{overflow-wrap:anywhere}
+  .upsell-grid{grid-template-columns:1fr!important;width:var(--center-safe)!important}
+  .preview-grid{width:var(--center-safe)!important}
+  .book-page .book-hero{padding-inline:10px!important}
+  .book-breadcrumb{width:var(--center-safe);margin-inline:auto;overflow-wrap:anywhere}
+}
+@media(max-width:380px){
+  .shelf-card .price-store{font-size:1.15rem!important}
+  .flipbook-page{padding:20px 18px 18px 24px!important}
+}
+@media(max-width:760px){
+  .shelf-card{width:100%!important;max-width:100%!important;overflow:hidden}
+  .shelf-card>a,.shelf-card .book-author,.shelf-card .book-meta,.shelf-card .price-store,
+  .shelf-card .sinopse-link,.shelf-card .honest-badge{width:100%;max-width:100%;box-sizing:border-box}
+  .flipbook-page p{font-size:.9rem!important;line-height:1.55!important}
+  .flipbook-page strong{font-size:1.15rem!important}
+}
+@media(max-width:760px){
+  .shelf-card{flex:0 0 calc((100vw - 126px)/2)!important}
+  .flipbook-page p{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:4!important;overflow:hidden!important}
+}
+@media(max-width:760px){
+  .book-breadcrumb{white-space:normal!important;text-overflow:clip!important;line-height:1.5}
+  .shelf-card .book-author,.book-card .book-author{white-space:normal!important;text-overflow:clip!important}
+}
