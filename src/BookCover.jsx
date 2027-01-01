@@ -37,7 +37,8 @@ const COLLECTION_COLORS = {
   'fe-vida-sucesso': ['#713f12', '#b45309', '#facc15'],
 };
 
-export const backCoverSrc = (book) => `/contracapas/${String(book.id).padStart(2,'0')}-${book.slug}.jpg`;
+// ?v= força baixar a contracapa com páginas reais (imagem antiga fica em cache por dias)
+export const backCoverSrc = (book) => `/contracapas/${String(book.id).padStart(2,'0')}-${book.slug}.jpg?v=paginas-reais-20270101`;
 const colorsFor = (book) => COLLECTION_COLORS[book?.collection] || ['#12365d', '#1677c8', '#f59e0b'];
 
 function shorten(text = '', limit = 430) {
