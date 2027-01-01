@@ -547,7 +547,7 @@ function Funil() {
         <p className="section-sub">Busque pela sua dor, não só pelo título: a loja entende “vender mais”, “sair das dívidas” ou “ansiedade e fé” e ordena pelo que combina com você.</p>
         <div className="catalog-tools">
           <label className="sr-only" htmlFor="busca-catalogo">Buscar no catálogo</label>
-          <input id="busca-catalogo" className="search" type="search" placeholder="🔎 Descreva sua dor: vender mais, sair das dívidas, ansiedade..."
+          <input id="busca-catalogo" className="search" type="search" placeholder="🔎 Sua dor: vender, fé..."
                  value={busca} onChange={(e) => setBusca(e.target.value)} />
           <button type="button" className="btn btn-gold" onClick={async()=>{const dor=busca.trim();if(!dor){alert('Descreva sua dor na busca acima e toque de novo.');return}try{const r=await fetch('/api/recomendar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({dor,livros:catalogo.books})});const d=await r.json();if(d.livro_id){const b=catalogo.books.find(x=>x.id===d.livro_id);sessionStorage.setItem('ia-motivo',d.motivo||'');location.href='/livro/'+d.livro_id+'?ia=1'}else alert('A IA ainda está sendo ativada. Use a busca: os livros já estão ordenados pela sua dor.')}catch{alert('A IA ainda está sendo ativada. Use a busca: os livros já estão ordenados pela sua dor.')}}}>✨ Indicar meu livro ideal</button>
           <label className="sort-box">Ordenar

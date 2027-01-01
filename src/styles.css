@@ -4232,3 +4232,23 @@ section[id]{scroll-margin-top:178px!important}
 /* Seções alvo do menu sem altura estimada: o content-visibility
    fazia ofertas/quiz mudarem de lugar ao rolar até eles. */
 .section{content-visibility:visible!important;contain-intrinsic-size:none!important}
+
+/* ===== POLIMENTO FINAL 2027-01-01 =====
+   Bolinha sem encostar em card/botão da prateleira em nenhuma
+   posição da rolagem lateral: prateleira na mesma coluna segura
+   do resto da loja (margem simétrica, centro exato), com folga
+   maior que a bolinha (44px a 6px da borda). Títulos inteiros
+   nos cards, quebrando em linhas, preço/botões alinhados embaixo. */
+.shelf-card h3,.book-card h3,.catalog-card h3{display:block!important;
+  -webkit-line-clamp:unset!important;overflow:visible!important;
+  min-height:0!important;overflow-wrap:anywhere}
+.book-card{display:flex;flex-direction:column}
+.book-card-link{flex:1;display:flex;flex-direction:column}
+.book-card .book-info{flex:1}
+.book-card .book-price{margin-top:auto}
+.shelf-card .card-actions{margin-top:auto}
+@media(max-width:760px){
+  .shelf{width:calc(100vw - 124px)!important;max-width:calc(100vw - 124px)!important}
+  .shelf-row{grid-auto-columns:calc((100vw - 154px)/2)!important}
+  .shelf-card{flex:0 0 calc((100vw - 154px)/2)!important}
+}

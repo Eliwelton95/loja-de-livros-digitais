@@ -8,7 +8,7 @@ assert.match(css, /\.book-backcover-real\{width:min\(300px,100%\)!important/);
 assert.match(css, /\.book-backcover-real \.book3d-cover\{[^}]*object-fit:contain!important/);
 assert.match(css, /\.book-page \.gallery-main\{height:auto!important[^}]*overflow:visible!important/);
 // prateleira celular: 2 cards inteiros na coluna segura, bolinha fora
-assert.match(css, /\.shelf-card\{flex:0 0 calc\(\(100vw - 126px\)\/2\)!important\}/);
+assert.match(css, /\.shelf-card\{flex:0 0 calc\(\(100vw - 154px\)\/2\)!important\}/);
 // prévia sem sobreposição: rodapé estático abaixo do texto
 assert.match(css, /\.flipbook-page small\{position:static!important/);
 // página do livro sem botões Comprar repetidos
@@ -36,3 +36,9 @@ assert.match(app, /history\.replaceState\(null,'','\/\?cat='\+encodeURIComponent
 assert.match(css, /html\{scroll-padding-top:0!important\}/);
 assert.match(css, /\.section\{content-visibility:visible!important/);
 console.log('menu-categorias: ok');
+
+// Polimento final: bolinha longe da prateleira, placeholder curto, título inteiro
+assert.match(css, /\.shelf\{width:calc\(100vw - 124px\)!important/);
+assert.ok(app.includes('placeholder="🔎 Sua dor: vender, fé..."'), 'placeholder cabe no celular');
+assert.match(css, /\.shelf-card h3,\.book-card h3,\.catalog-card h3\{display:block!important;\s*-webkit-line-clamp:unset!important;overflow:visible!important/);
+console.log('polimento-final: ok');
