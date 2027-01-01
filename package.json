@@ -15,11 +15,11 @@
     "build": "vite build",
     "dev": "vite",
     "preview": "vite preview",
-    "test": "node src/discovery.test.mjs && node src/chatbot.test.mjs && node src/reminders.test.mjs && node cloudflare.test.mjs && node src/checkout.test.mjs && node api/asaas/asaas.test.mjs && node src/storefront.test.mjs && node src/pwa-cache.test.mjs && node src/internal-shell.test.mjs && node src/auditoria.test.mjs && node src/video-correcao.test.mjs && node src/paginas-reais.test.mjs && node src/version.test.mjs && node src/novo-visual-51.test.mjs && node src/melhorias-amazon.test.mjs",
+    "test": "node src/discovery.test.mjs && node src/chatbot.test.mjs && node src/reminders.test.mjs && node cloudflare.test.mjs && node src/checkout.test.mjs && node api/asaas/asaas.test.mjs && node src/storefront.test.mjs && node src/pwa-cache.test.mjs && node src/internal-shell.test.mjs && node src/auditoria.test.mjs && node src/video-correcao.test.mjs && node src/paginas-reais.test.mjs && node src/version.test.mjs && node src/novo-visual-51.test.mjs && node src/melhorias-amazon.test.mjs && node src/conversao.test.mjs",
     "cf:dev": "wrangler pages dev ./dist",
     "cf:deploy": "npm run build && wrangler pages deploy ./dist",
     "cf:cron:deploy": "wrangler deploy -c wrangler.cron.toml"
   },
   "type": "module",
-  "version": "2.3.0"
+  "version": "2.4.0"
 }

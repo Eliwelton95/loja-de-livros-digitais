@@ -187,6 +187,7 @@ export function Biblioteca() {
         <p className="book-meta">Vol. {b.id} · {b.pages} páginas</p>
         {prog(b.id) && <div className="quiz-progress"><div style={{ width: `${prog(b.id).percent || 0}%` }} /></div>}
         <a className="btn btn-gold" href={`/ler/${b.id}`}>{prog(b.id) ? `Continuar lendo (${prog(b.id).percent || 0}%)` : '📖 Ler agora'}</a>
+        <a className="btn btn-ghost btn-small avaliar-livro-link" href={`/livro/${b.id}#avaliar`}>⭐ Avaliar este livro</a>
       </div>
     </article>
   );

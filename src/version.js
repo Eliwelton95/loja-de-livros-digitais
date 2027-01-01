@@ -1,10 +1,21 @@
 // Fonte única da versão da LOJA DE LIVROS DIGITAIS.
 // package.json deve ter exatamente APP_VERSION (teste trava divergência).
-export const APP_VERSION = '2.3.0';
+export const APP_VERSION = '2.4.0';
 export const APP_VERSION_DATE = '2027-01-01';
 export const VERSION_SEEN_KEY = 'loja-versao-vista';
 
 export const CHANGELOG = [
+  {
+    version: '2.4.0', date: '2027-01-01', type: 'Recurso novo',
+    title: 'Loja feita para você decidir sem medo',
+    items: [
+      'Comece por aqui: escolha sua dor e vá direto ao livro certo, sem olhar os 51 de uma vez.',
+      'Barra de compra fixa no celular na página do livro, com preço e Pix sempre à mão.',
+      'Garantia, entrega, pagamento e suporte explicados em faixa de confiança e perguntas frequentes.',
+      'Meus favoritos com preço e compra a um toque, e carrinho salvo esperando sem pressa.',
+      'Convite para avaliar o livro lido, na página do livro e na sua biblioteca.',
+    ],
+  },
   {
     version: '2.3.0', date: '2027-01-01', type: 'Recurso novo',
     title: 'Página do livro ainda mais completa',

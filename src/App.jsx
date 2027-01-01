@@ -69,8 +69,9 @@ function AvaliacoesLivro({book}){
   useEffect(()=>{let vivo=true;(async()=>{try{const {supabaseRest}=await import('./lib.js');const res=await supabaseRest(`book_reviews?select=name,stars,comment,created_at&book_id=eq.${book.id}&approved=eq.true&order=created_at.desc&limit=20`);const data=res.ok?await res.json():[];if(vivo)setLista(Array.isArray(data)?data:[])}catch{if(vivo)setLista([])}})();return()=>{vivo=false}},[book.id]);
   const enviar=async(e)=>{e.preventDefault();try{const {insertRow}=await import('./lib.js');const r=await insertRow('book_reviews',{book_id:book.id,name:nome.trim(),stars:estrelas,comment:texto.trim(),approved:false});if(r!=='supabase')throw new Error(r);setMsg('✅ Obrigado! Sua avaliação foi enviada e aparece após aprovação.');setNome('');setTexto('')}catch{setMsg('Não foi possível enviar agora. Tente de novo em instantes.')}};
   const media=lista&&lista.length?(lista.reduce((s,r)=>s+r.stars,0)/lista.length):0;
-  return <section className="card reviews" aria-label="Avaliações de leitores">
+  return <section className="card reviews" id="avaliar" aria-label="Avaliações de leitores">
     <h2>Avaliações de leitores</h2>
+    <p className="section-sub">Já leu este livro? Sua avaliação de verdade ajuda o próximo leitor a escolher sem medo. Ela aparece aqui depois de aprovada, do jeito que você escreveu.</p>
     {lista===null?<p>Carregando avaliações…</p>:lista.length===0?<p>'Este livro ainda não tem avaliação de leitor publicada. Aqui não tem nota nem contagem inventada: quando um leitor de verdade avaliar e a avaliação for aprovada, ela aparece nesta seção.'</p>:<>
       <p className="reviews-media">{'★'.repeat(Math.round(media))}{'☆'.repeat(5-Math.round(media))} <strong>{media.toFixed(1)}</strong> · {lista.length} {lista.length===1?'avaliação':'avaliações'}</p>
       {lista.map((r,i)=><article key={i} className="review"><p>{'★'.repeat(r.stars)}{'☆'.repeat(5-r.stars)} <strong>{r.name}</strong></p>{r.comment&&<p>{r.comment}</p>}</article>)}
@@ -198,7 +199,9 @@ function StoreHeader({busca,setBusca,onCategoria,cartCount,onCart,settings,books
       {catalogo.collections.map(c=><button key={c.id} type="button" onClick={()=>goCollection(c.id)}><span>{c.icone} {c.nome}</span><em>{counts[c.id]} {counts[c.id]===1?'livro':'livros'}</em></button>)}
       <p className="menu-heading">Sua loja</p>
       <button type="button" onClick={()=>goSection('ofertas')}><span>🏷️ Ofertas</span><span aria-hidden="true">›</span></button>
+      <button type="button" onClick={()=>goSection('comece')}><span>🎯 Comece por aqui</span><span aria-hidden="true">›</span></button>
       <button type="button" onClick={()=>goSection('quiz')}><span>🧭 Quiz de leitura</span><span aria-hidden="true">›</span></button>
+      <a href="/favoritos"><span>❤️ Meus favoritos</span><span aria-hidden="true">›</span></a>
       <a href="/minha-biblioteca"><span>📖 Minha Biblioteca</span><span aria-hidden="true">›</span></a>
       <a href="/minha-biblioteca"><span>👤 Conta</span><span aria-hidden="true">›</span></a>
       <button type="button" onClick={openCart}><span>🛒 Carrinho</span><em>{cartCount} {cartCount===1?'item':'itens'}</em></button>
@@ -223,7 +226,8 @@ function CartDrawer({open,onClose,onCheckout}){
   {items.map(b=><div className="cart-item" key={b.id}><BookCover book={b} className="book3d-cart" /><div><strong>{b.title}</strong><span>Vol. {b.id} · {b.collection_name}</span><b>{fmtBRL(b.price)}</b></div><button onClick={()=>writeCart(ids.filter(x=>x!==b.id))}>Remover</button></div>)}
   <CartAdvice items={items} total={total} onClose={onClose} />
   <p className="checkout-total"><span>Subtotal ({items.length} {items.length===1?'livro':'livros'})</span><strong>{fmtBRL(total)}</strong></p>
-  <p className="fineprint">Dica: coleções e catálogo completo têm desconto maior na área de ofertas.</p>
+  <p className="checkout-total pix-total"><span>No Pix (5% off)</span><strong>{fmtBRL(precoPix(total))}</strong></p>
+  <p className="fineprint">Seu carrinho fica salvo neste aparelho. Dica: coleções e catálogo completo têm desconto maior na área de ofertas.</p>
   <button className="btn btn-gold btn-big" onClick={()=>onCheckout(items,total)}>Fechar pedido</button></>}
  </aside></div>
 }
@@ -310,6 +314,7 @@ export default function App() {
   else if (path === '/privacidade') page = <LegalPage tipo="privacidade" />;
   else if (path === '/termos') page = <LegalPage tipo="termos" />;
   else if (path === '/sobre-atualizacoes') page = <AboutUpdates />;
+  else if (path === '/favoritos') page = <FavoritosPage />;
   else {
     const ler = path.match(/^\/ler\/(\d+)\/?$/);
     const livro = path.match(/^\/livro\/(\d+)\/?$/);
@@ -434,6 +439,157 @@ function OfferCompare({offers,books,onBuy}){
   </div>;
 }
 
+// ---------------- Pacote de conversão 2.4.0 ----------------
+// Caminho único por dor, confiança verdadeira, FAQ e favoritos.
+// Nenhuma prova inventada: só fatos conferíveis da loja.
+const CAMINHOS = [
+  { dor: 'Quero vender mais', detalhe: 'Atrair cliente, anunciar e fechar venda com processo.', colecao: 'vendas', livro: 3 },
+  { dor: 'Quero organizar o dinheiro', detalhe: 'Saber o lucro de verdade e parar de misturar as contas.', colecao: 'gestao', livro: 12 },
+  { dor: 'Quero usar IA no negócio', detalhe: 'Automatizar atendimento e ganhar tempo sem complicação.', colecao: 'tecnologia', livro: 18 },
+  { dor: 'Quero crescer como pessoa', detalhe: 'Foco, produtividade e mentalidade para sair do lugar.', colecao: 'desenvolvimento', livro: 24 },
+  { dor: 'Quero fortalecer fé e família', detalhe: 'Vida com Deus, família abençoada e sucesso com propósito.', colecao: 'fe-vida-sucesso', livro: 32 },
+];
+function ComecePorAqui({ books, offerById, onColecao }) {
+  return (
+    <section className="section comece" id="comece" aria-label="Comece por aqui">
+      <p className="badge">🎯 Comece por aqui</p>
+      <h2>Qual é a sua dor hoje?</h2>
+      <p className="section-sub">Não precisa olhar os 51 livros. Toque no seu objetivo e comece pelo livro certo — com prévia gratuita antes de pagar.</p>
+      <div className="comece-grid">
+        {CAMINHOS.map((c) => {
+          const book = books.find((b) => b.id === c.livro) || catalogo.books.find((b) => b.id === c.livro);
+          const info = catalogo.collections.find((x) => x.id === c.colecao);
+          const oferta = offerById('colecao-' + c.colecao);
+          const qtd = catalogo.books.filter((b) => b.collection === c.colecao).length;
+          if (!book) return null;
+          return (
+            <article key={c.colecao} className="comece-card">
+              <a className="comece-livro" href={'/livro/' + book.id}>
+                <BookCover book={book} className="book3d-comece" alt={'Capa de ' + book.title} />
+                <span>
+                  <strong>{info?.icone} {c.dor}</strong>
+                  <small>{c.detalhe}</small>
+                  <em>Comece por: {book.title} · Vol. {book.id}</em>
+                  <b>{fmtBRL(book.price)} · {fmtBRL(precoPix(book.price))} no Pix</b>
+                </span>
+              </a>
+              <div className="comece-acoes">
+                <a className="btn btn-gold btn-small" href={'/livro/' + book.id}>Ver este livro</a>
+                {oferta && <button type="button" className="btn btn-ghost btn-small" onClick={() => onColecao(oferta)}>Coleção com {qtd} livros · {fmtBRL(oferta.price)}</button>}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+      <p className="fineprint">Prefere responder 3 perguntas? <a href="#quiz">Faça o quiz de leitura</a> e receba a recomendação.</p>
+    </section>
+  );
+}
+function FaixaConfianca() {
+  return (
+    <section className="faixa-confianca" aria-label="Compra protegida">
+      <article><span aria-hidden="true">🛡️</span><strong>Garantia de 7 dias</strong><small>Não gostou? Peça reembolso pelo WhatsApp da loja.</small></article>
+      <article><span aria-hidden="true">⚡</span><strong>Entrega digital</strong><small>Na Minha Biblioteca após a confirmação do pagamento.</small></article>
+      <article><span aria-hidden="true">🔒</span><strong>Pagamento via Asaas</strong><small>Pix com 5% off, cartão sem juros ou boleto.</small></article>
+      <article><span aria-hidden="true">📖</span><strong>Leitura na loja</strong><small>No celular ou computador, progresso salvo, sem baixar arquivo.</small></article>
+      <article><span aria-hidden="true">💬</span><strong>Suporte no WhatsApp</strong><small><a href={waLink('Olá! Vim pela LOJA DE LIVROS DIGITAIS e preciso de ajuda.')} target="_blank" rel="noreferrer">{waDisplay()}</a></small></article>
+    </section>
+  );
+}
+const PERGUNTAS = [
+  ['Como recebo meu livro depois de pagar?', 'O acesso é liberado na Minha Biblioteca, no e-mail que você informar na compra, logo após a confirmação do pagamento. Você entra com esse e-mail, recebe um link de acesso e lê dentro da loja. Boleto confirma em 1 a 2 dias úteis.'],
+  ['Preciso ter Kindle ou algum aplicativo pago?', 'Não. Você lê no nosso leitor, direto no navegador do celular ou do computador, com fonte ajustável, tema claro ou escuro e progresso salvo.'],
+  ['Posso ler no celular?', 'Pode. A loja foi feita primeiro para o celular: capa, prévia, compra e leitura funcionam na tela do seu aparelho, e você pode instalar a loja como aplicativo.'],
+  ['O livro é um PDF que baixa?', 'Não. A leitura acontece dentro da loja, na sua Minha Biblioteca. Assim seu acesso fica protegido, sempre atualizado e você continua de onde parou em qualquer aparelho.'],
+  ['E se eu não gostar do livro?', 'Você tem 7 dias de garantia para pedir reembolso pelo WhatsApp da loja. Antes de pagar, aproveite a prévia gratuita com trechos reais de cada livro.'],
+  ['Quais são as formas de pagamento?', 'Pix com 5% de desconto, cartão de crédito sem juros (livro avulso em até 5x; coleção e catálogo em até 12x) ou boleto, tudo pelo Asaas no checkout da loja.'],
+  ['Comprei e o livro não apareceu. E agora?', 'Confira se você entrou na Minha Biblioteca com o mesmo e-mail da compra e olhe a caixa de spam do link de acesso. Se ainda não aparecer, chame no WhatsApp da loja que a gente resolve com você.'],
+];
+function PerguntasFrequentes() {
+  return (
+    <section className="section faq" id="perguntas" aria-label="Perguntas frequentes">
+      <p className="badge">❓ Sem letra miúda</p>
+      <h2>Perguntas de quem está pensando em comprar</h2>
+      <div className="faq-lista">
+        {PERGUNTAS.map(([pergunta, resposta]) => (
+          <details key={pergunta} className="faq-item">
+            <summary>{pergunta}</summary>
+            <p>{resposta}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  );
+}
+function CarrinhoEsperando({ onOpen }) {
+  const ids = useCart();
+  const [fechado, setFechado] = useState(() => { try { return sessionStorage.getItem('carrinho-esperando-fechado') === '1'; } catch { return false; } });
+  const items = ids.map((id) => catalogo.books.find((b) => b.id === id)).filter(Boolean);
+  if (!items.length || fechado) return null;
+  const total = items.reduce((a, b) => a + Number(b.price), 0);
+  return (
+    <div className="carrinho-esperando" role="status">
+      <p>🛒 <strong>Seu carrinho está esperando:</strong> {items.length} {items.length === 1 ? 'livro' : 'livros'} · {fmtBRL(total)} ou {fmtBRL(precoPix(total))} no Pix. Ele fica salvo neste aparelho, sem pressa.</p>
+      <button type="button" className="btn btn-gold btn-small" onClick={onOpen}>Ver carrinho</button>
+      <button type="button" className="carrinho-esperando-fechar" aria-label="Fechar aviso do carrinho" onClick={() => { try { sessionStorage.setItem('carrinho-esperando-fechado', '1'); } catch {} setFechado(true); }}>✕</button>
+    </div>
+  );
+}
+function FavoritosPage() {
+  const favIds = useFavs();
+  const cartIds = useCart();
+  const [cartOpen, setCartOpen] = useState(false);
+  const [aviso, setAviso] = useState('');
+  const livros = favIds.map((id) => catalogo.books.find((b) => b.id === id)).filter(Boolean);
+  const mostrarAviso = (t) => { setAviso(t); setTimeout(() => setAviso(''), 6000); };
+  useEffect(() => { document.title = 'Meus favoritos — LOJA DE LIVROS DIGITAIS'; }, []);
+  return (
+    <div className="page">
+      <StoreHeader books={catalogo.books} cartCount={cartIds.length} onCart={() => setCartOpen(true)} />
+      <section className="section favoritos-page">
+        <p className="badge">❤️ Meus favoritos</p>
+        <h2>Livros que você guardou neste aparelho</h2>
+        <p className="section-sub">Favorito é caminho de volta: preço, Pix e compra a um toque, quando você decidir. Fica salvo só neste aparelho.</p>
+        {livros.length === 0 ? (
+          <div className="empty-state">
+            <span className="empty-icon" aria-hidden="true">🤍</span>
+            <h3>Nenhum favorito ainda</h3>
+            <p>Abra um livro e toque no coração para guardar aqui.</p>
+            <a className="btn btn-gold" href="/#comece">Começar pelo meu objetivo</a>
+          </div>
+        ) : (
+          <div className="grid grid-books">
+            {livros.map((b) => (
+              <article key={b.id} className="card book-card">
+                <a className="book-card-link" href={'/livro/' + b.id}>
+                  <BookCover book={b} className="book3d-card" alt={'Capa do livro ' + b.title} />
+                  <div className="book-info">
+                    <span className="book-collection">{b.collection_name}</span>
+                    <h3>{b.title}</h3>
+                    <p className="book-meta">Vol. {b.id} · {b.pages} páginas · Leitura digital</p>
+                    <p className="book-price">{fmtBRL(b.price)}<span className="pix-line">{fmtBRL(precoPix(b.price))} no Pix</span></p>
+                  </div>
+                </a>
+                <div className="favorito-acoes">
+                  <a className="btn btn-gold btn-small" href={'/checkout?plan=avulso&book=' + b.id}>Comprar agora</a>
+                  <button type="button" className="btn btn-ghost btn-small" onClick={() => { addToCart(b.id); mostrarAviso('🛒 ' + b.title + ' entrou no carrinho'); }}>＋ Carrinho</button>
+                  <button type="button" className="btn btn-ghost btn-small" onClick={() => { writeFavs(favIds.filter((id) => id !== b.id)); mostrarAviso('Removido dos favoritos'); }}>Remover</button>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+        <p style={{ textAlign: 'center', marginTop: 26 }}><a className="btn btn-ghost" href="/">← Voltar para a loja</a></p>
+      </section>
+      <footer className="footer">
+        <p className="fineprint"><a href="/privacidade">Política de Privacidade</a> · <a href="/termos">Termos de Uso</a> · <a href="/sobre-atualizacoes">Sobre e atualizações</a> · {versionLabel()}</p>
+      </footer>
+      {aviso && <div className="toast" role="status" aria-live="polite">{aviso}</div>}
+      {cartOpen && <CartDrawer open onClose={() => setCartOpen(false)} onCheckout={(items) => { setCartOpen(false); if (items.length === 1) window.location.href = '/checkout?plan=avulso&book=' + items[0].id; else window.location.href = '/checkout?plan=carrinho&books=' + items.map((b) => b.id).join(','); }} />}
+    </div>
+  );
+}
+
 function Funil() {
   const [books, setBooks] = useState(catalogo.books);
   const [offers, setOffers] = useState(catalogo.offers);
@@ -513,8 +669,8 @@ function Funil() {
         <div className="hero-glow" aria-hidden="true" />
         <div className="hero-copy">
           <p className="badge">📚 Biblioteca completa para negócio, fé e vida</p>
-          <h1>Pare de trabalhar muito e <span className="gold">lucrar pouco.</span></h1>
-          <p className="hero-sub">{settings?.hero_texto || 'Livros práticos para vender mais, organizar o dinheiro, fortalecer a fé, cuidar da família e crescer com propósito. Linguagem simples e um passo para aplicar hoje.'}</p>
+          <h1>Um livro prático para a sua dor de hoje, <span className="gold">sem enrolação.</span></h1>
+          <p className="hero-sub">{settings?.hero_texto || '51 livros e 2.401 páginas em português simples para vender mais, organizar o dinheiro, usar IA, crescer e fortalecer fé e família. Prévia gratuita, garantia de 7 dias e leitura no celular.'}</p>
           <ul className="hero-points" aria-label="Assuntos da biblioteca">
             <li>💰 Vendas e lucro</li>
             <li>📱 Marketing digital</li>
@@ -529,11 +685,10 @@ function Funil() {
             <em>cerca de {fmtBRL(bundle.price / 51)} por livro</em>
           </div>
           <div className="hero-ctas">
-            <button className="btn btn-gold btn-big" onClick={() => abrirPedido(bundle)}>
-              Quero acesso completo — {fmtBRL(bundle.price)}
-            </button>
-            <button className="btn btn-ghost btn-big" onClick={() => irPara(quizRef)}>Qual livro é para mim? →</button>
+            <a className="btn btn-gold btn-big" href="#comece">🎯 Começar pelo meu objetivo</a>
+            <button className="btn btn-ghost btn-big" onClick={() => abrirPedido(bundle)}>Quero os 51 livros — {fmtBRL(bundle.price)}</button>
           </div>
+          <p className="hero-prova">51 livros · 2.401 páginas · prévia gratuita em todos · garantia de 7 dias · Pix com 5% off</p>
           <p className="hero-trust">Pix com 5% off, cartão em até 12x sem juros ou boleto, via Asaas · entrega digital após a confirmação · prévia gratuita · leitura protegida, sem baixar PDF.</p>
         </div>
         <div className="hero-visual">
@@ -548,6 +703,9 @@ function Funil() {
           <p className="hero-visual-caption">Toque numa capa para conhecer o livro<span className="caption-extra"> · prévia gratuita antes de comprar</span></p>
         </div>
       </section>
+<CarrinhoEsperando onOpen={()=>setCartOpen(true)} />
+<ComecePorAqui books={books} offerById={offerById} onColecao={(oferta)=>abrirPedido(oferta)} />
+<FaixaConfianca />
 <Shelf titulo={recomendados.titulo} sub={recomendados.sub} books={recomendados.books} compareIds={compareIds} onCompare={(b)=>toggleCompare(b,mostrarAviso)} onBuy={(b)=>abrirPedido({...avulso,price:Number(b.price)},b)} onCartAdd={(b)=>{addToCart(b.id);mostrarAviso('🛒 '+b.title+' entrou no carrinho')}} />
 {catalogo.collections.map(c=><Shelf key={c.id} titulo={c.nome} sub={c.desc} books={livrosDaColecao(c.id)} compareIds={compareIds} onCompare={(b)=>toggleCompare(b,mostrarAviso)} onBuy={(b)=>abrirPedido({...avulso,price:Number(b.price)},b)} onCartAdd={(b)=>{addToCart(b.id);mostrarAviso('🛒 '+b.title+' entrou no carrinho')}} />)}
       {/* ---------- CATÁLOGO ---------- */}
@@ -643,6 +801,7 @@ function Funil() {
       </section>
       <TrustSection books={books} /><SocialProof />
 
+      <PerguntasFrequentes />
       {/* ---------- QUIZ ---------- */}
       <section className="section" id="quiz" ref={quizRef}>
         <Quiz books={books} offerById={offerById} colecaoInfo={colecaoInfo}
@@ -702,6 +861,8 @@ function BookPage({ bookId }) {
   const favIds = useFavs();
   const [zoom, setZoom] = useState(null);
   const [zoomAmpliado, setZoomAmpliado] = useState(false);
+  const [barraFixa, setBarraFixa] = useState(false);
+  const compraRef = useRef(null);
   const toqueX = useRef(null);
   useEffect(() => {
     (async () => {
@@ -730,6 +891,27 @@ function BookPage({ bookId }) {
   const relacionados = catalogo.books.filter((b) => b.collection === book.collection && b.id !== bookId).slice(0, 8);
   const mostrarAviso = (t) => { setAviso(t); setTimeout(() => setAviso(''), 6000); };
   const comprar = () => { track('offer_click', { offer_id: escolhido.id, book_id: book.id, collection: book.collection, source: 'pagina-livro' }); window.location.href = escolhido.checkout; };
+  useEffect(() => {
+    const aoRolar = () => {
+      const caixa = compraRef.current;
+      const caixaVisivel = caixa ? caixa.getBoundingClientRect().bottom > 0 && caixa.getBoundingClientRect().top < window.innerHeight : false;
+      setBarraFixa(window.scrollY > 620 && !caixaVisivel);
+    };
+    aoRolar();
+    window.addEventListener('scroll', aoRolar, { passive: true });
+    window.addEventListener('resize', aoRolar);
+    return () => { window.removeEventListener('scroll', aoRolar); window.removeEventListener('resize', aoRolar); };
+  }, []);
+  useEffect(() => {
+    document.body.classList.toggle('com-barra-compra', barraFixa);
+    return () => document.body.classList.remove('com-barra-compra');
+  }, [barraFixa]);
+  useEffect(() => {
+    if (window.location.hash === '#avaliar') {
+      const t = setTimeout(() => document.getElementById('avaliar')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 450);
+      return () => clearTimeout(t);
+    }
+  }, []);
   const atalhoFeito = useRef(false);
   useEffect(() => {
     if (atalhoFeito.current || !acessoConferido) return;
@@ -747,6 +929,7 @@ function BookPage({ bookId }) {
   return (
     <div className="page book-page amostra-page"><SocialProof />
       <StoreHeader books={catalogo.books} cartCount={cartIds.length} onCart={() => setCartOpen(true)} />
+      <CarrinhoEsperando onOpen={() => setCartOpen(true)} />
       <p className="book-breadcrumb"><a href="/">Loja</a> › <a href={'/?cat=' + book.collection + '#catalogo'}>{book.collection_name}</a> › {book.title}</p>
 
       <section className="amostra-hero">
@@ -807,7 +990,7 @@ function BookPage({ bookId }) {
           </ul>
         </div>
 
-        <aside className="amostra-compra" aria-label="Caixa de compra">
+        <aside className="amostra-compra" ref={compraRef} aria-label="Caixa de compra">
           <span className="amostra-compra-rotulo">{escolhido.rotulo}</span>
           {dePor(escolhido) && <span className="compra-de">De <s>{fmtBRL(dePor(escolhido))}</s> <em className="selo-oferta">-{economia(escolhido).toFixed(1).replace('.', ',')}%</em><small>comprando os {escolhido.qtd} livros avulsos</small></span>}
           <strong className="amostra-preco">{dePor(escolhido) ? 'Por ' : ''}{fmtBRL(escolhido.preco)}</strong>
@@ -861,6 +1044,7 @@ function BookPage({ bookId }) {
       </section>
 
       <AvaliacoesLivro book={book} />
+      <PerguntasFrequentes />
       <section className="card juntos" aria-label="Leve junto e economize">
         <h2>Leve junto e economize de verdade</h2>
         <p className="section-sub">Sem estatística inventada: é só a conta. Comprando avulso sai mais caro; levando o conjunto, cada livro sai por menos.</p>
@@ -882,6 +1066,10 @@ function BookPage({ bookId }) {
         <div>
           <h2>Sobre o autor</h2>
           <p><strong>{catalogo.autor}</strong> é o autor dos 51 livros da LOJA DE LIVROS DIGITAIS, organizados em 5 coleções: Vendas e Marketing Digital, Gestão e Finanças, Tecnologia e Inteligência Artificial, Desenvolvimento e Crescimento e Fé, Vida e Sucesso. Os livros são práticos, em português simples, para aplicar na vida e no negócio.</p>
+          <div className="autor-video-slot" aria-label="Vídeo do autor em breve">
+            <span aria-hidden="true">🎬</span>
+            <p><strong>Uma palavra do autor, em vídeo, está a caminho.</strong><br />Enquanto isso, conheça os livros pela prévia gratuita e tire qualquer dúvida no WhatsApp da loja.</p>
+          </div>
           <p className="autor-links"><a href={'/?cat=' + book.collection + '#catalogo'}>Ver a coleção {book.collection_name}</a> · <a href="/#catalogo">Ver todos os 51 livros</a></p>
         </div>
       </section>
@@ -930,6 +1118,14 @@ function BookPage({ bookId }) {
         <p><strong>Loja especialista em livros</strong> · Autor: {catalogo.autor}</p>
         <p className="fineprint"><a href="/privacidade">Política de Privacidade</a> · <a href="/termos">Termos de Uso</a> · <a href="/sobre-atualizacoes">Sobre e atualizações</a> · {versionLabel()}</p>
       </footer>
+      {barraFixa && (
+        <div className="barra-compra-fixa" role="region" aria-label="Comprar este livro">
+          <span className="barra-compra-preco"><strong>{fmtBRL(escolhido.preco)}</strong><small>{fmtBRL(precoPix(escolhido.preco))} no Pix · {escolhido.rotulo}</small></span>
+          {liberado && formato === 0
+            ? <a className="btn btn-gold" href={'/ler/' + book.id}>📖 Ler agora</a>
+            : <button type="button" className="btn btn-gold" onClick={comprar}>⚡ Comprar agora</button>}
+        </div>
+      )}
       {zoom !== null && (
         <div className="zoom-fundo" role="dialog" aria-modal="true" aria-label={zoom === 0 ? 'Capa ampliada' : 'Contracapa ampliada'} onClick={() => setZoom(null)}>
           <div className="zoom-caixa" onClick={(e) => e.stopPropagation()}>
