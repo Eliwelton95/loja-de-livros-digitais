@@ -4258,3 +4258,20 @@ section[id]{scroll-margin-top:178px!important}
 .book-card .book-info .btn{white-space:normal!important;height:auto!important;
   min-height:44px;line-height:1.25;padding:10px 8px!important;box-sizing:border-box}
 .book-card .honest-badge{white-space:normal;text-align:center}
+
+/* ===== CONTROLE DE VERSÃO 2.1.0 ===== */
+.version-notice-backdrop{position:fixed;inset:0;z-index:1400;background:rgba(6,24,54,.55);
+  display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}
+.version-notice{background:var(--card,#fff);color:var(--ink,#10233f);border-radius:20px;
+  max-width:440px;width:100%;padding:26px 24px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35);
+  max-height:calc(100vh - 36px);overflow:auto;box-sizing:border-box}
+.version-notice h2{margin:10px 0 8px}
+.version-notice ul{text-align:left;margin:12px auto 18px;padding-left:22px;line-height:1.55}
+.version-notice .btn{width:100%}
+.about-section{max-width:760px;margin-inline:auto;text-align:center}
+.about-section>p{text-align:center}
+.changelog-list{display:grid;gap:16px;margin-top:24px;text-align:left}
+.changelog-entry{background:var(--card,#fff);border:1px solid rgba(16,35,63,.12);
+  border-radius:16px;padding:18px 20px}
+.changelog-entry h3{margin:0 0 4px}
+.changelog-entry ul{margin:10px 0 0;padding-left:22px;line-height:1.55}

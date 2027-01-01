@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { versionLabel } from './version.js';
 
 // Shell interno único da LOJA DE LIVROS DIGITAIS: menu lateral fixo no
 // desktop e gaveta (drawer) no celular. Usado na Minha Biblioteca do
@@ -49,6 +50,7 @@ export function InternalShell({
         </nav>
         <div className="internal-sidebar-foot">
           {email && <p className="internal-user" title={email}>👤 <span>{email}</span></p>}
+          <a className="internal-foot-link" href="/sobre-atualizacoes">ℹ️ Sobre e atualizações · {versionLabel()}</a>
           <a className="internal-foot-link" href="/">← Voltar para a loja</a>
           {onSignOut && <button type="button" className="internal-foot-link internal-signout" onClick={onSignOut}>Sair</button>}
         </div>

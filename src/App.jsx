@@ -8,6 +8,8 @@ const Checkout = lazy(() => import('./Checkout.jsx'));
 import { BookBackCover, BookBackThumb, BookCover, BookShowcase3D } from './BookCover.jsx';
 import { InstallBanner } from './pwa.jsx';
 import { Chatbot } from './Chatbot.jsx';
+import { versionLabel } from './version.js';
+import { AboutUpdates, VersionNotice } from './version.jsx';
 import { fmtBRL, uuid, insertRow, track, fetchCatalogFromSupabase, supabaseConfigured, getCustomerSession, fetchMyEmail, fetchMyEntitlements, entitledBookIds, mergeBooks, mergeOffers, precoPix, getCachedStoreSettings, fetchStoreSettings, parseAuthCallback, authCallbackIntent } from './lib.js';
 import { searchBooks, suggestBooks, recommendBooks, readingEstimate, rememberViewed, readViewed, rememberSearch, readRecentSearches, readCompare, writeCompare } from './discovery.js';
 
@@ -199,6 +201,7 @@ function StoreHeader({busca,setBusca,onCategoria,cartCount,onCart,settings,books
       <button type="button" onClick={installApp}><span>📲 Instalar aplicativo</span><span aria-hidden="true">›</span></button>
       {installHint&&<p className="menu-install-hint" role="status">{installHint}</p>}
       <a href={waLink('Olá! Vim pela LOJA DE LIVROS DIGITAIS e quero saber mais sobre os livros.')} target="_blank" rel="noreferrer"><span>💬 WhatsApp</span><span aria-hidden="true">›</span></a>
+      <a href="/sobre-atualizacoes"><span>ℹ️ Sobre e atualizações</span><em>{versionLabel()}</em></a>
       <div className="menu-share"><ShareStore /></div>
     </nav>
     <p className="menu-admin"><a href="/admin">Área do autor</a></p>
@@ -302,6 +305,7 @@ export default function App() {
   else if (path === '/pagamento-concluido') page = <PagamentoConcluido />;
   else if (path === '/privacidade') page = <LegalPage tipo="privacidade" />;
   else if (path === '/termos') page = <LegalPage tipo="termos" />;
+  else if (path === '/sobre-atualizacoes') page = <AboutUpdates />;
   else {
     const ler = path.match(/^\/ler\/(\d+)\/?$/);
     const livro = path.match(/^\/livro\/(\d+)\/?$/);
@@ -312,7 +316,8 @@ export default function App() {
   const showInstall = !interno && !path.startsWith('/ler/');
   const chatBook = path.match(/^\/livro\/(\d+)\/?$/);
   const showChat = showInstall && !path.startsWith('/ler/');
-  return <>{page}{showInstall && <InstallBanner />}{showChat && <Chatbot bookId={chatBook ? Number(chatBook[1]) : null} autoOpen={path === '/' || Boolean(chatBook)} />}</>;
+  const showVersionNotice = path !== '/checkout' && !path.startsWith('/ler/');
+  return <>{page}{showVersionNotice && <VersionNotice />}{showInstall && <InstallBanner />}{showChat && <Chatbot bookId={chatBook ? Number(chatBook[1]) : null} autoOpen={path === '/' || Boolean(chatBook)} />}</>;
 }
 
 
@@ -651,7 +656,7 @@ function Funil() {
         <img draggable={false} {...LOGO_SIZE} loading="lazy" decoding="async" className="footer-logo" src="/logo-appfacil-livros-clara.png" alt="LOJA DE LIVROS DIGITAIS" /><p><strong>Loja especialista em livros</strong> · Série LOJA DE LIVROS DIGITAIS — Negócios Digitais na Prática</p>
         <p>Autor: {catalogo.autor} · WhatsApp comercial: {waDisplay()}</p>
         <p className="fineprint">Livros digitais com leitura na Minha Biblioteca. Pagamento no checkout da loja (Pix com 5% off, cartão em até 12x sem juros ou boleto, via Asaas). <a href="/admin">Área do autor</a></p>
-        <p className="fineprint"><a href="/privacidade">Política de Privacidade</a> · <a href="/termos">Termos de Uso</a></p><p className="fineprint copyright-note">© LOJA DE LIVROS DIGITAIS · Capas, logomarca e conteúdo protegidos por direitos autorais. Reprodução ou uso sem autorização é proibido.</p>
+        <p className="fineprint"><a href="/privacidade">Política de Privacidade</a> · <a href="/termos">Termos de Uso</a> · <a href="/sobre-atualizacoes">Sobre e atualizações</a> · {versionLabel()}</p><p className="fineprint copyright-note">© LOJA DE LIVROS DIGITAIS · Capas, logomarca e conteúdo protegidos por direitos autorais. Reprodução ou uso sem autorização é proibido.</p>
       </footer>
 
       {aviso && <div className="toast" role="status" aria-live="polite">{aviso}</div>}
@@ -911,7 +916,7 @@ function BookPage({ bookId }) {
         <img draggable={false} {...LOGO_SIZE} loading="lazy" decoding="async" className="footer-logo" src="/logo-appfacil-livros-clara.png" alt="LOJA DE LIVROS DIGITAIS" />
         <p><strong>Loja especialista em livros</strong> · Série LOJA DE LIVROS DIGITAIS — Negócios Digitais na Prática · Autor: {catalogo.autor}</p>
         <p className="fineprint">Pagamento no checkout da loja (Pix com 5% off, cartão em até 12x sem juros ou boleto, via Asaas) e leitura na Minha Biblioteca.</p>
-        <p className="fineprint"><a href="/privacidade">Política de Privacidade</a> · <a href="/termos">Termos de Uso</a></p><p className="fineprint copyright-note">© LOJA DE LIVROS DIGITAIS · Capas, logomarca e conteúdo protegidos por direitos autorais. Reprodução ou uso sem autorização é proibido.</p>
+        <p className="fineprint"><a href="/privacidade">Política de Privacidade</a> · <a href="/termos">Termos de Uso</a> · <a href="/sobre-atualizacoes">Sobre e atualizações</a> · {versionLabel()}</p><p className="fineprint copyright-note">© LOJA DE LIVROS DIGITAIS · Capas, logomarca e conteúdo protegidos por direitos autorais. Reprodução ou uso sem autorização é proibido.</p>
       </footer>
       {aviso && <div className="toast" role="status" aria-live="polite">{aviso}</div>}
       {cartOpen&&<CartDrawer open onClose={()=>setCartOpen(false)} onCheckout={(items,total)=>{setCartOpen(false); if(items.length===1)window.location.href='/checkout?plan=avulso&book='+items[0].id; else window.location.href='/checkout?plan=carrinho&books='+items.map((b)=>b.id).join(',');}} />}

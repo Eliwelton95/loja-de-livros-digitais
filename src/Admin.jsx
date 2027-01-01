@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { versionLabel } from './version.js';
 import catalogo from './catalogo.json';
 import { BookCover } from './BookCover.jsx';
 import {
@@ -537,7 +538,7 @@ export default function Admin() {
             (VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY), então o painel fica fechado
             por segurança — ele não abre sem login. Configure as variáveis no
             Cloudflare/Vercel, publique de novo e volte aqui.</p>
-          <p className="fineprint"><a href="/">← Voltar à loja</a></p>
+          <p className="fineprint">{versionLabel()} · <a href="/sobre-atualizacoes">Sobre e atualizações</a> · <a href="/">← Voltar à loja</a></p>
         </div>
       </div>
     );
@@ -589,7 +590,7 @@ export default function Admin() {
                 : 'Ainda não criou? Toque em “Criar conta” acima — é uma única vez.'}
             </p>
           </form>
-          <p className="fineprint"><a href="/">← Voltar à loja</a></p>
+          <p className="fineprint">{versionLabel()} · <a href="/sobre-atualizacoes">Sobre e atualizações</a> · <a href="/">← Voltar à loja</a></p>
         </div>
       </div>
     );

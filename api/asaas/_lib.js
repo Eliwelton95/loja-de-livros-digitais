@@ -1,3 +1,4 @@
+import { APP_VERSION } from '../../src/version.js';
 // Checkout próprio via Asaas — servidor. Chave nunca vai ao navegador.
 // A loja vende compra única (livro/coleção/catálogo/carrinho), não
 // assinatura mensal: por isso a cobrança é POST /payments (não
@@ -111,7 +112,7 @@ export async function createCheckout(body, deps = {}) {
     id: orderId, customer_name: name, email, whatsapp: phone || null,
     offer_id: offer.id, book_id: offer.book_id, book_ids: offer.book_ids || null,
     amount: offer.price_cents / 100, status: 'aguardando_pagamento',
-    notes: `Asaas · ${method}${installments > 1 ? ` · ${installments}x sem juros` : ''} · ${offer.description}`,
+    notes: `Asaas · ${method}${installments > 1 ? ` · ${installments}x sem juros` : ''} · ${offer.description} · loja v${APP_VERSION}`,
     provider: 'asaas', provider_customer_id: customer.id, cpf_cnpj: cpfCnpj,
   });
   // Sem pedido gravado não há liberação automática.
@@ -121,7 +122,7 @@ export async function createCheckout(body, deps = {}) {
       id: orderId, customer_name: name, email, whatsapp: phone || null,
       offer_id: offer.id, book_id: offer.book_id, book_ids: offer.book_ids || null,
       amount: offer.price_cents / 100, status: 'aguardando_pagamento',
-      notes: `Asaas · ${method}${installments > 1 ? ` · ${installments}x sem juros` : ''} · ${offer.description}`,
+      notes: `Asaas · ${method}${installments > 1 ? ` · ${installments}x sem juros` : ''} · ${offer.description} · loja v${APP_VERSION}`,
     });
     if (!retry) return { status: 503, error: 'Não foi possível registrar seu pedido agora. Tente de novo ou chame no WhatsApp.' };
   }

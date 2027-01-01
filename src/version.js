@@ -1,0 +1,66 @@
+// Fonte única da versão da LOJA DE LIVROS DIGITAIS.
+// package.json deve ter exatamente APP_VERSION (teste trava divergência).
+export const APP_VERSION = '2.1.0';
+export const APP_VERSION_DATE = '2027-01-01';
+export const VERSION_SEEN_KEY = 'loja-versao-vista';
+
+export const CHANGELOG = [
+  {
+    version: '2.1.0', date: '2027-01-01', type: 'Recurso novo',
+    title: 'Controle de versão completo',
+    items: [
+      'Número da versão visível no rodapé, no menu, na Minha Biblioteca e no painel do autor.',
+      'Página Sobre e atualizações com o histórico do que mudou em cada versão.',
+      'Aviso uma única vez quando a loja é atualizada neste aparelho, com botão Entendi.',
+      'Cada pedido novo registra a versão da loja usada na compra.',
+      'Informações dos 51 livros conferidas e republicadas com páginas reais.',
+    ],
+  },
+  {
+    version: 'Antes do controle', date: '2027-01-01', type: 'Correção',
+    title: 'Correções do vídeo e do menu lateral',
+    items: [
+      'Prateleira, contracapa e prévia sem corte no celular.',
+      'Página do livro organizada, sem blocos repetidos.',
+      'Menu lateral caindo exatamente na categoria escolhida.',
+    ],
+  },
+  {
+    version: 'Antes do controle', date: '2026-12-29', type: 'Mudança grande',
+    title: 'Loja no domínio definitivo, biblioteca e painel novos',
+    items: [
+      'Loja publicada em livros-digitais.setacorp.com.br.',
+      'Minha Biblioteca e painel do autor com menu lateral organizado.',
+      'Pagamento por Pix com 5% off, cartão em até 12x sem juros ou boleto.',
+      'Preço e desconto no Pix no mesmo padrão em todas as coleções.',
+      'Logo e conteúdo centralizados, capas na primeira tela e bolinha do chat sem cobrir botões.',
+    ],
+  },
+  {
+    version: 'Antes do controle', date: '2026-12-27', type: 'Correção',
+    title: 'Capas, coleções e botões no celular',
+    items: ['Capas inteiras, coleções organizadas e botões sem corte.'],
+  },
+  {
+    version: 'Antes do controle', date: '2026-12-24', type: 'Recurso novo',
+    title: 'Loja instalável e compartilhamento',
+    items: ['Aplicativo instalável no celular e no computador.', 'Compartilhar a loja, cada livro e cada coleção.'],
+  },
+];
+
+export function compareVersions(a, b) {
+  const pa = String(a || '').split('.').map((n) => Number.parseInt(n, 10) || 0);
+  const pb = String(b || '').split('.').map((n) => Number.parseInt(n, 10) || 0);
+  for (let i = 0; i < 3; i += 1) {
+    if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) > (pb[i] || 0) ? 1 : -1;
+  }
+  return 0;
+}
+
+export function shouldShowUpdateNotice(lastSeen, current = APP_VERSION) {
+  if (!lastSeen) return false; // primeira visita: não fingir atualização
+  return compareVersions(current, lastSeen) > 0;
+}
+
+export const currentChangelog = () => CHANGELOG.find((e) => e.version === APP_VERSION);
+export const versionLabel = () => `Versão ${APP_VERSION}`;
