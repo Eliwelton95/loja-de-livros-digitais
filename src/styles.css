@@ -4330,3 +4330,8 @@ section[id]{scroll-margin-top:178px!important}
  .amostra-aprende{order:8;width:100%}
  .amostra-compra{order:9;width:100%}
 }
+/* Amostra: bolinha do chat nunca cobre Compartilhar/WhatsApp no celular */
+@media(max-width:760px){
+ .amostra-acoes{width:calc(100% - 72px);margin-inline:auto}
+ .amostra-formato-detalhe{overflow-wrap:break-word}
+}

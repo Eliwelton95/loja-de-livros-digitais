@@ -60,14 +60,14 @@ function SocialProof(){
   const tempo=horas<24?`há ${horas} ${horas===1?'hora':'horas'}`:`há ${Math.round(horas/24)} ${Math.round(horas/24)===1?'dia':'dias'}`;
   return <div className="social-proof" role="status"><span className="social-proof-icon" aria-hidden="true">🛍️</span><p><strong>{c.nome}</strong> comprou <strong>{c.item}</strong><small>Compra confirmada · {tempo}</small></p><button type="button" aria-label="Fechar aviso" onClick={()=>setVisivel(false)}>✕</button></div>;
 }
-function AvaliacoesLivro({book}){
+function AvaliacoesLivro({book,amostra=false}){
   const [lista,setLista]=useState(null); const [nome,setNome]=useState(''); const [estrelas,setEstrelas]=useState(5); const [texto,setTexto]=useState(''); const [msg,setMsg]=useState('');
   useEffect(()=>{let vivo=true;(async()=>{try{const {supabaseRest}=await import('./lib.js');const res=await supabaseRest(`book_reviews?select=name,stars,comment,created_at&book_id=eq.${book.id}&approved=eq.true&order=created_at.desc&limit=20`);const data=res.ok?await res.json():[];if(vivo)setLista(Array.isArray(data)?data:[])}catch{if(vivo)setLista([])}})();return()=>{vivo=false}},[book.id]);
   const enviar=async(e)=>{e.preventDefault();try{const {insertRow}=await import('./lib.js');const r=await insertRow('book_reviews',{book_id:book.id,name:nome.trim(),stars:estrelas,comment:texto.trim(),approved:false});if(r!=='supabase')throw new Error(r);setMsg('✅ Obrigado! Sua avaliação foi enviada e aparece após aprovação.');setNome('');setTexto('')}catch{setMsg('Não foi possível enviar agora. Tente de novo em instantes.')}};
   const media=lista&&lista.length?(lista.reduce((s,r)=>s+r.stars,0)/lista.length):0;
   return <section className="card reviews" aria-label="Avaliações de leitores">
-    <h2>⭐ Avaliações de leitores</h2>
-    {lista===null?<p>Carregando avaliações…</p>:lista.length===0?<p>Ainda sem avaliações aprovadas para este livro. Seja o primeiro leitor a avaliar — avaliação de verdade, de quem leu.</p>:<>
+    <h2>{amostra?'Avaliações de leitores':'⭐ Avaliações de leitores'}</h2>
+    {lista===null?<p>Carregando avaliações…</p>:lista.length===0?<p>{amostra?'Este livro ainda não tem avaliação de leitor publicada. Aqui não tem nota nem contagem inventada: quando um leitor de verdade avaliar e a avaliação for aprovada, ela aparece nesta seção.':'Ainda sem avaliações aprovadas para este livro. Seja o primeiro leitor a avaliar — avaliação de verdade, de quem leu.'}</p>:<>
       <p className="reviews-media">{'★'.repeat(Math.round(media))}{'☆'.repeat(5-Math.round(media))} <strong>{media.toFixed(1)}</strong> · {lista.length} {lista.length===1?'avaliação':'avaliações'}</p>
       {lista.map((r,i)=><article key={i} className="review"><p>{'★'.repeat(r.stars)}{'☆'.repeat(5-r.stars)} <strong>{r.name}</strong></p>{r.comment&&<p>{r.comment}</p>}</article>)}
     </>}
@@ -936,9 +936,9 @@ function BookPageSample({ bookId }) {
   const colOffer = catalogo.offers.find((o) => o.id === 'colecao-' + book?.collection);
   const bundle = catalogo.offers.find((o) => o.id === 'catalogo-completo');
   const formatos = [
-    { id: 'avulso', rotulo: 'Livro digital', detalhe: 'Só este livro · Vol. ' + bookId, preco: book?.price, checkout: '/checkout?plan=avulso&book=' + bookId },
-    { id: colOffer?.id, rotulo: 'Coleção completa', detalhe: qtdColecao + ' livros de ' + book?.collection_name, preco: colOffer?.price, checkout: '/checkout?plan=' + encodeURIComponent(colOffer?.id || '') },
-    { id: 'catalogo-completo', rotulo: 'Catálogo completo', detalhe: '51 livros · 5 coleções', preco: bundle?.price, checkout: '/checkout?plan=catalogo-completo' },
+    { id: 'avulso', rotulo: 'Livro digital', detalhe: 'Só este livro · Vol. ' + bookId, qtd: 1, preco: book?.price, checkout: '/checkout?plan=avulso&book=' + bookId },
+    { id: colOffer?.id, rotulo: 'Coleção completa', detalhe: qtdColecao + ' livros de ' + book?.collection_name, qtd: qtdColecao, preco: colOffer?.price, checkout: '/checkout?plan=' + encodeURIComponent(colOffer?.id || '') },
+    { id: 'catalogo-completo', rotulo: 'Catálogo completo', detalhe: '51 livros · 5 coleções', qtd: 51, preco: bundle?.price, checkout: '/checkout?plan=catalogo-completo' },
   ];
   const [formato, setFormato] = useState(0);
   const [galeria, setGaleria] = useState(0);
@@ -952,7 +952,9 @@ function BookPageSample({ bookId }) {
   useEffect(() => { if (book) { document.title = book.title + ' — LOJA DE LIVROS DIGITAIS'; track('book_view', { book_id: book.id, collection: book.collection, source: 'amostra-novo-visual' }); } }, [bookId]); // eslint-disable-line
   if (!book) return <div className="page"><section className="section"><h2>Livro não encontrado</h2><a className="btn btn-gold" href="/">← Voltar ao catálogo</a></section></div>;
   const escolhido = formatos[formato];
-  const parcelas = Math.max(1, Math.min(12, Math.floor(escolhido.preco / 5)));
+  const parcelasDe = (preco) => Math.max(1, Math.min(12, Math.floor(preco / 5)));
+  const parcelas = parcelasDe(escolhido.preco);
+  const economia = (f) => f.qtd > 1 ? Math.round((1 - (f.preco / f.qtd) / book.price) * 1000) / 10 : 0;
   const relacionados = catalogo.books.filter((b) => b.collection === book.collection && b.id !== bookId).slice(0, 4);
   const mostrarAviso = (t) => { setAviso(t); setTimeout(() => setAviso(''), 6000); };
   const comprar = () => { track('offer_click', { offer_id: escolhido.id, book_id: book.id, collection: book.collection, source: 'amostra-novo-visual' }); window.location.href = escolhido.checkout; };
@@ -1007,8 +1009,8 @@ function BookPageSample({ bookId }) {
             {formatos.map((f, i) => (
               <button key={f.id} type="button" role="radio" aria-checked={formato === i} className={'amostra-formato' + (formato === i ? ' ativo' : '')} onClick={() => setFormato(i)}>
                 <span className="amostra-formato-nome">{f.rotulo}</span>
-                <span className="amostra-formato-detalhe">{f.detalhe}</span>
-                <span className="amostra-formato-preco">{fmtBRL(f.preco)}<small>{fmtBRL(precoPix(f.preco))} no Pix</small></span>
+                <span className="amostra-formato-detalhe">{f.detalhe}{f.qtd > 1 ? ' · ' + fmtBRL(f.preco / f.qtd) + ' por livro (' + economia(f).toFixed(1).replace('.', ',') + '% menos que o avulso de ' + fmtBRL(book.price) + ')' : ''}</span>
+                <span className="amostra-formato-preco">{fmtBRL(f.preco)}<small>{fmtBRL(precoPix(f.preco))} no Pix · cartão até {parcelasDe(f.preco)}x de {fmtBRL(f.preco / parcelasDe(f.preco))}</small></span>
               </button>
             ))}
           </div>
@@ -1054,14 +1056,14 @@ function BookPageSample({ bookId }) {
       <section className="card kindle-flow" aria-label="Da compra à leitura">
         <h2>Da compra à leitura, sem sair da loja</h2>
         <ol className="kindle-steps">
-          <li><b>1</b><span><strong>Você compra</strong><small>Pix com 5% off, cartão em até 12x sem juros ou boleto, via Asaas</small></span></li>
+          <li><b>1</b><span><strong>Você compra</strong><small>Pix com 5% off, cartão sem juros (livro avulso até 5x; coleção e catálogo até 12x) ou boleto, via Asaas</small></span></li>
           <li><b>2</b><span><strong>Confirmação do pagamento</strong><small>O sistema confere e libera seu acesso</small></span></li>
           <li><b>3</b><span><strong>Entra na Minha Biblioteca</strong><small>Com seu e-mail, no celular ou no computador</small></span></li>
           <li><b>4</b><span><strong>Lê no nosso leitor</strong><small>Fonte ajustável, tema claro/escuro e progresso salvo</small></span></li>
         </ol>
       </section>
 
-      <AvaliacoesLivro book={book} />
+      <AvaliacoesLivro book={book} amostra />
       <section className="card product-details"><h2>Detalhes do livro</h2><dl>
         <div><dt>Autor</dt><dd>{catalogo.autor}</dd></div>
         <div><dt>Coleção</dt><dd>{book.collection_name}</dd></div>
